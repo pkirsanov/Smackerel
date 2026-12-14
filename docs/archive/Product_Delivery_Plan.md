@@ -1,7 +1,7 @@
 # Smackerel Delivery Plan — LLM Wiki, Second Brain, Extended Scenarios
 
 **Snapshot:** 2026-08-10 (re-measured; first authored 2026-08-02)
-**Type:** delivery plan. One-page summary: [`Strategy.md`](Strategy.md). Diagnostic evidence: [`Product_Direction_2026-07-31.md`](Product_Direction_2026-07-31.md). Verification log: [`Delivery_Position_2026-08-10.md`](Delivery_Position_2026-08-10.md).
+**Type:** delivery plan. One-page summary: [`Strategy.md`](../Strategy.md). Diagnostic evidence: [`Product_Direction_2026-07-31.md`](Product_Direction_2026-07-31.md). Verification log: [`Delivery_Position_2026-08-10.md`](Delivery_Position_2026-08-10.md).
 **Status:** plan of record. Specs 110, 111 and 112 name this document as their plan of record.
 **Scope:** this repository only — nothing outside the smackerel repo root was read or written.
 

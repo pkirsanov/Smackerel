@@ -1,5 +1,7 @@
 # Smackerel — Investor & Platform Overview
 
+> **Direction change (2026-12-14):** this document describes the pre-pivot product. Where the product is going: [`Direction.md`](Direction.md).
+
 **Last updated**: 2026-05-07
 **Status**: Surfaced from existing planning artifacts under [`docs/smackerel.md`](smackerel.md), [`.specify/memory/constitution.md`](../.specify/memory/constitution.md), and committed runtime scaffold. Authoritative product design lives in `docs/smackerel.md`; this file is the investor-facing roll-up.
 

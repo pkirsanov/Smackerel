@@ -120,7 +120,7 @@ claimed.
 | **Production Autonomous Supervisor** | [`079-prod-autonomous-supervisor`](../../../specs/079-prod-autonomous-supervisor/) | `specs_hardened` | `spec-scope-hardening` | a `full-delivery` run reaches `done` with `validate` in certified phases |
 | **MCP Knowledge Server** — MCP tool surface projecting the corpus to authorized external clients | [`109-mcp-knowledge-server`](../../../specs/109-mcp-knowledge-server/) | `specs_hardened` | `product-to-planning` | same |
 | **Corpus Portability & Artifact Sensitivity** — export / import / delete with artifact sensitivity classification (Product Principle 11's unconditional-exit requirement) | [`111-corpus-portability-sensitivity`](../../../specs/111-corpus-portability-sensitivity/) | `in_progress` | `product-to-planning` | same |
-| **Capability Registry** — one runtime registry projected to the assistant, navigation, slash commands, and the MCP tool surface | [`112-capability-registry`](../../../specs/112-capability-registry/) | `not_started` | `product-to-planning` | same |
+| **Capability Registry** — one runtime registry projected to the assistant, navigation, slash commands, and the MCP tool surface | [`112-capability-registry`](../../../specs/_archive/112-capability-registry/) | `not_started` | `product-to-planning` | same |
 
 > `not_started` is not a row in the Census rule 3 table in [`../README.md`](../README.md).
 > It is classed `optional` here for the same reason `in_progress` is: `optional`
@@ -162,7 +162,7 @@ flip condition this packet wrote for itself was: *replace `spec=none` with the r
 | Reserved id | Now binds | Observed `status` | Home phase (Census rule 2) | Class |
 |---|---|---|---|---|
 | `next-corpus-portability` | [`111-corpus-portability-sensitivity`](../../../specs/111-corpus-portability-sensitivity/) | `in_progress` | `next` (`releaseTrain: next`) — **home is here** | `optional` |
-| `next-capability-registry` | [`112-capability-registry`](../../../specs/112-capability-registry/) | `not_started` | `next` (`releaseTrain: next`) — **home is here** | `optional` |
+| `next-capability-registry` | [`112-capability-registry`](../../../specs/_archive/112-capability-registry/) | `not_started` | `next` (`releaseTrain: next`) — **home is here** | `optional` |
 | `next-retrieval-quality-pipeline` | [`110-retrieval-quality-foundation`](../../../specs/110-retrieval-quality-foundation/) | `not_started` | **`mvp`** (`releaseTrain: mvp`) — home is [`../mvp/features.md`](../mvp/features.md) | `optional` (non-home reference) |
 
 **The 110 placement prediction did not survive authoring, and that is recorded

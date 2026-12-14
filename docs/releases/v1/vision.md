@@ -1,5 +1,7 @@
 # Vision — Smackerel v1
 
+> **Superseded as product direction (2026-12-14)** by [`Direction.md`](../../Direction.md). The packet stays because release-train tooling reads it; `bubbles.releases` re-cuts it when the first platform phase is planned.
+
 ## What "v1" means here
 
 The 2026-06-03 v1 gate (forward-looking) declares Smackerel **commercially-serious for daily use** by users who do not (or cannot) accept the MVP constraints — by expanding the ingestion surface to all the personal-productivity sources serious knowledge workers actually use, by adding a first-class outbound-action capability so Smackerel can ACT (not just OBSERVE), and by deciding the native-mobile question.

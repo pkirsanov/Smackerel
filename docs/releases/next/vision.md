@@ -1,5 +1,7 @@
 # Vision — Smackerel `next`
 
+> **Superseded as product direction (2026-12-14)** by [`Direction.md`](../../Direction.md). The packet stays because release-train tooling reads it; `bubbles.releases` re-cuts it when the first platform phase is planned.
+
 ## What Smackerel is (restated in full — this doc stands alone)
 
 Smackerel is a self-hosted personal knowledge system. It observes what a person

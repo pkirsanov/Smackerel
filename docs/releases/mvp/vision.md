@@ -1,5 +1,7 @@
 # Vision — Smackerel MVP
 
+> **Superseded as product direction (2026-12-14)** by [`Direction.md`](../../Direction.md). The packet stays because release-train tooling reads it; `bubbles.releases` re-cuts it when the first platform phase is planned.
+
 ## What "MVP" means here
 
 The 2026-06-03 MVP gate declares Smackerel **feature-complete for its founding promise**: a self-hosted, local-first personal knowledge engine that ingests passively across the user's existing digital footprint, retrieves precisely from vague input, and surfaces what matters proactively — within an explicit, measurable user-interruption budget.

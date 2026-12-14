@@ -1,10 +1,10 @@
 # Smackerel — Direction (plan of record)
 
-**Decided:** 2026-12-14 by the owner. **Status:** Phase 0 has not started. Spec 109 read-only delivery started 2026-12-14 (Phase 1). Corrected 2026-12-14 after the same-day re-verification of 108, D25 and D28 (`6f4bad37`).
-**Supersedes:** the product direction in [`Strategy.md`](Strategy.md), [`Product_Direction_2026-07-31.md`](Product_Direction_2026-07-31.md) and [`Product_Delivery_Plan.md`](Product_Delivery_Plan.md). Those documents remain the history and evidence record.
-**Background:** [`Corpus_Pivot_Options_2026-12-14.md`](Corpus_Pivot_Options_2026-12-14.md) (in this repository, with its same-day corrections), plus the owner's knowledge vault: `claude/reports/2026-12-14-smackerel-layered-platform-review.md`, `dsh/reports/2026-12-14-smackerel-corpus-pivot-options.md` and `dsh/reports/2026-12-14-smackerel-vs-muse-review.md`.
+**Decided:** 2026-12-14 by the owner. **Status:** Phase 0 done except the 108 OBSERVE window. Spec 109 read-only delivery started 2026-12-14 (Phase 1). Corrected 2026-12-14 after the same-day re-verification of 108, D25 and D28 (`6f4bad37`).
+**Supersedes:** the product direction in [`Strategy.md`](Strategy.md), [`Product_Direction_2026-07-31.md`](archive/Product_Direction_2026-07-31.md) and [`Product_Delivery_Plan.md`](archive/Product_Delivery_Plan.md). Those documents remain the history and evidence record.
+**Background:** [`Corpus_Pivot_Options_2026-12-14.md`](archive/Corpus_Pivot_Options_2026-12-14.md) (in this repository, with its same-day corrections), plus the owner's knowledge vault: `claude/reports/2026-12-14-smackerel-layered-platform-review.md`, `dsh/reports/2026-12-14-smackerel-corpus-pivot-options.md` and `dsh/reports/2026-12-14-smackerel-vs-muse-review.md`.
 
-> **Next action:** Phase 0, step 0.2: `bubbles.analyst` rewrites the strategy and principles to match this document. **Already running:** spec 109 read-only delivery (step 1.0). The live checklist is in [§6](#6-next-actions-checklist). Open-work rows `R-DIR-*` track it.
+> **Next action:** spec 109 delivery (step 1.0), and plan the typed record store (step 1.1). Start the 108 OBSERVE window at the next deploy (step 0.4). The live checklist is in [§6](#6-next-actions-checklist). Open-work rows `R-DIR-*` track it.
 
 ---
 
@@ -91,8 +91,8 @@ Superseded and retired specs move out of the working tree and stay in git histor
 The owner ticks these; the matching open-work rows are deleted as they close.
 
 - [x] **0.1** Tag the current state: `pre-platform-pivot-2026-12` on `645c1d36` (2026-12-14).
-- [ ] **0.2** `bubbles.analyst` and `bubbles.docs`: rewrite `Strategy.md`, `Product-Principles.md`, the constitution and the README to match this document, for owner approval.
-- [ ] **0.3** `bubbles.spec-review`: produce the triage list from §5, for owner approval; then archive the superseded and retired specs.
+- [x] **0.2** `bubbles.analyst` and `bubbles.docs`: rewrite `Strategy.md`, `Product-Principles.md`, the constitution and the README to match this document, for owner approval.
+- [x] **0.3** `bubbles.spec-review`: produce the triage list from §5, for owner approval; then archive the superseded and retired specs.
 - [ ] **0.4** Owner starts the spec 108 production OBSERVE window (≥14 days), and rotates principals with unknowable grants. D25 is already fixed, and D28 is decided after the window.
 - [ ] **1.0** Continue spec 109 (read-only MCP) scopes to certification. This work is already in delivery.
 - [ ] **1.1** `bubbles.analyst`, `bubbles.design` and `bubbles.plan`: the typed record store spec, then the app-scoped MCP writes spec (follow-up to 109).
@@ -105,10 +105,14 @@ The owner ticks these; the matching open-work rows are deleted as they close.
 - No consumable Ozhiva release by the end of Phase 3: render agent HTML as MCP Apps directly, and treat Ozhiva as an upgrade path.
 - 60 days after app 1, agents still write Markdown files instead of records: fix the agent interface before adding layers or apps.
 
-## 8. Open questions for the owner
+## 8. Decisions (2026-12-14, delegated by the owner to "best for long term")
 
-1. Is app logic in Python, run by the Smackerel host in a sandbox, acceptable?
-2. Which agent authors app 1: Hermes or Claude/DSH?
-3. Approval channel: a Telegram "approvals" topic, or the PWA?
-4. Do market models belong here, or in the QuantitativeFinance repository with Smackerel holding only their records?
-5. Does Muse stay as a second variant author after Hermes takes over, or retire?
+| Question | Decision |
+| --- | --- |
+| App logic language | Python, sandboxed outside the Go core (constitution amendment) |
+| Who authors app 1 | Claude Code in this repository; Hermes operates it |
+| Approval channel | A Telegram approvals topic first; a PWA queue later |
+| Market models | An app here (data and runtime). QuantitativeFinance keeps trading |
+| Muse | Retires once Hermes reaches verified parity; no second author until variants exist |
+| Spec 108 | Run OBSERVE (already the default, `corpus_grant_enforcement: false`). The ≥14-day window starts at the next production deploy; record the start date in spec 108 |
+| Superseded specs | See [`specs/_archive/README.md`](../specs/_archive/README.md) |

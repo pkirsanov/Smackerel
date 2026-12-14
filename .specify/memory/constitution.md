@@ -98,6 +98,17 @@
 
 ---
 
+## Platform Direction Amendment (owner-approved 2026-12-14)
+
+[`docs/Direction.md`](../../docs/Direction.md) is the plan of record. It amends this constitution as follows:
+
+- **Principle 2 (Go-first).** The Go core stays the only orchestrator and the only data-write surface. **App functions** may be written in Python. They run sandboxed, outside the core process, with declared data scopes and egress, and write only through the runtime.
+- **Principle 5 (explicit on action).** Enforced by the runtime, not by prompts: outbound effects wait in an approval queue.
+- **Documentation doctrine.** `docs/smackerel.md` describes the system as built. Where it conflicts with `docs/Direction.md` about where the product is going, `docs/Direction.md` governs.
+- **Apps** carry no spec packets. Tests, manifest and success metric are their spec. Platform work keeps full process.
+
+---
+
 ## Model Compensations
 
 | Compensation | Limitation It Addresses | Review Date |

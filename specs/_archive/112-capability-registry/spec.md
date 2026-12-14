@@ -3,7 +3,7 @@
 **Status:** `not_started` · **Workflow mode:** `product-to-planning` · **Release train:** `next`
 **Owner of this artifact:** `bubbles.analyst`
 **Diagnostic findings addressed:** `D17`, `D18`
-**Plan of record:** [`docs/Product_Delivery_Plan.md`](../../docs/Product_Delivery_Plan.md) — Pillar C, Extended scenarios
+**Plan of record:** [`docs/Product_Delivery_Plan.md`](../../../docs/archive/Product_Delivery_Plan.md) — Pillar C, Extended scenarios
 
 ---
 
@@ -23,9 +23,9 @@ inventories, each of which is edited by a different change for a different reaso
 
 | # | Inventory | Location | Maintained by hand |
 |---|---|---|---|
-| 1 | Assistant intents | [`config/assistant/scenarios.yaml`](../../config/assistant/scenarios.yaml) | yes |
-| 2 | Navigation | [`internal/web/appshell.go`](../../internal/web/appshell.go) + [`web/pwa/lib/appnav.js`](../../web/pwa/lib/appnav.js) + [`internal/web/templates.go`](../../internal/web/templates.go) | yes, in three files |
-| 3 | Slash aliases | [`internal/assistant/shortcuts.go`](../../internal/assistant/shortcuts.go) | yes |
+| 1 | Assistant intents | [`config/assistant/scenarios.yaml`](../../../config/assistant/scenarios.yaml) | yes |
+| 2 | Navigation | [`internal/web/appshell.go`](../../../internal/web/appshell.go) + [`web/pwa/lib/appnav.js`](../../../web/pwa/lib/appnav.js) + [`internal/web/templates.go`](../../../internal/web/templates.go) | yes, in three files |
+| 3 | Slash aliases | [`internal/assistant/shortcuts.go`](../../../internal/assistant/shortcuts.go) | yes |
 | 4 | MCP tool list | spec 109, planning-only | not yet built |
 
 Nothing reconciles them. Adding a capability means remembering four edits in four
@@ -658,7 +658,7 @@ Requirements are behavioural and tech-agnostic. They state what must be true, ne
 
 ## Product Principle Alignment
 
-Cited from [`docs/Product-Principles.md`](../../docs/Product-Principles.md) by number and
+Cited from [`docs/Product-Principles.md`](../../../docs/Product-Principles.md) by number and
 exact name.
 
 | Principle | How this feature serves it |
@@ -675,7 +675,7 @@ exact name.
 ## Release Train
 
 **Declared train: `next`** (`target_slot: staging`, per
-[`config/release-trains.yaml`](../../config/release-trains.yaml)).
+[`config/release-trains.yaml`](../../../config/release-trains.yaml)).
 
 The two valid trains are `mvp` (`target_slot: prod`) and `next` (`target_slot: staging`).
 

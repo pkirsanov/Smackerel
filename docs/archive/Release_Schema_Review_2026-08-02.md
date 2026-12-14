@@ -20,8 +20,8 @@
 
 | Axis | Source of truth | Gate | Owning agent |
 |---|---|---|---|
-| Release trains | [`config/release-trains.yaml`](../config/release-trains.yaml), `config/feature-flags.*.yaml` | G110 | `bubbles.train` |
-| Release phase packets | [`docs/releases/`](releases/) | G101 | `bubbles.releases` |
+| Release trains | [`config/release-trains.yaml`](../../config/release-trains.yaml), `config/feature-flags.*.yaml` | G110 | `bubbles.train` |
+| Release phase packets | [`docs/releases/`](../releases/) | G101 | `bubbles.releases` |
 
 **Non-goals.** No configuration file, feature-flag bundle, or release packet was modified. No spec, scope, or state artifact was created or mutated. No finding was promoted. Edits to train configuration and to packets were deliberately withheld because those artifacts belong to `bubbles.train` and `bubbles.releases` respectively; this review routes rather than edits.
 
@@ -89,14 +89,14 @@ Same command with `--phase mvp`. Result: **exit 0**, 36 feature annotations, 5 `
 
 G110 is a **failing gate today**, not a latent risk. Evidence A. Two distinct causes:
 
-1. [`config/release-trains.yaml`](../config/release-trains.yaml) L16 sets an unsupported `target_slot` for train `mvp`. This review omits concrete target values because knb owns their binding. Train `next` uses a G110-accepted slot at L22.
+1. [`config/release-trains.yaml`](../../config/release-trains.yaml) L16 sets an unsupported `target_slot` for train `mvp`. This review omits concrete target values because knb owns their binding. Train `next` uses a G110-accepted slot at L22.
 2. Five `in_progress` bug specs carry no `releaseTrain` field: `BUG-069-004`, `BUG-061-008`, `BUG-061-007`, `BUG-061-006`, `BUG-003-002`.
 
 **Impact.** Every guarded train operation refuses while this stands. No plan of record covers this defect. A local fix exists but is uncommitted (see status note above).
 
 ### F2 — v1's G101 binding is vacuous (High, `bubbles.releases`)
 
-Evidence B against C. The v1 packet plans roughly two dozen capabilities (the V1-A..J, V2-A/B, V3-A/B/C, V4-A, V5-A/B, V6-A, V7-A/B/C series) and carries exactly **one** `bubbles:feature` annotation — [`releases/v1/features.md`](releases/v1/features.md) L78, `delivery=optional`. The guard therefore prints a green "all required features delivered" against a single non-enforced row. The packet admits this in a machine-binding note at L79: "full-packet machine reconciliation is a future `bubbles.releases` backfill."
+Evidence B against C. The v1 packet plans roughly two dozen capabilities (the V1-A..J, V2-A/B, V3-A/B/C, V4-A, V5-A/B, V6-A, V7-A/B/C series) and carries exactly **one** `bubbles:feature` annotation — [`releases/v1/features.md`](../releases/v1/features.md) L78, `delivery=optional`. The guard therefore prints a green "all required features delivered" against a single non-enforced row. The packet admits this in a machine-binding note at L79: "full-packet machine reconciliation is a future `bubbles.releases` backfill."
 
 **Impact.** G101 on phase v1 asserts nothing. A green exit code is being produced by an empty enforcement set.
 
@@ -104,30 +104,30 @@ Evidence B against C. The v1 packet plans roughly two dozen capabilities (the V1
 
 | Vocabulary | Values | Source |
 |---|---|---|
-| Trains | `mvp`, `next` | [`config/release-trains.yaml`](../config/release-trains.yaml) |
-| Phases | `mvp`, `v1` | [`docs/releases/`](releases/) |
-| Deferral token | `release-v1` | [`releases/mvp/features.md`](releases/mvp/features.md) |
+| Trains | `mvp`, `next` | [`config/release-trains.yaml`](../../config/release-trains.yaml) |
+| Phases | `mvp`, `v1` | [`docs/releases/`](../releases/) |
+| Deferral token | `release-v1` | [`releases/mvp/features.md`](../releases/mvp/features.md) |
 
-`docs/releases/release-v1/` does not exist, so `deferred-to:release-v1` is a **dangling reference**. It appears in 3 machine-binding annotations (L20, L22, L28); 12 lines in that file mention the token in total. No gate catches it: the reconciliation guard wildcards the token at [`release-delivery-reconciliation-guard.sh`](../.github/bubbles/scripts/release-delivery-reconciliation-guard.sh) L259 — `deferred-to:*) : ;;`.
+`docs/releases/release-v1/` does not exist, so `deferred-to:release-v1` is a **dangling reference**. It appears in 3 machine-binding annotations (L20, L22, L28); 12 lines in that file mention the token in total. No gate catches it: the reconciliation guard wildcards the token at [`release-delivery-reconciliation-guard.sh`](../../.github/bubbles/scripts/release-delivery-reconciliation-guard.sh) L259 — `deferred-to:*) : ;;`.
 
 ### F4 — v1 packet states falsified claims (High, `bubbles.releases`)
 
-[`releases/v1/features.md`](releases/v1/features.md) L74 states spec 095 is "**PLANNED / specced — NOT delivered**", `planningOnly: true`, at the `specs_hardened` ceiling, and "Zero source delivered — `internal/retrieval/` does not exist yet."
+[`releases/v1/features.md`](../releases/v1/features.md) L74 states spec 095 is "**PLANNED / specced — NOT delivered**", `planningOnly: true`, at the `specs_hardened` ceiling, and "Zero source delivered — `internal/retrieval/` does not exist yet."
 
 Verified reality:
 
 | Claim | Actual |
 |---|---|
-| `planningOnly: true`, `specs_hardened` | [`specs/095-.../state.json`](../specs/095-retrieval-strategy-routing/state.json) → `status=done`, `workflowMode=full-delivery`, `releaseTrain=next` |
-| "`internal/retrieval/` does not exist yet" | [`internal/retrieval/`](../internal/retrieval/) exists, 24 `.go` files |
+| `planningOnly: true`, `specs_hardened` | [`specs/095-.../state.json`](../../specs/095-retrieval-strategy-routing/state.json) → `status=done`, `workflowMode=full-delivery`, `releaseTrain=next` |
+| "`internal/retrieval/` does not exist yet" | [`internal/retrieval/`](../../internal/retrieval/) exists, 24 `.go` files |
 
 **Impact.** The stale premise is encoded in the L78 `delivery=optional` flag, so it governs a gate's enforcement decision, not merely a prose sentence.
 
 ### F5 — MVP and v1 contradict each other (High, `bubbles.releases`)
 
-[`releases/mvp/features.md`](releases/mvp/features.md) L20, L22, L28 (restated L184, L186, L192) mark `m1b-calendar-triggered-briefs`, `m1c-promise-engine-full`, and `m5b-chrome-extension-bridge` as `delivery=deferred-to:release-v1` — that is, **not delivered at MVP**. [`releases/v1/features.md`](releases/v1/features.md) L13, L14, L18 list M1b, M1c, and M5a–d as "**carry forward unchanged**", which asserts prior delivery. Both cannot be true.
+[`releases/mvp/features.md`](../releases/mvp/features.md) L20, L22, L28 (restated L184, L186, L192) mark `m1b-calendar-triggered-briefs`, `m1c-promise-engine-full`, and `m5b-chrome-extension-bridge` as `delivery=deferred-to:release-v1` — that is, **not delivered at MVP**. [`releases/v1/features.md`](../releases/v1/features.md) L13, L14, L18 list M1b, M1c, and M5a–d as "**carry forward unchanged**", which asserts prior delivery. Both cannot be true.
 
-Related spec state: [`specs/058-chrome-extension-bridge`](../specs/058-chrome-extension-bridge/) is `blocked`; [`specs/025-knowledge-synthesis-layer`](../specs/025-knowledge-synthesis-layer/) is `done`. The MVP packet **does** record 058 as blocked (L93, L153, L157, L192). The v1 packet contains zero occurrences of either `058` or `blocked`, so its "carry forward unchanged" row silently absorbs a blocked capability.
+Related spec state: [`specs/058-chrome-extension-bridge`](../../specs/058-chrome-extension-bridge/) is `blocked`; [`specs/025-knowledge-synthesis-layer`](../../specs/025-knowledge-synthesis-layer/) is `done`. The MVP packet **does** record 058 as blocked (L93, L153, L157, L192). The v1 packet contains zero occurrences of either `058` or `blocked`, so its "carry forward unchanged" row silently absorbs a blocked capability.
 
 ### F6 — The packets are not a census (High, `bubbles.releases`)
 
@@ -139,13 +139,13 @@ Related spec state: [`specs/058-chrome-extension-bridge`](../specs/058-chrome-ex
 | Train `mvp` members | 19; **1** bound in a packet (`078-cross-surface-surfacing-prioritizer`) |
 | Train `next` members | 11; **1** bound (`095-retrieval-strategy-routing`) |
 
-Of the 18 unbound `mvp`-train specs, the MVP packet records 2 (`097`, `099`) as lineage prose, leaving **16 wholly unaccounted** — including [`specs/100-unified-journey-ui-transformation`](../specs/100-unified-journey-ui-transformation/), which is `done` and user-facing. All 10 unbound `next`-train specs are unaccounted. [`specs/089-runtime-model-hotswap-persistent-selection`](../specs/089-runtime-model-hotswap-persistent-selection/) is `done` with **no train at all**.
+Of the 18 unbound `mvp`-train specs, the MVP packet records 2 (`097`, `099`) as lineage prose, leaving **16 wholly unaccounted** — including [`specs/100-unified-journey-ui-transformation`](../../specs/100-unified-journey-ui-transformation/), which is `done` and user-facing. All 10 unbound `next`-train specs are unaccounted. [`specs/089-runtime-model-hotswap-persistent-selection`](../../specs/089-runtime-model-hotswap-persistent-selection/) is `done` with **no train at all**.
 
 The MVP packet self-disclaims exhaustiveness at L176: "This record is not asserted to be an exhaustive census of post-freeze mvp-train specs."
 
 ### F7 — Train `next` has no phase packet (Medium, `bubbles.releases`)
 
-[`docs/releases/`](releases/) contains only `mvp/` and `v1/`. Train `next` — 11 specs — has no phase packet, so no G101 surface exists for it.
+[`docs/releases/`](../releases/) contains only `mvp/` and `v1/`. Train `next` — 11 specs — has no phase packet, so no G101 surface exists for it.
 
 ### F8 — The packets are stale (Medium, `bubbles.releases`)
 
@@ -159,8 +159,8 @@ The MVP packet self-disclaims exhaustiveness at L176: "This record is not assert
 ### F9 — Structural gaps (Medium, `bubbles.releases`)
 
 - No `docs/releases/README.md` phase index exists.
-- [`releases/v1/features.md`](releases/v1/features.md) L129 self-flags that its proposed slots `specs/077`–`specs/090` collide with real unrelated specs and calls this "non-blocking". It is not: it invalidates every row of v1's Plan-to-Release Traceability table.
-- [`releases/mvp/actions.md`](releases/mvp/actions.md) L76-77 marks itself "HISTORICAL SNAPSHOT ... superseded ... not the live dispatch list", so the MVP phase has **no live dispatch list**.
+- [`releases/v1/features.md`](../releases/v1/features.md) L129 self-flags that its proposed slots `specs/077`–`specs/090` collide with real unrelated specs and calls this "non-blocking". It is not: it invalidates every row of v1's Plan-to-Release Traceability table.
+- [`releases/mvp/actions.md`](../releases/mvp/actions.md) L76-77 marks itself "HISTORICAL SNAPSHOT ... superseded ... not the live dispatch list", so the MVP phase has **no live dispatch list**.
 - v1 actions carry no owners, dates, or exit criteria.
 
 ### F10 — Coverage assessment of the plan of record

@@ -10,7 +10,7 @@
 
 This packet was **authored, not executed.** `bubbles.analyst` created the requirements in
 [`spec.md`](spec.md) from diagnostic findings `D17` and `D18`, governed by Pillar C of
-[`docs/Product_Delivery_Plan.md`](../../docs/Product_Delivery_Plan.md), and re-verified
+[`docs/Product_Delivery_Plan.md`](../../../docs/archive/Product_Delivery_Plan.md), and re-verified
 every current-state claim against the working tree on 2026-08-04 before writing a single
 requirement.
 

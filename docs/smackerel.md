@@ -1,4 +1,6 @@
 <p align="center">
+
+> **Direction change (2026-12-14):** this document describes the pre-pivot product. Where the product is going: [`Direction.md`](Direction.md).
   <img src="../assets/icons/logotype.svg" width="380" height="128" alt="Smackerel">
 </p>
 
