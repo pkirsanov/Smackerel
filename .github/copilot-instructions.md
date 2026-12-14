@@ -1,5 +1,14 @@
 # Smackerel Development Guidelines
 
+## Current Direction (read first)
+
+The owner set a new direction on 2026-12-14. **Read [`docs/Direction.md`](../docs/Direction.md) before starting any work.** It is the plan of record and holds the next-actions checklist (§6).
+
+- Smackerel is becoming the agents' structured backend: corpus, app runtime, authority plane, effects, and Ozhiva surfaces. The standalone product surfaces (specs 100, 105–107) are superseded.
+- Do not start new work on superseded or retire-at-parity specs (Direction §5). Card rewards, meal plans, recipes, lists, expenses and recommendations get no new features; they are being replaced by apps.
+- Platform work follows full Bubbles process. Apps get no spec packets: an app's tests, manifest and success metric are its spec.
+- Next actions are tracked as `R-DIR-*` rows in `.specify/memory/open-work.md`.
+
 Smackerel is already Bubbles-bootstrapped. The current repository contains Bubbles governance assets, phased specs, a Go core runtime, a Python ML sidecar, Docker Compose, and a repo-standard CLI. Project-owned bootstrap configuration must stay truthful to that state.
 
 ## Current Repo State

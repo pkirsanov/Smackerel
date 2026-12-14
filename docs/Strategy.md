@@ -1,5 +1,7 @@
 # Smackerel — Strategy on One Page
 
+> **Superseded 2026-12-14** by [`Direction.md`](Direction.md). This page stays as the record of the pre-pivot strategy until Phase 0 step 0.2 rewrites it.
+
 **Updated:** 2026-08-02 · re-measured 2026-08-10 · Detail: [`Product_Delivery_Plan.md`](Product_Delivery_Plan.md) · Evidence: [`Product_Direction_2026-07-31.md`](Product_Direction_2026-07-31.md) · Principles: [`Product-Principles.md`](Product-Principles.md)
 
 ---

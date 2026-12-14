@@ -10,6 +10,8 @@
 
 <p align="center">A passive intelligence layer across your entire digital life.<br>It observes, captures, connects, and synthesizes information so you don't have to organize anything yourself.</p>
 
+> **Direction change (2026-12-14):** Smackerel is becoming the structured backend for the owner's agents: a corpus, an app runtime, an authority plane, and surfaces rendered by Ozhiva. Agents author apps such as card rewards, retirement tax planning and diet tracking. The feature list below describes the pre-pivot product. **Plan of record and next action: [`docs/Direction.md`](docs/Direction.md).**
+
 ---
 
 ## What It Does
