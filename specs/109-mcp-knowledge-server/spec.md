@@ -1,7 +1,8 @@
 # Spec 109 — MCP Knowledge Server
 
-**Status:** draft (target ceiling `specs_hardened`)
-**Workflow mode:** `product-to-planning` (planning only — no source code changes)
+**Status:** in_progress (delivery; ceiling = `done`)
+**Workflow mode:** `full-delivery`
+**Planning Only:** false — superseded 2026-12-14. This packet was authored under `product-to-planning` (ceiling `specs_hardened`, Gate G073 source-edit lockout ACTIVE) and reached that ceiling with zero source edits. The §18 operator review gate closed RATIFIED on 2026-07-29, and the operator directed delivery on 2026-12-14. It has since entered delivery under `full-delivery`, so source code IS now edited by this spec beginning with Scope 01 (MCP Foundation). The authoring chain `bubbles.analyst` → `bubbles.ux` → `bubbles.design` → `bubbles.plan` completed before the transition.
 **Release train:** `next`
 **Feature flag introduced:** `mcpKnowledgeServer`
 **Owner surface:** integration capability mounted at `/mcp` on the existing `smackerel-core` listener

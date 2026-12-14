@@ -3,24 +3,24 @@
   "feature": "109-mcp-knowledge-server",
   "specDir": "specs/109-mcp-knowledge-server",
   "title": "MCP Knowledge Server",
-  "status": "specs_hardened",
-  "workflowMode": "product-to-planning",
+  "status": "in_progress",
+  "workflowMode": "full-delivery",
   "releaseTrain": "next",
   "flagsIntroduced": [
     "mcpKnowledgeServer"
   ],
   "createdAt": "2026-07-29T00:00:00Z",
-  "lastUpdatedAt": "2026-07-29T00:00:00Z",
-  "planningOnly": true,
-  "planningOnlyJustification": "This packet is a planning artifact only and carries no implementation. It was authored under workflow mode product-to-planning (statusCeiling specs_hardened) with Gate G073 Source Code Edit Lockout ACTIVE: zero source files were modified and zero tests were executed. No MCP server exists in the repository (spec.md section 1), so there is no implementation spec to link to. Delivery of the seven planned scopes is deliberately deferred to a separate future run under a delivery-capable mode (full-delivery), and is additionally gated on the spec.md section 18 operator review; when that delivery packet exists, linkedImplementationSpec should be set to it and planningOnly cleared. Scope 06 additionally waits on BUG-019-003.",
+  "lastUpdatedAt": "2026-12-14T00:00:00Z",
+  "planningOnly": false,
+  "planningOnlyJustification": "CLEARED 2026-12-14 on the transition into delivery. Historical record: this packet was authored under workflow mode product-to-planning (statusCeiling specs_hardened) with Gate G073 Source Code Edit Lockout ACTIVE: zero source files were modified and zero tests were executed during authoring. The two delivery conditions recorded here were both satisfied before the transition: (1) the spec.md section 18 operator review gate closed RATIFIED on 2026-07-29 ('Operator Decision Record - RATIFIED (review gate CLOSED)'); (2) the operator directed Package A step 3 (implement 109 read-only) on 2026-12-14. This transition releases the G073 lockout and moves the packet to full-delivery / in_progress. It is a state edit plus the spec.md workflow-mode header correction only: no implementation code was written by this transition and no tests were executed. certification.* is deliberately untouched and remains owned by bubbles.validate. Scope 06 remains blocked on BUG-019-003, unchanged.",
   "linkedImplementationSpec": null,
   "plannedFixWorkflowMode": "full-delivery",
   "execution": {
-    "activeAgent": "bubbles.plan",
-    "workflowMode": "product-to-planning",
-    "statusCeiling": "specs_hardened",
-    "currentPhase": "plan",
-    "focus": "planning_only",
+    "activeAgent": "bubbles.implement",
+    "workflowMode": "full-delivery",
+    "statusCeiling": "done",
+    "currentPhase": "implement",
+    "focus": "scope_execution",
     "completedPhases": [
       "analyze",
       "ux",
@@ -32,9 +32,10 @@
     "scopeLayout": "single-file",
     "blockedReason": null,
     "loopCount": 0,
-    "runStartedAt": "2026-07-29T00:00:00Z",
-    "statusBefore": "in_progress",
-    "statusAfter": "specs_hardened"
+    "runStartedAt": "2026-12-14T00:00:00Z",
+    "statusBefore": "specs_hardened",
+    "statusAfter": "in_progress",
+    "currentScope": "SCOPE-01"
   },
   "certification": {
     "status": "specs_hardened",
@@ -47,13 +48,35 @@
     "certifiedCompletedPhases": [],
     "certifiedCompletedPhasesNote": "EMPTY by design, not by omission (Gate G022). This packet was authored by an analyst -> ux -> design -> plan chain, but no phase completed as a separately-provenanced, independently-certified specialist dispatch with its own recorded evidence. Under the anti-fabrication contract a phase may only be listed here when its provenance can be shown; listing analyze/ux/design/plan without that provenance would be an invented claim. Under-claiming is correct; over-claiming would be fabrication. What actually ran is recorded factually in executionHistory, and the planning chain itself is independently verified by Gate G091 (analyst -> ux -> design -> plan), which passes.",
     "scopeProgress": [
-      { "scope": 1, "status": "not_started" },
-      { "scope": 2, "status": "not_started" },
-      { "scope": 3, "status": "not_started" },
-      { "scope": 4, "status": "not_started" },
-      { "scope": 5, "status": "not_started" },
-      { "scope": 6, "status": "blocked", "blockedReason": "Gated on BUG-019-003: artifacts.source_ref is never persisted by the connector front door, so no stable external reference per artifact exists. spec.md section 9's external-reference honesty rule forbids synthesizing one, so hospitality-read is planned as honestly unavailable and SERVING hospitality.get_guest_context waits on the fix." },
-      { "scope": 7, "status": "not_started" }
+      {
+        "scope": 1,
+        "status": "not_started"
+      },
+      {
+        "scope": 2,
+        "status": "not_started"
+      },
+      {
+        "scope": 3,
+        "status": "not_started"
+      },
+      {
+        "scope": 4,
+        "status": "not_started"
+      },
+      {
+        "scope": 5,
+        "status": "not_started"
+      },
+      {
+        "scope": 6,
+        "status": "blocked",
+        "blockedReason": "Gated on BUG-019-003: artifacts.source_ref is never persisted by the connector front door, so no stable external reference per artifact exists. spec.md section 9's external-reference honesty rule forbids synthesizing one, so hospitality-read is planned as honestly unavailable and SERVING hospitality.get_guest_context waits on the fix."
+      },
+      {
+        "scope": 7,
+        "status": "not_started"
+      }
     ],
     "lockdownState": {
       "active": false,
@@ -154,13 +177,13 @@
   },
   "policySnapshot": {
     "source": ".specify/memory/bubbles.config.json",
-    "capturedAt": "2026-07-29T00:00:00Z",
-    "workflowMode": "product-to-planning",
+    "capturedAt": "2026-12-14T00:00:00Z",
+    "workflowMode": "full-delivery",
     "workflowModeSource": "operator-directive",
-    "statusCeiling": "specs_hardened",
-    "sourceEditsPermitted": false,
+    "statusCeiling": "done",
+    "sourceEditsPermitted": true,
     "sourceEditLockout": {
-      "mode": "on",
+      "mode": "off",
       "gate": "G073",
       "source": "workflow-mode-constraint"
     },
@@ -545,6 +568,25 @@
         "scenario-manifest.json"
       ],
       "summary": "CERTIFICATION FINDINGS RECONCILIATION (validate-owned namespace only). bubbles.analyst closed five findings in the packet artifacts on 2026-07-29 and correctly did NOT write certification.*, routing the reconciliation here (report.md 'Next owner' item 2). certification.outstandingFindings had drifted stale relative to the artifacts; this run closed that drift. VERIFICATION PERFORMED BEFORE ANY WRITE - each finding was checked against the artifacts themselves, not against the routing claim: UX-F-002 verified by reading spec.md section 15, which now carries the docs/smackerel.md section 17.1 row plus an explicit 'Amendment record - two documentation rows added 2026-07-29'; UX-F-003 verified against spec.md section 9A.7 ('RESOLVED 2026-07-29'), uservalidation.md Findings Handling ('UX-F-003 is resolved'), and docs/Product-Principles.md line 185, which carries '## Principle 11 - Local-First Data Ownership' with 'Status: Ratified 2026-07-29 (owner-delegated; recorded via spec 109 section 18 decision 7)'; UX-F-004 verified by reading spec.md section 2, whose Success Signal now enumerates all six section 9 provenance fields including retrieval_reason and retrieval_contract_known; UX-F-005 verified by grep - 'fully coded' returns 0 occurrences in spec.md and D1 now reads 'fully specified but default-OFF'; F-109-OF2-AMEND verified by reading spec.md section 9A.3, whose OF-2 is now titled 'Grant / revoke a toolset and a data scope' and carries the corpus data-scope grant (step 3), the effective-result operator surface (step 4), data-scope revocation (step 5), and the explicit four-term intersection invariant (step 6). All five moved open -> resolved on verified evidence, none on assertion. FALSE GATE CITATION STRUCK: UX-F-002's summary embedded 'amending spec.md section 15 is not permitted under G073 in this mode'. That is factually wrong - G073 (Source Code Edit Lockout) forbids edits OUTSIDE spec.md, design.md, scopes.md, report.md, uservalidation.md, state.json, docs/**, .github/**, and spec.md is on the PERMITTED list. It is replaced by the accurate rationale, artifact ownership: bubbles.plan and bubbles.ux correctly declined to rewrite analyst-owned spec.md sections. A fabricated gate constraint left in a certification record becomes precedent, which is why this was struck rather than left in place. ROUTING CORRECTED on UX-F-004 and UX-F-005: both were recorded as routedTo 'operator-section-18-review', but report.md records that the section 18 gate did NOT decide them (they are wording corrections, not product decisions) and that bubbles.analyst closed them; routedTo now names the owner that actually closed them. UX-F-003 keeps 'operator-section-18-review' because the section 18 gate genuinely did settle its principle-gap half. NOT CHANGED, DELIBERATELY: F-109-001 through F-109-006 are untouched. They are delivery-phase constraints, not wording defects. scopes.md carries 'Resolves:' markers for F-109-004 (Scope 01) and F-109-005 (Scope 02), but those are delivery PLANS, and this packet is planningOnly with zero completedPhaseClaims and every scope not_started or blocked, so nothing has been delivered and they remain correctly open. F-109-003 remains accepted-constraint. The resolution count was not inflated. SCHEMA NOTE: certification.outstandingFindings has no framework schema (no definition exists under .github/bubbles/ or .github/agents/) and no 'owner' field in the repo convention - specs 108 and 109 both use id, summary, plannedIn, routedTo, status, blocking. No owner key was invented; routedTo carries the ownership information accurately. NO status change (specs_hardened before and after), NO certification.status change, NO phase claim added (still 0), NO certified phase added, NO version / workflowMode / planningOnly / releaseTrain / flagsIntroduced change, NO scope status or scopeProgress change, NO DoD item checked, NO test executed, NO test evidence asserted, NO decision of record touched. Prior executionHistory entries describing past state were left verbatim as audit history. Nothing outside specs/109-mcp-knowledge-server/state.json was modified."
+    },
+    {
+      "agent": "dsh.lead",
+      "mode": "full-delivery",
+      "phasesExecuted": [
+        "mode-transition"
+      ],
+      "startedAt": "2026-12-14T00:00:00Z",
+      "finishedAt": "2026-12-14T00:00:00Z",
+      "durationUnmeasured": true,
+      "durationUnmeasuredReason": "A mode transition is a state edit, not an execution phase: it flipped the packet from product-to-planning/specs_hardened to full-delivery/in_progress and corrected the spec.md workflow-mode header. Executed in a DSH session on 2026-12-14 under direct operator directive (\"go\" on Package A step 3: implement 109 read-only). Recorded at DATE granularity with no clock span captured; the span is unknown rather than zero and is declared rather than backfilled.",
+      "statusBefore": "specs_hardened",
+      "statusAfter": "in_progress",
+      "outcome": "completed_owned",
+      "artifactsWritten": [
+        "state.json",
+        "spec.md"
+      ],
+      "summary": "Mode transition on operator directive: product-to-planning had reached its specs_hardened ceiling; the section 18 operator review gate closed RATIFIED on 2026-07-29, so the second delivery condition was already satisfied. The packet moves to full-delivery / in_progress and the spec.md workflow-mode header is corrected; Gate G073 source-edit lockout is released with the mode. No implementation code was written by this transition and no tests were executed. certification.* is deliberately untouched and remains owned by bubbles.validate. Scope 06 remains blocked on BUG-019-003, unchanged."
     }
   ]
 }
