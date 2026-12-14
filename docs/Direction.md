@@ -109,7 +109,7 @@ The owner ticks these; the matching open-work rows are deleted as they close.
 
 | Question | Decision |
 | --- | --- |
-| App logic language | **TypeScript compiled to WebAssembly**, hosted in the Go core by a pure-Go engine (wazero; Extism or a thin own layer, chosen in design). Types are generated from record schemas and checked before promotion. **Rust compiled to WebAssembly** for a shared library of trusted building blocks (decimal money math, dates, tax and finance formulas, statistics) and for apps that are stable and heavy. Starlark is the fallback if the trial fails. **CEL** for authority-plane policy conditions. Python stays in the ML sidecar only |
+| App logic language | **TypeScript compiled to WebAssembly**, hosted in the Go core by a pure-Go engine (wazero; Extism or a thin own layer, chosen in design). Types are generated from record schemas and checked before promotion. **Rust compiled to WebAssembly** for a shared library of trusted building blocks (decimal money math, dates, tax and finance formulas, statistics) and for apps that are stable and heavy. If the trial fails, the failure decides the fallback: if the JavaScript engine (QuickJS) is the problem, move more logic into Rust on WebAssembly; if the WebAssembly layer itself (host engine, replay, tooling) is the problem, switch app logic to Starlark, which runs in-process in Go. **CEL** for authority-plane policy conditions. Python stays in the ML sidecar only |
 | Who authors app 1 | Claude Code in this repository; Hermes operates it |
 | Approval channel | A Telegram approvals topic first; a PWA queue later |
 | Market models | An app here (data and runtime). QuantitativeFinance keeps trading |
