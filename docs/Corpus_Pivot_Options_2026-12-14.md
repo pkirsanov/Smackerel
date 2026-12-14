@@ -5,6 +5,23 @@ Companion to: dsh/reports/2026-12-14-smackerel-vs-muse-review.md (recommendation
 Provenance: copied verbatim from the agent-knowledge vault (dsh/reports/2026-12-14-smackerel-corpus-pivot-options.md) on 2026-12-14; verified identical to the session analysis.
 Verified today against the working tree; all state claims cite files read in this session.
 
+> **Correction (2026-12-14, same day, post-commit 5241e6c5):** three state claims below were
+> wrong; corrected inline after re-verification against the working tree and git history.
+> (1) Spec 108 is NOT "zero production consumers": Scopes 01-04 shipped 2026-08-11..13
+> (c7667d99, a0721209, 7f6f51bd, c73591da). The OBSERVE gate (internal/api/corpus_grant_gate.go)
+> is mounted on all sixteen corpus route groups (internal/api/router.go:131-200), the ENFORCE
+> RequireScope mount is stage-conditional (router.go:132-135), and the stage resolves fail-loud
+> (cmd/core/wiring_corpus_grant.go). specs/108-corpus-grant-enforcement/state.json records
+> "Engineering is complete and green" (unit 145 pkgs / 0 fail, integration 1992 / 0 fail, e2e
+> 3 phases / 0 fail); status is blocked-on-operator for three DoD items only: start the
+> >=14-day production OBSERVE window, rotate principals with unknowable grants, run the
+> go/no-go query. (2) D25 is FIXED: the retrieval tool gates on GateGlobalCorpusRead(sess)
+> from the authenticated session (internal/agent/tools/retrieval/tool.go:192); no
+> model-supplied user_id remains. (3) The "Activity since 2026-08-10" paragraph omitted the
+> August auth/108 commits. Consequence for the packages below: Package A steps 1-2 are
+> already done; step 3 (109) is the live work. The options analysis is unaffected: 109
+> remains the pivot and remains zero-code.
+
 ## 0. Framing: the pivot is already half-ratified
 
 Recommendation #1 ("kill the product, keep the corpus — reposition Smackerel as a context
@@ -31,23 +48,31 @@ from the options below.
 | Spec | Status | What exists | What is missing |
 |---|---|---|---|
 | 104 universal ask-self-knowledge | done | internal/assistant/selfknowledge (ingestor, corpus, derive); `smackerel_self` namespace | nothing |
-| 108 corpus grant enforcement | blocked | design hardened; vocab exists (`GrantGlobalCorpusRead`, `GateGlobalCorpusRead`, `RequireScope`) | zero production consumers; corpus routes (/api/search, /api/digest, /api/recent, /api/artifact, /api/export, /api/knowledge/*, /api/context-for) sit under bearerAuth with NO scope check — any authenticated principal reads the whole corpus |
+| 108 corpus grant enforcement | blocked-on-operator (engineering complete) — corrected 2026-12-14 | Scopes 01-04 shipped 2026-08-11..13: OBSERVE gate (internal/api/corpus_grant_gate.go) mounted on all 16 corpus groups (router.go:131-200), ENFORCE RequireScope stage-conditional, fail-loud stage resolution (cmd/core/wiring_corpus_grant.go); green per state.json | nothing in code; three operator DoD items: start >=14-day production OBSERVE window, rotate unknowable-grant principals, go/no-go query |
 | 109 MCP knowledge server | specs_hardened | 693-line design: internal/mcp at /mcp, audience-bound credential, closed projection struct that cannot carry content_raw, pull-only, gate order audience -> toolset∩scope∩data-scope -> readiness -> egress, dedicated audit table, write plane via confirm.Machine | all code; also F-109-004: tokens carry no audience; F-109-006: SearchResult has no source_id; internal/retrieval/routing exists with zero live consumers |
 | 110 retrieval quality | not_started (train=mvp) | spec with 12 verified current-state facts; 10 open design decisions (D-110-1..10) | everything; evidence-first: first step is executing a query plan against a realistic corpus |
 | 111 corpus portability | in_progress | design pass 2026-08-20 answered D1–D8 | implementation; operator-input decisions recorded in design |
 | 112 capability registry | not_started | half-built registry: config/smackerel.yaml product_experience -> catalog.gen.json, 20 surfaces, all carry capability_id | "nothing is on the other end of that reference" (design brief); no consumer |
 
 Security findings (Product_Direction_2026-07-31.md §12; re-verified):
-- D25 open: model-supplied identity — search tool reads user_id from model output
-  (internal/agent/tools/retrieval:53,82,124,150).
+- D25 FIXED (corrected 2026-12-14): retrieval tool gates on GateGlobalCorpusRead(sess)
+  from the authenticated session (internal/agent/tools/retrieval/tool.go:192); no
+  model-supplied user_id remains in the package.
 - D27 open (severity corrected 2026-08-10).
-- D28 open: scope_middleware.go shared-token/bootstrap bypass still present (verified
-  lines ~70–80: SessionSourceSharedToken and SessionSourceBootstrap pass RequireScope
-  with a bypass counter only).
+- D28 partially addressed (corrected 2026-12-14): the shared-token/bootstrap bypass in
+  scope_middleware.go (~lines 70-80) is still present, but no longer unmonitored: the 108
+  OBSERVE gate records bypassed sessions in their own series (SEC-108-03, 7f6f51bd), the
+  108 design treats it as documented behavior behind the default-false
+  production_shared_token_fallback_enabled flag, and bootstrap is one-shot enrollment.
+  Removing it entirely is now an operator policy call, deferred to the 108 OBSERVE window.
 
-Activity since 2026-08-10 (git log): model min-set standardization (44244dfd, 50956bbf),
-Go/CVE bumps (b7a6e253), synthesis health/backfill checkpoints (2667acf3, dc452ee4,
-80326059). No MCP, no auth-scope, no retrieval-routing work.
+Activity since 2026-08-10 (git log; corrected 2026-12-14 — the original omitted the
+August auth work): spec-108 corpus grant Scopes 01-04 (c7667d99 2026-08-11; a0721209,
+7f6f51bd, c73591da 2026-08-13), auth hardening (34274e95 2026-08-12 per-user verification
+on capability; 525d7bad 2026-08-26 session on every web admit path), synthesis work
+(80326059, dc452ee4, fda66f06, 2667acf3), model min-set standardization (44244dfd,
+50956bbf), Go/CVE bumps (b7a6e253). Still no MCP (no internal/mcp) and no retrieval-routing
+consumers.
 
 Deploy posture (config/smackerel.yaml): tailnet-first — host bind 127.0.0.1, Caddy on
 tailnet bind, ops via `tailscale ssh`. An MCP endpoint on /mcp behind the same front is
@@ -141,10 +166,12 @@ first clients.
 
 ### Package A — "Context-server sliver" (recommended)
 
-1. Close D28 bypass + mount 108 OBSERVE on corpus routes (small; designs exist; protects
-   human surfaces).
-2. Fix D25 (search tool identity from session, not model output) — prerequisite for any
-   future write plane and for audit integrity.
+1. ~~Close D28 bypass + mount 108 OBSERVE on corpus routes~~ DONE (corrected 2026-12-14):
+   108 OBSERVE is mounted on all 16 corpus groups and green; the remaining D28 question
+   (remove the shared/bootstrap bypass?) is an operator policy call deferred to the OBSERVE
+   window.
+2. ~~Fix D25 (search tool identity from session, not model output)~~ DONE (corrected
+   2026-12-14): retrieval gates on the session's corpus grant (tool.go:192).
 3. Implement 109 read-only: internal/mcp at /mcp; audience-bound credential (wire the
    Audience type to issuance, F-109-004); closed projection (no content_raw); pull-only;
    own authorizer + audit table; honor the seven ratified decisions incl. D1 locality
@@ -178,7 +205,9 @@ answer if Package A's step 3 estimate turns out to exceed ~a month of real effor
   bubbles workflow (design ceiling specs_hardened -> planning -> build) this is weeks, not
   days. It is nevertheless the cheapest path to a SAFE exposure, because the design already
   paid for the security thinking.
-- 108 + D25 + D28 are small and well-located; together they are days.
+- ~~108 + D25 + D28 are small and well-located; together they are days.~~ Corrected
+  2026-12-14: they are done (108 Scopes 01-04 shipped 2026-08-11..13; D25 fixed). The live
+  Package A work is step 3 (109) onward.
 - Stall risk: the project has stalled at Stage 0 repeatedly (Aug 2026 delivery position;
   no pillar movement since). Mitigation: Package A defines a shippable sliver with a real
   consumer at step 4 — the first time the repo would have a user that is not its own test
