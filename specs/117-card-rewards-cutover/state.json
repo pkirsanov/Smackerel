@@ -1,0 +1,486 @@
+{
+  "version": 3,
+  "feature": "117-card-rewards-cutover",
+  "specDir": "specs/117-card-rewards-cutover",
+  "title": "Card Rewards Cutover",
+  "status": "not_started",
+  "workflowMode": "product-to-planning",
+  "releaseTrain": "next",
+  "releaseTrainNote": "Proposed by bubbles.analyst following the 109/111 convention; assignment is owned by bubbles.train.",
+  "flagsIntroduced": [],
+  "flagsIntroducedNote": "EMPTY by design: a flag needs bundle entries owned by bubbles.train (routed as F-117-FLAG-01 in spec.md).",
+  "createdAt": "2026-12-15T00:00:00Z",
+  "lastUpdatedAt": "2026-12-15T22:13:38Z",
+  "planningOnly": true,
+  "planningOnlyJustification": "Requirements authoring only (bubbles.analyst). No source file changed and no test run. design.md, scopes.md, report.md and uservalidation.md are not yet authored; design and plan agents follow. bubbles.plan (2026-12-15) then wrote scopes.md, scenario-manifest.json, report.md and uservalidation.md. Still no source file changed, no test run, nothing certified.",
+  "linkedImplementationSpec": null,
+  "plannedFixWorkflowMode": "full-delivery",
+  "execution": {
+    "activeAgent": "bubbles.plan",
+    "workflowMode": "product-to-planning",
+    "statusCeiling": "specs_hardened",
+    "currentPhase": "plan",
+    "completedPhases": [],
+    "completedScopes": [],
+    "totalScopes": 12,
+    "runStartedAt": "2026-12-15T22:13:38Z",
+    "statusBefore": "not_started",
+    "statusAfter": "not_started",
+    "scopeLayout": "single-file"
+  },
+  "certification": {
+    "status": "not_started",
+    "certifiedBy": null,
+    "certifiedAt": null,
+    "ceilingReached": null,
+    "evidenceComplete": false,
+    "certifiedCompletedPhases": [],
+    "completedScopes": [],
+    "scopeProgress": [],
+    "lockdownState": {
+      "active": false,
+      "lockedScenarioIds": []
+    }
+  },
+  "transitionRequests": [],
+  "reworkQueue": [],
+  "executionHistory": [
+    {
+      "agent": "bubbles.analyst",
+      "phasesExecuted": [
+        "analyze"
+      ],
+      "workflowMode": "product-to-planning",
+      "statusBefore": "not_started",
+      "statusAfter": "not_started",
+      "startedAt": "2026-12-15T00:00:00Z",
+      "durationUnmeasured": true,
+      "durationUnmeasuredReason": "Authored in one session; elapsed time not measured.",
+      "summary": "Authored spec.md requirements only. No source changed, no tests run, nothing certified."
+    },
+    {
+      "agent": "bubbles.plan",
+      "phasesExecuted": [
+        "plan"
+      ],
+      "workflowMode": "product-to-planning",
+      "statusBefore": "not_started",
+      "statusAfter": "not_started",
+      "startedAt": "2026-12-15T22:13:38Z",
+      "finishedAt": "2026-12-15T22:13:38Z",
+      "durationUnmeasured": true,
+      "durationUnmeasuredReason": "The start instant of this planning run was not captured, and the equal timestamps record that fact rather than a run of zero length. An earlier planning attempt was cut off by a rate limit before it wrote anything; this entry is the run that did.",
+      "outcome": "completed_owned",
+      "summary": "Wrote scopes.md (12 scopes), scenario-manifest.json, report.md and uservalidation.md (unchecked). Planning only: no source file changed, no test run, no DoD item checked, nothing certified. Reconciliations and guard results are in report.md."
+    }
+  ],
+  "policySnapshot": {
+    "source": ".specify/memory/bubbles.config.json",
+    "capturedAt": "2026-12-15T00:00:00Z",
+    "workflowMode": "product-to-planning",
+    "workflowModeSource": "operator-directive",
+    "statusCeiling": "specs_hardened",
+    "sourceEditsPermitted": false,
+    "sourceEditLockout": {
+      "mode": "on",
+      "gate": "G073",
+      "source": "workflow-mode-constraint"
+    },
+    "grill": {
+      "mode": "off",
+      "source": "repo-default"
+    },
+    "tdd": {
+      "mode": "scenario-first",
+      "source": "repo-default"
+    },
+    "autoCommit": {
+      "mode": "off",
+      "source": "repo-default"
+    },
+    "lockdown": {
+      "mode": "off",
+      "source": "repo-default"
+    },
+    "regression": {
+      "mode": "protected-scenarios",
+      "source": "repo-default"
+    },
+    "validation": {
+      "mode": "certification-required",
+      "source": "repo-default"
+    },
+    "evidenceRequired": false,
+    "testCategories": [
+      "unit",
+      "integration",
+      "e2e-api",
+      "stress"
+    ],
+    "canonicalCommands": {
+      "unit": "./smackerel.sh test unit",
+      "integration": "./smackerel.sh test integration",
+      "e2e-api": "./smackerel.sh test e2e",
+      "stress": "./smackerel.sh test stress",
+      "check": "./smackerel.sh check",
+      "lint": "./smackerel.sh lint",
+      "format": "./smackerel.sh format --check",
+      "configGenerate": "./smackerel.sh config generate"
+    },
+    "gates": [
+      "G025",
+      "G073",
+      "G110",
+      "G111",
+      "G115"
+    ]
+  },
+  "scopes": [
+    {
+      "id": "SCOPE-01",
+      "name": "Re-home the registration-invite admin",
+      "status": "Not Started",
+      "dependsOn": [],
+      "foundation": false,
+      "testPlanRows": 3,
+      "scenarios": [
+        "SCN-117-015"
+      ],
+      "blockedBy": [],
+      "crossPacketDependsOn": "none (root scope; needs no other platform packet)"
+    },
+    {
+      "id": "SCOPE-02",
+      "name": "Capture the ParitySet goldens from the old code",
+      "status": "Not Started",
+      "dependsOn": [],
+      "foundation": false,
+      "testPlanRows": 1,
+      "scenarios": [],
+      "blockedBy": [],
+      "crossPacketDependsOn": "none (root scope; reads old code and `internal/cardrewards/testdata/ccmanager` only)"
+    },
+    {
+      "id": "SCOPE-03",
+      "name": "Backup gate and data migration with report",
+      "status": "Not Started",
+      "dependsOn": [],
+      "foundation": false,
+      "testPlanRows": 4,
+      "scenarios": [
+        "SCN-117-001",
+        "SCN-117-002",
+        "SCN-117-003"
+      ],
+      "blockedBy": [],
+      "crossPacketDependsOn": "spec 114 SCOPE-01 to SCOPE-06 `[PLAT:114]`"
+    },
+    {
+      "id": "SCOPE-04",
+      "name": "Port the optimizer, recommender, reconciler and calendar identities",
+      "status": "Not Started",
+      "dependsOn": [
+        "SCOPE-02",
+        "SCOPE-03"
+      ],
+      "foundation": false,
+      "testPlanRows": 3,
+      "scenarios": [
+        "SCN-117-004",
+        "SCN-117-005",
+        "SCN-117-006"
+      ],
+      "blockedBy": [],
+      "crossPacketDependsOn": "SCOPE-02, SCOPE-03; spec 115 SCOPE-01 (proof passed), SCOPE-02 to SCOPE-05, SCOPE-09 `[PLAT:115]`"
+    },
+    {
+      "id": "SCOPE-05",
+      "name": "Parallel running: differences view and rollback",
+      "status": "Not Started",
+      "dependsOn": [
+        "SCOPE-03",
+        "SCOPE-04"
+      ],
+      "foundation": false,
+      "testPlanRows": 1,
+      "scenarios": [
+        "SCN-117-014"
+      ],
+      "blockedBy": [],
+      "crossPacketDependsOn": "SCOPE-03, SCOPE-04; spec 116 SCOPE-07 `[PLAT:116]`"
+    },
+    {
+      "id": "SCOPE-06",
+      "name": "Deletion refusal guard and acceptance-record plumbing",
+      "status": "Not Started",
+      "dependsOn": [
+        "SCOPE-03"
+      ],
+      "foundation": false,
+      "testPlanRows": 1,
+      "scenarios": [
+        "SCN-117-012"
+      ],
+      "blockedBy": [],
+      "crossPacketDependsOn": "SCOPE-03; spec 114 SCOPE-03 `[PLAT:114]`"
+    },
+    {
+      "id": "SCOPE-07",
+      "name": "Activation as a queued action from a first-party control",
+      "status": "Blocked",
+      "dependsOn": [
+        "SCOPE-03",
+        "SCOPE-04"
+      ],
+      "foundation": false,
+      "testPlanRows": 3,
+      "scenarios": [
+        "SCN-117-008",
+        "SCN-117-009",
+        "SCN-117-010"
+      ],
+      "blockedBy": [
+        "AUTH"
+      ],
+      "crossPacketDependsOn": "SCOPE-03, SCOPE-04; spec 116 SCOPE-03, SCOPE-09 `[PLAT:116]`; spec 115 SCOPE-09"
+    },
+    {
+      "id": "SCOPE-08",
+      "name": "Port the extractor and the cron triggers",
+      "status": "Blocked",
+      "dependsOn": [
+        "SCOPE-03",
+        "SCOPE-04"
+      ],
+      "foundation": false,
+      "testPlanRows": 1,
+      "scenarios": [
+        "SCN-117-011"
+      ],
+      "blockedBy": [
+        "OWNER:F-117-EXTRACT-01"
+      ],
+      "crossPacketDependsOn": "SCOPE-04; spec 115 SCOPE-06, SCOPE-07 `[PLAT:115]`"
+    },
+    {
+      "id": "SCOPE-09",
+      "name": "Calendar delivery as an app effect",
+      "status": "Blocked",
+      "dependsOn": [
+        "SCOPE-03",
+        "SCOPE-04"
+      ],
+      "foundation": false,
+      "testPlanRows": 1,
+      "scenarios": [
+        "SCN-117-016"
+      ],
+      "blockedBy": [
+        "OWNER:F-117-CAL-01"
+      ],
+      "crossPacketDependsOn": "SCOPE-04; spec 116 SCOPE-04 (effect executor) `[PLAT:116]`; spec 115 SCOPE-03"
+    },
+    {
+      "id": "SCOPE-10",
+      "name": "Rendered wallet from a second machine",
+      "status": "Blocked",
+      "dependsOn": [
+        "SCOPE-03",
+        "SCOPE-04",
+        "SCOPE-07"
+      ],
+      "foundation": false,
+      "testPlanRows": 1,
+      "scenarios": [
+        "SCN-117-007"
+      ],
+      "blockedBy": [
+        "OWNER:OD-117-4",
+        "REL"
+      ],
+      "crossPacketDependsOn": "SCOPE-03, SCOPE-04, SCOPE-07; spec 116 SCOPE-13, SCOPE-14 `[PLAT:116]`"
+    },
+    {
+      "id": "SCOPE-11",
+      "name": "Owner acceptance record",
+      "status": "Blocked",
+      "dependsOn": [
+        "SCOPE-03",
+        "SCOPE-05",
+        "SCOPE-06",
+        "SCOPE-07",
+        "SCOPE-08",
+        "SCOPE-09",
+        "SCOPE-10"
+      ],
+      "foundation": false,
+      "testPlanRows": 1,
+      "scenarios": [],
+      "blockedBy": [
+        "AUTH",
+        "OWNER:acceptance",
+        "REL"
+      ],
+      "crossPacketDependsOn": "SCOPE-03, SCOPE-05, SCOPE-06, SCOPE-07, SCOPE-08, SCOPE-09, SCOPE-10"
+    },
+    {
+      "id": "SCOPE-12",
+      "name": "Delete the bespoke implementation",
+      "status": "Blocked",
+      "dependsOn": [
+        "SCOPE-01",
+        "SCOPE-02",
+        "SCOPE-03",
+        "SCOPE-04",
+        "SCOPE-05",
+        "SCOPE-06",
+        "SCOPE-07",
+        "SCOPE-08",
+        "SCOPE-09",
+        "SCOPE-10",
+        "SCOPE-11"
+      ],
+      "foundation": false,
+      "testPlanRows": 2,
+      "scenarios": [
+        "SCN-117-013"
+      ],
+      "blockedBy": [
+        "OWNER",
+        "OWNER:F-117-CAL-01",
+        "OWNER:F-PLAN-117-02",
+        "REL"
+      ],
+      "crossPacketDependsOn": "SCOPE-01 to SCOPE-11 (every migrate scope; the contract step waits for all of them)"
+    }
+  ],
+  "scopesNote": "Planned by bubbles.plan; every scope is Not Started or Blocked and every DoD item is unchecked. Scope numbers are execution priority and gating is by dependsOn, so a Blocked scope does not hold up a later scope unless that scope lists it. blockedBy tokens: REL = needs a published Ozhiva release, AUTH = needs BUG-070-001 per-user auth and mutation guard, 111 = needs spec 111 delivery, OWNER:id = needs an owner decision. crossPacketDependsOn is prose; the edges to other packets are not machine-resolved because upstream packets are not_started (specDependsOn is deliberately not declared, see report.md).",
+  "refactorPattern": "expand-migrate-contract",
+  "scopeProgress": [
+    {
+      "scope": "SCOPE-01",
+      "name": "Re-home the registration-invite admin",
+      "status": "Not Started",
+      "dependsOn": [],
+      "refactorPhase": "expand"
+    },
+    {
+      "scope": "SCOPE-02",
+      "name": "Capture the ParitySet goldens from the old code",
+      "status": "Not Started",
+      "dependsOn": [],
+      "refactorPhase": "expand"
+    },
+    {
+      "scope": "SCOPE-03",
+      "name": "Backup gate and data migration with report",
+      "status": "Not Started",
+      "dependsOn": [],
+      "refactorPhase": "expand"
+    },
+    {
+      "scope": "SCOPE-04",
+      "name": "Port the optimizer, recommender, reconciler and calendar identities",
+      "status": "Not Started",
+      "dependsOn": [
+        "SCOPE-02",
+        "SCOPE-03"
+      ],
+      "refactorPhase": "migrate"
+    },
+    {
+      "scope": "SCOPE-05",
+      "name": "Parallel running: differences view and rollback",
+      "status": "Not Started",
+      "dependsOn": [
+        "SCOPE-03",
+        "SCOPE-04"
+      ],
+      "refactorPhase": "migrate"
+    },
+    {
+      "scope": "SCOPE-06",
+      "name": "Deletion refusal guard and acceptance-record plumbing",
+      "status": "Not Started",
+      "dependsOn": [
+        "SCOPE-03"
+      ],
+      "refactorPhase": "migrate"
+    },
+    {
+      "scope": "SCOPE-07",
+      "name": "Activation as a queued action from a first-party control",
+      "status": "Blocked",
+      "dependsOn": [
+        "SCOPE-03",
+        "SCOPE-04"
+      ],
+      "refactorPhase": "migrate"
+    },
+    {
+      "scope": "SCOPE-08",
+      "name": "Port the extractor and the cron triggers",
+      "status": "Blocked",
+      "dependsOn": [
+        "SCOPE-03",
+        "SCOPE-04"
+      ],
+      "refactorPhase": "migrate"
+    },
+    {
+      "scope": "SCOPE-09",
+      "name": "Calendar delivery as an app effect",
+      "status": "Blocked",
+      "dependsOn": [
+        "SCOPE-03",
+        "SCOPE-04"
+      ],
+      "refactorPhase": "migrate"
+    },
+    {
+      "scope": "SCOPE-10",
+      "name": "Rendered wallet from a second machine",
+      "status": "Blocked",
+      "dependsOn": [
+        "SCOPE-03",
+        "SCOPE-04",
+        "SCOPE-07"
+      ],
+      "refactorPhase": "migrate"
+    },
+    {
+      "scope": "SCOPE-11",
+      "name": "Owner acceptance record",
+      "status": "Blocked",
+      "dependsOn": [
+        "SCOPE-03",
+        "SCOPE-05",
+        "SCOPE-06",
+        "SCOPE-07",
+        "SCOPE-08",
+        "SCOPE-09",
+        "SCOPE-10"
+      ],
+      "refactorPhase": "migrate"
+    },
+    {
+      "scope": "SCOPE-12",
+      "name": "Delete the bespoke implementation",
+      "status": "Blocked",
+      "dependsOn": [
+        "SCOPE-01",
+        "SCOPE-02",
+        "SCOPE-03",
+        "SCOPE-04",
+        "SCOPE-05",
+        "SCOPE-06",
+        "SCOPE-07",
+        "SCOPE-08",
+        "SCOPE-09",
+        "SCOPE-10",
+        "SCOPE-11"
+      ],
+      "refactorPhase": "contract"
+    }
+  ]
+}

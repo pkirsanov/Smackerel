@@ -1,0 +1,975 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "specId": "116-app-shell-and-approval-queue",
+  "feature": "116-app-shell-and-approval-queue",
+  "featureDir": "specs/116-app-shell-and-approval-queue",
+  "scenarioIdPattern": "SCN-116-[A-Z][0-9][0-9]",
+  "totalScenarios": 21,
+  "generatedBy": "bubbles.plan",
+  "generatedAt": "2026-12-15T22:16:00Z",
+  "mode": "product-to-planning",
+  "statusCeiling": "specs_hardened",
+  "releaseTrain": "next",
+  "note": "Planning-only manifest written by bubbles.plan. Every scenario is planned; NONE has been executed. 18 scenarios originate in spec.md section 7; 3 more (SCN-116-019, G02, G03) are PLANNING-ADDED by bubbles.plan for the effect executor and queued promotion gaps and are flagged `planningAdded: true` (F-PLAN-ADD-01). Scenarios in scopes 09 to 15 are blocked: scopes 09 and 10 on BUG-070-001, scopes 11 to 15 on a published Ozhiva release. SCN-116-017 cannot be completed while the host wire conformance vectors do not exist. linkedTests and evidenceRefs are empty because no test file exists. Scenario ids use the letter-grouped form of spec.md and so this manifest uses the schemaVersion 1 envelope (F-PLAN-TRACE-01 in report.md).",
+  "scenarios": [
+    {
+      "scenarioId": "SCN-116-001",
+      "scopeId": "SCOPE-02",
+      "scopeName": "Approval queue: action registry, prepare and policy",
+      "title": "A proposal persists arguments and a digest",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given an app action \"activate offer\" with an argument schema",
+      "when": "When a proposal is prepared with offer id O",
+      "then": "Then the host stores the argument values and their digest And the proposal is \"prepared\" with an expiry",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/approvals_prepare_test.go",
+          "title": "TestPrepare_StoresArgumentsAndDigest_StatusPreparedWithExpiry",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-116-01",
+        "R-116-02"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-116-006",
+      "scopeId": "SCOPE-02",
+      "scopeName": "Approval queue: action registry, prepare and policy",
+      "title": "Outbound proposals never auto-approve",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "unit",
+      "regressionRequired": true,
+      "given": "Given an action classed outbound and an auto-approve policy for self actions",
+      "when": "When the action is proposed",
+      "then": "Then it waits for a human decision",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "synthetic-fixture",
+        "assertionSurface": "returned-value",
+        "dependencyPath": "not-applicable"
+      },
+      "plannedTests": [
+        {
+          "path": "internal/approvals/policy_test.go",
+          "title": "TestPolicy_OutboundNeverAutoApproves_SchemaForbidsPolicyRow",
+          "type": "unit"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-116-06",
+        "P-CLASS"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-116-003",
+      "scopeId": "SCOPE-03",
+      "scopeName": "Decide, execute once, receipt and audit",
+      "title": "A tampered argument is refused",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given an approved proposal whose stored values were altered after approval",
+      "when": "When execution starts",
+      "then": "Then the digest check fails And nothing executes And the refusal is recorded",
+      "behaviorTraits": [
+        "degraded-state",
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        },
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/approvals_digest_test.go",
+          "title": "TestExecute_AlteredStoredArgumentsRefusedNothingRuns",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-116-04",
+        "P-DIGEST"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-116-004",
+      "scopeId": "SCOPE-03",
+      "scopeName": "Decide, execute once, receipt and audit",
+      "title": "Execution happens once",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given an approved proposal",
+      "when": "When two executions race",
+      "then": "Then exactly one runs And the other returns the first Receipt",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/approvals_once_test.go",
+          "title": "TestExecute_TwoRacingApprovalsOneReceipt",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-116-04",
+        "P-ONCE"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-116-005",
+      "scopeId": "SCOPE-03",
+      "scopeName": "Decide, execute once, receipt and audit",
+      "title": "An expired proposal cannot be approved",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a prepared proposal past its expiry",
+      "when": "When the owner opens it",
+      "then": "Then approve is unavailable And the status reads expired",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/approvals_once_test.go",
+          "title": "TestDecide_ExpiredProposalCannotBeApproved",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "P-EXPIRE"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-116-019",
+      "scopeId": "SCOPE-04",
+      "scopeName": "Effect executor and the calendar write adapter",
+      "title": "An approved effect is performed once and receipted",
+      "origin": "planning-added by bubbles.plan; not in spec.md (F-PLAN-ADD-01)",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given an approved proposal whose action Function returned a \"calendar.write\" effect request",
+      "when": "When the effect executor runs it",
+      "then": "Then the event is written to the calendar once through the adapter And a retry does not create a second event And the receipt links the outcome And an effect request from a denied, expired or unapproved proposal is never executed",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/effects_calendar_test.go",
+          "title": "TestEffect_ApprovedCalendarWritePerformedOnceReceiptLinked",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-117-09",
+        "OD-117-1"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null,
+      "planningAdded": true
+    },
+    {
+      "scenarioId": "SCN-116-020",
+      "scopeId": "SCOPE-04",
+      "scopeName": "Effect executor and the calendar write adapter",
+      "title": "The calendar credential stays in the effect layer",
+      "origin": "planning-added by bubbles.plan; not in spec.md (F-PLAN-ADD-01)",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "unit",
+      "regressionRequired": true,
+      "given": "Given the Google Calendar credential is an SST managed secret",
+      "when": "When an effect runs, fails, or is logged",
+      "then": "Then the credential appears in no record, app bundle, proposal argument, receipt, log line or metric label",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "synthetic-fixture",
+        "assertionSurface": "returned-value",
+        "dependencyPath": "not-applicable"
+      },
+      "plannedTests": [
+        {
+          "path": "internal/effects/calendar/credential_test.go",
+          "title": "TestCredential_NeverInRecordsBundleProposalLogsOrMetrics",
+          "type": "unit"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-117-09",
+        "FR-097-07"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null,
+      "planningAdded": true
+    },
+    {
+      "scenarioId": "SCN-116-008",
+      "scopeId": "SCOPE-05",
+      "scopeName": "Optional alert sink",
+      "title": "An alert is optional",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given alerts are not configured",
+      "when": "When a proposal is prepared",
+      "then": "Then it appears in the queue And no error about alerts is raised",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/approvals_alert_test.go",
+          "title": "TestAlert_UnconfiguredPrepareSucceedsNoError",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-116-13",
+        "P-OPTIONAL"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-116-011",
+      "scopeId": "SCOPE-06",
+      "scopeName": "Exposure defaults: tailnet bind, content security policy, share-to-capture guard",
+      "title": "Default exposure is tailnet-only",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a default configuration",
+      "when": "When the bind address is resolved",
+      "then": "Then it is not a public interface And a change to a public bind requires an explicit owner setting",
+      "behaviorTraits": [
+        "runtime-config"
+      ],
+      "obligations": [
+        {
+          "trait": "runtime-config",
+          "requiredProof": "Startup or runtime behavior executes the configured value."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-cli",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "returned-value",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/shell_bind_test.go",
+          "title": "TestStartup_WildcardBindRefusedUnlessExplicitlyAllowed",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-116-10",
+        "P-DEFAULTPRIVATE"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-116-012",
+      "scopeId": "SCOPE-06",
+      "scopeName": "Exposure defaults: tailnet bind, content security policy, share-to-capture guard",
+      "title": "Share-to-capture still works",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "e2e-api",
+      "regressionRequired": true,
+      "given": "Given the installed PWA share target",
+      "when": "When a URL is shared from a phone",
+      "then": "Then it is captured as before",
+      "behaviorTraits": [
+        "api-contract"
+      ],
+      "obligations": [
+        {
+          "trait": "api-contract",
+          "requiredProof": "Real request and externally observable response."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-api",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "http-response",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/e2e/pwa_share_regression_test.go",
+          "title": "TestPWAShare_UnchangedWithGuardOnShellGroup",
+          "type": "e2e-api"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-116-11",
+        "F-116-SHARE-01"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-116-009",
+      "scopeId": "SCOPE-07",
+      "scopeName": "Shell chrome: app list, queue and confirmation pages (read side), SSE",
+      "title": "Unauthenticated access is refused",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "e2e-api",
+      "regressionRequired": true,
+      "given": "Given no session",
+      "when": "When any shell route or queue API is requested",
+      "then": "Then a browser navigation is redirected to sign-in And an API call gets 401",
+      "behaviorTraits": [
+        "api-contract"
+      ],
+      "obligations": [
+        {
+          "trait": "api-contract",
+          "requiredProof": "Real request and externally observable response."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-api",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "http-response",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/e2e/shell_auth_test.go",
+          "title": "TestShell_NoSession_BrowserRedirectedAPIAndSSE401",
+          "type": "e2e-api"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-116-09",
+        "P-TRUST"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-116-010",
+      "scopeId": "SCOPE-09",
+      "scopeName": "Mutating shell routes under per-user session and mutation guard",
+      "title": "A forged cross-site approval is refused",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "e2e-api",
+      "regressionRequired": true,
+      "given": "Given a signed-in owner and a page on another origin",
+      "when": "When that page submits an approval request",
+      "then": "Then the mutation trust guard refuses it And no Decision is recorded",
+      "behaviorTraits": [
+        "api-contract"
+      ],
+      "obligations": [
+        {
+          "trait": "api-contract",
+          "requiredProof": "Real request and externally observable response."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-api",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "http-response",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/e2e/shell_auth_test.go",
+          "title": "TestShell_CrossOriginDecisionPOSTRefusedByGuard",
+          "type": "e2e-api"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-116-03",
+        "P-TRUST"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "`[AUTH]` BUG-070-001 is `blocked`: `NewRequestAuthenticator` (`internal/auth/request_authenticator.go:118`) and `NewMutationTrustGuard` (`internal/api/mutation_trust_guard.go:130`) have no non-test caller, login does not mint the proof, and the `csrf_signing_key` accessor is an open item. Interim use of the shared-token session (OD-116-1) is a design proposal the owner has not approved and is not planned work."
+    },
+    {
+      "scenarioId": "SCN-116-002",
+      "scopeId": "SCOPE-09",
+      "scopeName": "Mutating shell routes under per-user session and mutation guard",
+      "title": "Approval is made only in host UI",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "e2e-ui",
+      "regressionRequired": true,
+      "given": "Given a rendered surface with a button labelled \"Approve\"",
+      "when": "When the owner activates it",
+      "then": "Then no approval is recorded And the host's own confirmation page is the only place that records a Decision",
+      "behaviorTraits": [
+        "user-visible-ui"
+      ],
+      "obligations": [
+        {
+          "trait": "user-visible-ui",
+          "requiredProof": "Visible or accessibility-tree assertion on the current production route."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-route",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "visible-ui",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "web/pwa/tests/shell_confirm.spec.ts",
+          "title": "surface Approve control records nothing; only the decision route does",
+          "type": "e2e-ui"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-116-03",
+        "P-HOSTCONFIRM"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "`[AUTH]` BUG-070-001 is `blocked`: `NewRequestAuthenticator` (`internal/auth/request_authenticator.go:118`) and `NewMutationTrustGuard` (`internal/api/mutation_trust_guard.go:130`) have no non-test caller, login does not mint the proof, and the `csrf_signing_key` accessor is an open item. Interim use of the shared-token session (OD-116-1) is a design proposal the owner has not approved and is not planned work."
+    },
+    {
+      "scenarioId": "SCN-116-007",
+      "scopeId": "SCOPE-09",
+      "scopeName": "Mutating shell routes under per-user session and mutation guard",
+      "title": "The queue works with no agent, no model, no Telegram",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "e2e-api",
+      "regressionRequired": true,
+      "given": "Given the model gateway, every agent and the Telegram bot are stopped",
+      "when": "When the owner approves a pending proposal",
+      "then": "Then it executes and a receipt is shown",
+      "behaviorTraits": [
+        "api-contract",
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "api-contract",
+          "requiredProof": "Real request and externally observable response."
+        },
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-api",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "http-response",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/e2e/shell_nomodel_test.go",
+          "title": "TestApproval_ExecutesWithGatewayAgentsAndBotStopped",
+          "type": "e2e-api"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-116-04",
+        "P-OPTIONAL",
+        "P-NOMODEL"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "`[AUTH]` BUG-070-001 is `blocked`: `NewRequestAuthenticator` (`internal/auth/request_authenticator.go:118`) and `NewMutationTrustGuard` (`internal/api/mutation_trust_guard.go:130`) have no non-test caller, login does not mint the proof, and the `csrf_signing_key` accessor is an open item. Interim use of the shared-token session (OD-116-1) is a design proposal the owner has not approved and is not planned work."
+    },
+    {
+      "scenarioId": "SCN-116-021",
+      "scopeId": "SCOPE-10",
+      "scopeName": "Queued app promotion",
+      "title": "A promotion is decided in the shell",
+      "origin": "planning-added by bubbles.plan; not in spec.md (F-PLAN-ADD-01)",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "e2e-api",
+      "regressionRequired": true,
+      "given": "Given a promotion request for an app version",
+      "when": "When the owner opens it in the queue",
+      "then": "Then the diff, requested grants, egress and every action class are shown in the host confirmation And approval records the owner session as approver And the version becomes live only after that approval",
+      "behaviorTraits": [
+        "api-contract"
+      ],
+      "obligations": [
+        {
+          "trait": "api-contract",
+          "requiredProof": "Real request and externally observable response."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-api",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "http-response",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/e2e/shell_promotion_test.go",
+          "title": "TestPromotion_DecidedInShellReplacesTerminalPath",
+          "type": "e2e-api"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "F-115-PROMO-01",
+        "UC-115-002"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "`[AUTH]` as scope 09 (an authority decision needs an authenticated owner session and the guard; a terminal prompt is a convention, not a boundary).",
+      "planningAdded": true
+    },
+    {
+      "scenarioId": "SCN-116-017",
+      "scopeId": "SCOPE-11",
+      "scopeName": "Ozhiva core under Go (wazero proof)",
+      "title": "The Go host runs the core (blocked on a release, proof step first)",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given the pinned core module",
+      "when": "When the Go host instantiates it with no imports",
+      "then": "Then it passes the host wire conformance vectors And if it cannot, the design records the failure and the fallback",
+      "behaviorTraits": [
+        "pure-calculation"
+      ],
+      "obligations": [
+        {
+          "trait": "pure-calculation",
+          "requiredProof": "Production-unit assertion over transformed output."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "recorded-fixture",
+        "assertionSurface": "returned-value",
+        "dependencyPath": "not-applicable"
+      },
+      "plannedTests": [
+        {
+          "path": "internal/ozhivahost/wazero_proof_test.go",
+          "title": "TestWazeroHost_NoImportInstantiateBalanceAndVectors",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-116-16",
+        "F-116-WAZERO-01"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "`[REL]` Needs a published Ozhiva release: cross-repo X1 (Ozhiva spec 030 host kit in a published release) and X2 (a published release: Ozhiva 025 audit findings closed, 031, 027, owner inputs HC-1 to HC-7 and HC-9). A test-key candidate is not a release. **Host wire conformance vectors do not exist.** They are an Ozhiva spec 030 deliverable (FR-030-004, FR-030-005); the spec is proposed and no host-wire vectors were found in the Ozhiva working tree. A built `ozhiva_embedding_bridge.wasm` also does not exist there (`dist/` absent; built by `ozhiva.sh`). Consuming a developer build for the proof is the dev-only exception the owner has not approved."
+    },
+    {
+      "scenarioId": "SCN-116-013",
+      "scopeId": "SCOPE-12",
+      "scopeName": "Release pin and verification at start-up",
+      "title": "The release pin is verified before rendering (blocked on release)",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a configured release root digest",
+      "when": "When the host starts",
+      "then": "Then it verifies the release under the trust and signer policy And refuses to render if verification fails",
+      "behaviorTraits": [
+        "runtime-config"
+      ],
+      "obligations": [
+        {
+          "trait": "runtime-config",
+          "requiredProof": "Startup or runtime behavior executes the configured value."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-cli",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "returned-value",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "internal/ozhivahost/release_pin_test.go",
+          "title": "TestStartup_RenderingRefusedUnlessReleaseConsumeReceiptMatchesPin",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-116-14",
+        "P-PIN"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "`[REL]` Needs a published Ozhiva release: cross-repo X1 (Ozhiva spec 030 host kit in a published release) and X2 (a published release: Ozhiva 025 audit findings closed, 031, 027, owner inputs HC-1 to HC-7 and HC-9). A test-key candidate is not a release. Also OD-116-3 (how Smackerel obtains `release consume` without Ozhiva source; Ozhiva DG-030-004) and X6 (private registry on the owner's host, knb). The README says \"public\" release while the direction says private registry (F-116-RELEASE-01, owner)."
+    },
+    {
+      "scenarioId": "SCN-116-014",
+      "scopeId": "SCOPE-12",
+      "scopeName": "Release pin and verification at start-up",
+      "title": "A test-key candidate is refused as a release (blocked on release)",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "unit",
+      "regressionRequired": true,
+      "given": "Given a candidate signed with a test key",
+      "when": "When the host verifies it as a release",
+      "then": "Then verification fails",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "synthetic-fixture",
+        "assertionSurface": "returned-value",
+        "dependencyPath": "not-applicable"
+      },
+      "plannedTests": [
+        {
+          "path": "internal/ozhivahost/release_pin_test.go",
+          "title": "TestConsume_TestKeyCandidateRefusedUnderReleaseProfile",
+          "type": "unit"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-116-14",
+        "P-PIN"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "`[REL]` Needs a published Ozhiva release: cross-repo X1 (Ozhiva spec 030 host kit in a published release) and X2 (a published release: Ozhiva 025 audit findings closed, 031, 027, owner inputs HC-1 to HC-7 and HC-9). A test-key candidate is not a release. Also OD-116-3 (how Smackerel obtains `release consume` without Ozhiva source; Ozhiva DG-030-004) and X6 (private registry on the owner's host, knb). The README says \"public\" release while the direction says private registry (F-116-RELEASE-01, owner)."
+    },
+    {
+      "scenarioId": "SCN-116-015",
+      "scopeId": "SCOPE-13",
+      "scopeName": "Go host adapter and host-kit serving",
+      "title": "Only released and first-party code runs in the browser (blocked on release)",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "e2e-ui",
+      "regressionRequired": true,
+      "given": "Given a rendered app screen",
+      "when": "When the page is inspected",
+      "then": "Then every script is first-party shell code or released Ozhiva code And no app-supplied script is present",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-route",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "hidden-dom",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "web/pwa/tests/shell_script_inventory.spec.ts",
+          "title": "every script on a rendered app page is first-party or from the pinned release",
+          "type": "e2e-ui"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-116-17",
+        "P-NOSCRIPT"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "`[REL]` Needs a published Ozhiva release: cross-repo X1 (Ozhiva spec 030 host kit in a published release) and X2 (a published release: Ozhiva 025 audit findings closed, 031, 027, owner inputs HC-1 to HC-7 and HC-9). A test-key candidate is not a release. The host kit and its release role are Ozhiva spec 030 (X1) and the release-role manifest amendment to Ozhiva spec 025 (X3)."
+    },
+    {
+      "scenarioId": "SCN-116-016",
+      "scopeId": "SCOPE-14",
+      "scopeName": "Rendering app screens and actions.prepare",
+      "title": "A screen shows the version and snapshot it was drawn from (blocked on release)",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a rendered surface",
+      "when": "When the revision is recorded",
+      "then": "Then it names the app version digest and the snapshot identity",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "internal/ozhivahost/revision_test.go",
+          "title": "TestRevision_RecordsAppVersionDigestAndSnapshotIdentity",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-116-18",
+        "R-116-20"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "`[REL]` Needs a published Ozhiva release: cross-repo X1 (Ozhiva spec 030 host kit in a published release) and X2 (a published release: Ozhiva 025 audit findings closed, 031, 027, owner inputs HC-1 to HC-7 and HC-9). A test-key candidate is not a release. **Further dependency, stated and not assumed:** Ozhiva spec 030 FR-030-009 (how a host builds a profile projection request from a core document by one released path) is itself blocked until Ozhiva spec 028 Scopes 6 (Renderer Seam Resolution) and 7 (Canonical Drawing Path) land. Both are `Not Started` in the Ozhiva working tree. Until then Part B of spec 030 is not claimed, so a core document is not drawn by any released path."
+    },
+    {
+      "scenarioId": "SCN-116-018",
+      "scopeId": "SCOPE-15",
+      "scopeName": "Old page retirement at parity",
+      "title": "Old pages retire only at parity",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "e2e-ui",
+      "regressionRequired": true,
+      "given": "Given an old PWA page and its shell replacement",
+      "when": "When an acceptance comparison passes",
+      "then": "Then the old page and its route are removed And a page with no replacement stays",
+      "behaviorTraits": [
+        "user-visible-ui"
+      ],
+      "obligations": [
+        {
+          "trait": "user-visible-ui",
+          "requiredProof": "Visible or accessibility-tree assertion on the current production route."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-route",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "visible-ui",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "web/pwa/tests/shell_retirement.spec.ts",
+          "title": "old page removed only after acceptance comparison; page without replacement stays",
+          "type": "e2e-ui"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-116-21",
+        "F-116-RETIRE-01"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "`[REL]` for pages whose parity depends on rendered app screens (the card wallet); `[OWNER:F-116-RETIRE-01]` per page. The removal rule and guard are unblocked in principle, but the scenario needs a real replacement page and the only planned replacement is rendered."
+    }
+  ]
+}

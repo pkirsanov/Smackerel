@@ -1,0 +1,617 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "specId": "114-typed-record-store",
+  "feature": "114-typed-record-store",
+  "featureDir": "specs/114-typed-record-store",
+  "scenarioIdPattern": "SCN-114-[A-Z][0-9][0-9]",
+  "totalScenarios": 13,
+  "generatedBy": "bubbles.plan",
+  "generatedAt": "2026-12-15T22:16:00Z",
+  "mode": "product-to-planning",
+  "statusCeiling": "specs_hardened",
+  "releaseTrain": "next",
+  "note": "Planning-only manifest written by bubbles.plan. Every scenario is planned; NONE has been executed. All 13 scenarios originate verbatim in spec.md section 7. linkedTests and evidenceRefs are empty in every entry because no test file exists; plannedTests names the proposed location and title from design.md. behaviorTraits and obligations are derived per scenario from what it does, not copied across scenarios. Scenario ids use the letter-grouped form of spec.md (SCN-114-001) and do not match the version-2 producer id pattern, so this manifest uses the schemaVersion 1 envelope (finding F-PLAN-TRACE-01 in report.md).",
+  "scenarios": [
+    {
+      "scenarioId": "SCN-114-009",
+      "scopeId": "SCOPE-01",
+      "scopeName": "Schema registry, store migration and configuration keys",
+      "title": "Schema evolution keeps old records readable",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given records stored under V1",
+      "when": "When V2 is registered with a compatible change",
+      "then": "Then V1 records are still readable And new writes validate against V2",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/records_schema_test.go",
+          "title": "TestSchema_V2CompatibleKeepsV1RecordsReadable",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-114-02",
+        "R-114-03",
+        "UC-114-001"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-114-001",
+      "scopeId": "SCOPE-02",
+      "scopeName": "Validated writes with provenance and exact money",
+      "title": "A valid write is stored with provenance",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a collection \"offers\" with schema version V1",
+      "when": "When the owner writes an offer that satisfies V1",
+      "then": "Then a new record version is stored And it names the owner as writer, a valid-time range and a transaction time",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/records_write_test.go",
+          "title": "TestRecordWrite_ValidWriteStoredWithProvenance",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-114-04",
+        "R-114-05",
+        "UC-114-002"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-114-002",
+      "scopeId": "SCOPE-02",
+      "scopeName": "Validated writes with provenance and exact money",
+      "title": "An invalid write is refused and stores nothing",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a collection with schema version V1 requiring \"rate\" as a non-negative decimal",
+      "when": "When a write carries \"rate\" as \"abc\"",
+      "then": "Then the write is refused with the field name And the record count and history are unchanged",
+      "behaviorTraits": [
+        "degraded-state",
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        },
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/records_write_test.go",
+          "title": "TestRecordWrite_InvalidFieldRefusedNamingField_NothingStored",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-114-04",
+        "UC-114-002"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-114-003",
+      "scopeId": "SCOPE-02",
+      "scopeName": "Validated writes with provenance and exact money",
+      "title": "Money never becomes a float",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "unit",
+      "regressionRequired": true,
+      "given": "Given a field declared as money",
+      "when": "When a write supplies a binary floating-point number",
+      "then": "Then the write is refused",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "synthetic-fixture",
+        "assertionSurface": "returned-value",
+        "dependencyPath": "not-applicable"
+      },
+      "plannedTests": [
+        {
+          "path": "internal/records/money_test.go",
+          "title": "TestMoney_FloatRefused_MinorUnitsAndDecimalAccepted",
+          "type": "unit"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-114-08",
+        "P-EXACT"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-114-006",
+      "scopeId": "SCOPE-03",
+      "scopeName": "Namespaces, authorship protection and optimistic concurrency",
+      "title": "Regeneration keeps person-authored fields",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a record whose field \"activated\" the owner set to true",
+      "when": "When a new app version recomputes derived fields for that record",
+      "then": "Then \"activated\" is still true And the derived fields are new versions with the app version as provenance",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/records_authorship_test.go",
+          "title": "TestAuthorship_PersonAuthoredFieldSurvivesAppRecompute",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-114-06",
+        "P-PROTECT",
+        "UC-114-005"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-114-007",
+      "scopeId": "SCOPE-03",
+      "scopeName": "Namespaces, authorship protection and optimistic concurrency",
+      "title": "An app cannot write another namespace",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "unit",
+      "regressionRequired": true,
+      "given": "Given apps A and B with separate namespaces",
+      "when": "When app A attempts to write a record in B's namespace",
+      "then": "Then the write is refused",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "synthetic-fixture",
+        "assertionSurface": "returned-value",
+        "dependencyPath": "not-applicable"
+      },
+      "plannedTests": [
+        {
+          "path": "internal/records/namespace_test.go",
+          "title": "TestNamespace_AppAWriteIntoAppBRefused",
+          "type": "unit"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-114-01"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-114-013",
+      "scopeId": "SCOPE-03",
+      "scopeName": "Namespaces, authorship protection and optimistic concurrency",
+      "title": "Concurrent writers do not lose an update",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given two writers read version N of a record",
+      "when": "When both submit a change based on N",
+      "then": "Then exactly one succeeds And the other is refused with a conflict that names version N",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/records_concurrency_test.go",
+          "title": "TestPut_TwoWritersOnVersionN_OneConflict",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-114-07"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-114-008",
+      "scopeId": "SCOPE-04",
+      "scopeName": "Bitemporal reads",
+      "title": "Bitemporal correction",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a record that was recorded on day 5 as valid from day 1",
+      "when": "When a correction on day 9 says it was actually valid from day 3",
+      "then": "Then a query \"as known on day 6\" returns valid-from day 1 And a query \"as known on day 10\" returns valid-from day 3",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/records_bitemporal_test.go",
+          "title": "TestAsOf_DayFiveDayNineCorrection",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-114-09",
+        "R-114-10",
+        "P-HISTORY",
+        "UC-114-004"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-114-004",
+      "scopeId": "SCOPE-05",
+      "scopeName": "Sealed snapshots",
+      "title": "A snapshot read is repeatable",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a sealed snapshot S over a collection",
+      "when": "When later writes change the collection And the snapshot is read again",
+      "then": "Then the bytes returned equal the first read And the snapshot identity is unchanged",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/records_snapshot_test.go",
+          "title": "TestSnapshot_RepeatReadReturnsIdenticalBytes",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-114-11",
+        "R-114-12",
+        "UC-114-003"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-114-012",
+      "scopeId": "SCOPE-06",
+      "scopeName": "Erasure and honest snapshot refusal",
+      "title": "Erasure removes values, not the fact of erasure",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a record with three versions",
+      "when": "When the owner erases it",
+      "then": "Then no version value is readable from the store, history or snapshots And a tombstone records the time, the actor and the record id only",
+      "behaviorTraits": [
+        "mutable-state",
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        },
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/records_erase_test.go",
+          "title": "TestErase_NoValueReadableTombstoneValueFree",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-114-15",
+        "P-ERASE",
+        "UC-114-006"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-114-005",
+      "scopeId": "SCOPE-06",
+      "scopeName": "Erasure and honest snapshot refusal",
+      "title": "An unknown or erased snapshot is refused honestly",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a snapshot id that does not exist, or whose values were erased",
+      "when": "When it is read",
+      "then": "Then the read fails with a named reason And no other snapshot is substituted",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/records_snapshot_test.go",
+          "title": "TestSnapshot_UnknownErasedCorruptRefusedNoSubstitute",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-114-11",
+        "R-114-15"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-114-010",
+      "scopeId": "SCOPE-08",
+      "scopeName": "Manifest registration and export, import, erase round trip",
+      "title": "A record class missing from the export manifest is reported",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a collection that is not registered in the portability manifest",
+      "when": "When the manifest completeness check runs",
+      "then": "Then it reports that collection by name And the check fails",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/records_manifest_test.go",
+          "title": "TestManifest_UnregisteredRecordTableReportedByName",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-114-13",
+        "P-MANIFEST"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "`[111]` spec 111 is `in_progress` and undelivered. Its `design.md` decides D1 to D8, but its `scopes.md` still lists `F-111-MANIFEST-01` as blocking, and no manifest, export, import or delete code exists. No `[OWNER]` item."
+    },
+    {
+      "scenarioId": "SCN-114-011",
+      "scopeId": "SCOPE-08",
+      "scopeName": "Manifest registration and export, import, erase round trip",
+      "title": "Export and import round trip preserves history",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a namespace with records, several versions each, and a sealed snapshot",
+      "when": "When the corpus is exported and imported into an empty instance",
+      "then": "Then every record version, provenance and snapshot identity compares equal",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/records_roundtrip_test.go",
+          "title": "TestExportImport_RecordVersionsProvenanceSnapshotsEqual",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-114-14",
+        "UC-114-006"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "`[111]` spec 111 is `in_progress` and undelivered. Its `design.md` decides D1 to D8, but its `scopes.md` still lists `F-111-MANIFEST-01` as blocking, and no manifest, export, import or delete code exists. No `[OWNER]` item."
+    }
+  ]
+}

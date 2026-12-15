@@ -4,7 +4,8 @@
 
 The owner set a new direction on 2026-12-14. **Read [`docs/Direction.md`](../docs/Direction.md) before starting any work.** It is the plan of record and holds the next-actions checklist (§6).
 
-- Smackerel is becoming the agents' structured backend: corpus, app runtime, authority plane, effects, and Ozhiva surfaces. The standalone product surfaces (specs 100, 105–107) are superseded.
+- Smackerel is becoming the agents' structured backend: corpus, app runtime, authority plane, effects, and one generic app shell that renders Ozhiva surfaces. The standalone product surfaces (specs 100, 105–107) are superseded.
+- Owner-agreed 2026-12-15 (Direction §9): agents author apps; a promoted app is frozen and runs with no agent; no AI-authored script runs in a browser; approvals are decided in the shell, and Telegram is optional alerts only; old PWA pages retire at parity but share-to-capture stays. Planning packets: specs 114 (record store), 115 (app runtime), 116 (shell and approval queue), 117 (card-rewards cutover).
 - Do not start new work on superseded or retire-at-parity specs (Direction §5). Card rewards, meal plans, recipes, lists, expenses and recommendations get no new features; they are being replaced by apps.
 - Platform work follows full Bubbles process. Apps get no spec packets: an app's tests, manifest and success metric are its spec.
 - Next actions are tracked as `R-DIR-*` rows in `.specify/memory/open-work.md`.

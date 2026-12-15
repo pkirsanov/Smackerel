@@ -10,7 +10,7 @@
 
 <p align="center">A passive intelligence layer across your entire digital life.<br>It observes, captures, connects, and synthesizes information so you don't have to organize anything yourself.</p>
 
-> **Direction change (2026-12-14):** Smackerel is becoming the structured backend for the owner's agents: a corpus, an app runtime, an authority plane, and surfaces rendered by Ozhiva. Agents author apps such as card rewards, retirement tax planning and diet tracking. The feature list below describes the pre-pivot product. **Plan of record and next action: [`docs/Direction.md`](docs/Direction.md).**
+> **Direction change (2026-12-14):** Smackerel is becoming the structured backend for the owner's agents: a corpus, an app runtime, an authority plane, and surfaces rendered by Ozhiva. Agents author apps such as card rewards, retirement tax planning and diet tracking. A promoted app is frozen and runs with no agent. Smackerel will serve one generic app shell, reachable from a browser, that renders app screens from a pinned Ozhiva release and holds the approval queue; Telegram becomes optional alerts, and the old PWA pages retire as the shell reaches parity (the share-to-capture target stays). The first version is the card-rewards wallet in that shell. None of this is built yet. The feature list below describes the pre-pivot product. **Plan of record and next action: [`docs/Direction.md`](docs/Direction.md).**
 
 ---
 
@@ -983,6 +983,8 @@ Open **http://127.0.0.1:40001** in a browser. Pages:
 ### PWA (Mobile Capture)
 
 Install Smackerel as a PWA from **http://127.0.0.1:40001/pwa/** on any mobile device. The PWA registers as an OS share target — share any URL, text, or note from any app and it is captured to Smackerel automatically.
+
+> **Direction note (2026-12-15):** the app shell planned in [`docs/Direction.md`](docs/Direction.md) will replace the other PWA pages as it reaches parity. The share-to-capture target is kept.
 
 ### Browser Extension (Desktop Capture)
 

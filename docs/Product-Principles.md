@@ -213,6 +213,8 @@ Principles 1–11 still apply. Under [`Direction.md`](Direction.md) they read fo
 - **Observed text is untrusted.** It reaches code or effects only through schema-validated extractor output.
 - **Deterministic before intelligent.** Work that can be code runs without a model; an agent is woken only for judgment.
 - **Every result is replayable.** Code version, data snapshot and recorded model output identify it.
+- **Promoted apps are frozen.** A promoted app's logic and screens work with no AI agent at run time, and no AI-authored script runs in a browser (Direction §9, 2026-12-15).
+- **Approvals are decided in the host.** The owner approves in a confirmation the Smackerel shell renders. Telegram is optional alerts, never required.
 
 ---
 

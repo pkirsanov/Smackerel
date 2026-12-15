@@ -11,6 +11,10 @@ Owned by `bubbles.train` (Detroit Velvet Smooth).
 
 See [`config/release-trains.yaml`](../config/release-trains.yaml).
 
+## Roadmap Note (2026-12-15)
+
+The platform direction adds planning packets 114 to 117 (record store, app runtime, app shell and approval queue, card-rewards cutover). They are proposed for the `next` train and are not yet assigned. This note changes no train membership; assignment is owned by `bubbles.train`. See [`Direction.md`](Direction.md) §3 and §10.
+
 ## Operator Commands
 
 `./smackerel.sh release ...` (wiring pending). Until then, framework guards run via:

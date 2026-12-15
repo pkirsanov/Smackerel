@@ -1,0 +1,383 @@
+{
+  "version": 3,
+  "feature": "116-app-shell-and-approval-queue",
+  "specDir": "specs/116-app-shell-and-approval-queue",
+  "title": "App Shell And Approval Queue",
+  "status": "not_started",
+  "workflowMode": "product-to-planning",
+  "releaseTrain": "next",
+  "releaseTrainNote": "Proposed by bubbles.analyst following the 109/111 convention; assignment is owned by bubbles.train.",
+  "flagsIntroduced": [],
+  "flagsIntroducedNote": "EMPTY by design: a flag needs bundle entries owned by bubbles.train (routed as F-116-FLAG-01 in spec.md).",
+  "createdAt": "2026-12-15T00:00:00Z",
+  "lastUpdatedAt": "2026-12-15T22:13:38Z",
+  "planningOnly": true,
+  "planningOnlyJustification": "Requirements authoring only (bubbles.analyst). No source file changed and no test run. design.md, scopes.md, report.md and uservalidation.md are not yet authored; design and plan agents follow. bubbles.plan (2026-12-15) then wrote scopes.md, scenario-manifest.json, report.md and uservalidation.md. Still no source file changed, no test run, nothing certified.",
+  "linkedImplementationSpec": null,
+  "plannedFixWorkflowMode": "full-delivery",
+  "execution": {
+    "activeAgent": "bubbles.plan",
+    "workflowMode": "product-to-planning",
+    "statusCeiling": "specs_hardened",
+    "currentPhase": "plan",
+    "completedPhases": [],
+    "completedScopes": [],
+    "totalScopes": 15,
+    "runStartedAt": "2026-12-15T22:13:38Z",
+    "statusBefore": "not_started",
+    "statusAfter": "not_started",
+    "scopeLayout": "single-file"
+  },
+  "certification": {
+    "status": "not_started",
+    "certifiedBy": null,
+    "certifiedAt": null,
+    "ceilingReached": null,
+    "evidenceComplete": false,
+    "certifiedCompletedPhases": [],
+    "completedScopes": [],
+    "scopeProgress": [],
+    "lockdownState": {
+      "active": false,
+      "lockedScenarioIds": []
+    }
+  },
+  "transitionRequests": [],
+  "reworkQueue": [],
+  "executionHistory": [
+    {
+      "agent": "bubbles.analyst",
+      "phasesExecuted": [
+        "analyze"
+      ],
+      "workflowMode": "product-to-planning",
+      "statusBefore": "not_started",
+      "statusAfter": "not_started",
+      "startedAt": "2026-12-15T00:00:00Z",
+      "durationUnmeasured": true,
+      "durationUnmeasuredReason": "Authored in one session; elapsed time not measured.",
+      "summary": "Authored spec.md requirements only. No source changed, no tests run, nothing certified."
+    },
+    {
+      "agent": "bubbles.plan",
+      "phasesExecuted": [
+        "plan"
+      ],
+      "workflowMode": "product-to-planning",
+      "statusBefore": "not_started",
+      "statusAfter": "not_started",
+      "startedAt": "2026-12-15T22:13:38Z",
+      "finishedAt": "2026-12-15T22:13:38Z",
+      "durationUnmeasured": true,
+      "durationUnmeasuredReason": "The start instant of this planning run was not captured, and the equal timestamps record that fact rather than a run of zero length. An earlier planning attempt was cut off by a rate limit before it wrote anything; this entry is the run that did.",
+      "outcome": "completed_owned",
+      "summary": "Wrote scopes.md (15 scopes), scenario-manifest.json, report.md and uservalidation.md (unchecked). Planning only: no source file changed, no test run, no DoD item checked, nothing certified. Reconciliations and guard results are in report.md."
+    }
+  ],
+  "policySnapshot": {
+    "source": ".specify/memory/bubbles.config.json",
+    "capturedAt": "2026-12-15T00:00:00Z",
+    "workflowMode": "product-to-planning",
+    "workflowModeSource": "operator-directive",
+    "statusCeiling": "specs_hardened",
+    "sourceEditsPermitted": false,
+    "sourceEditLockout": {
+      "mode": "on",
+      "gate": "G073",
+      "source": "workflow-mode-constraint"
+    },
+    "grill": {
+      "mode": "off",
+      "source": "repo-default"
+    },
+    "tdd": {
+      "mode": "scenario-first",
+      "source": "repo-default"
+    },
+    "autoCommit": {
+      "mode": "off",
+      "source": "repo-default"
+    },
+    "lockdown": {
+      "mode": "off",
+      "source": "repo-default"
+    },
+    "regression": {
+      "mode": "protected-scenarios",
+      "source": "repo-default"
+    },
+    "validation": {
+      "mode": "certification-required",
+      "source": "repo-default"
+    },
+    "evidenceRequired": false,
+    "testCategories": [
+      "unit",
+      "integration",
+      "e2e-api",
+      "stress"
+    ],
+    "canonicalCommands": {
+      "unit": "./smackerel.sh test unit",
+      "integration": "./smackerel.sh test integration",
+      "e2e-api": "./smackerel.sh test e2e",
+      "stress": "./smackerel.sh test stress",
+      "check": "./smackerel.sh check",
+      "lint": "./smackerel.sh lint",
+      "format": "./smackerel.sh format --check",
+      "configGenerate": "./smackerel.sh config generate"
+    },
+    "gates": [
+      "G025",
+      "G073",
+      "G110",
+      "G111",
+      "G115"
+    ]
+  },
+  "scopes": [
+    {
+      "id": "SCOPE-01",
+      "name": "Canonical argument digest library",
+      "status": "Not Started",
+      "dependsOn": [],
+      "foundation": true,
+      "testPlanRows": 1,
+      "scenarios": [],
+      "blockedBy": [],
+      "crossPacketDependsOn": "none (root scope)"
+    },
+    {
+      "id": "SCOPE-02",
+      "name": "Approval queue: action registry, prepare and policy",
+      "status": "Not Started",
+      "dependsOn": [
+        "SCOPE-01"
+      ],
+      "foundation": true,
+      "testPlanRows": 3,
+      "scenarios": [
+        "SCN-116-001",
+        "SCN-116-006"
+      ],
+      "blockedBy": [],
+      "crossPacketDependsOn": "SCOPE-01; spec 114 SCOPE-02, SCOPE-03; spec 115 SCOPE-02, SCOPE-05, SCOPE-09 `[PLAT:114,115]`"
+    },
+    {
+      "id": "SCOPE-03",
+      "name": "Decide, execute once, receipt and audit",
+      "status": "Not Started",
+      "dependsOn": [
+        "SCOPE-02"
+      ],
+      "foundation": false,
+      "testPlanRows": 5,
+      "scenarios": [
+        "SCN-116-003",
+        "SCN-116-004",
+        "SCN-116-005"
+      ],
+      "blockedBy": [],
+      "crossPacketDependsOn": "SCOPE-02; spec 114 SCOPE-03, SCOPE-05; spec 115 SCOPE-09 `[PLAT:114,115]`"
+    },
+    {
+      "id": "SCOPE-04",
+      "name": "Effect executor and the calendar write adapter",
+      "status": "Not Started",
+      "dependsOn": [
+        "SCOPE-03"
+      ],
+      "foundation": true,
+      "testPlanRows": 3,
+      "scenarios": [
+        "SCN-116-019",
+        "SCN-116-020"
+      ],
+      "blockedBy": [],
+      "crossPacketDependsOn": "SCOPE-03; spec 115 SCOPE-03 (effect requests recorded) `[PLAT:115]`"
+    },
+    {
+      "id": "SCOPE-05",
+      "name": "Optional alert sink",
+      "status": "Not Started",
+      "dependsOn": [
+        "SCOPE-02"
+      ],
+      "foundation": false,
+      "testPlanRows": 1,
+      "scenarios": [
+        "SCN-116-008"
+      ],
+      "blockedBy": [],
+      "crossPacketDependsOn": "SCOPE-02"
+    },
+    {
+      "id": "SCOPE-06",
+      "name": "Exposure defaults: tailnet bind, content security policy, share-to-capture guard",
+      "status": "Not Started",
+      "dependsOn": [],
+      "foundation": false,
+      "testPlanRows": 3,
+      "scenarios": [
+        "SCN-116-011",
+        "SCN-116-012"
+      ],
+      "blockedBy": [],
+      "crossPacketDependsOn": "none (root scope)"
+    },
+    {
+      "id": "SCOPE-07",
+      "name": "Shell chrome: app list, queue and confirmation pages (read side), SSE",
+      "status": "Not Started",
+      "dependsOn": [
+        "SCOPE-02",
+        "SCOPE-03",
+        "SCOPE-06"
+      ],
+      "foundation": false,
+      "testPlanRows": 3,
+      "scenarios": [
+        "SCN-116-009"
+      ],
+      "blockedBy": [],
+      "crossPacketDependsOn": "SCOPE-02, SCOPE-03, SCOPE-06; spec 114 SCOPE-05 `[PLAT:114]`"
+    },
+    {
+      "id": "SCOPE-08",
+      "name": "Page retirement inventory",
+      "status": "Not Started",
+      "dependsOn": [],
+      "foundation": false,
+      "testPlanRows": 1,
+      "scenarios": [],
+      "blockedBy": [],
+      "crossPacketDependsOn": "none (root scope)"
+    },
+    {
+      "id": "SCOPE-09",
+      "name": "Mutating shell routes under per-user session and mutation guard",
+      "status": "Blocked",
+      "dependsOn": [
+        "SCOPE-03",
+        "SCOPE-07"
+      ],
+      "foundation": false,
+      "testPlanRows": 3,
+      "scenarios": [
+        "SCN-116-010",
+        "SCN-116-002",
+        "SCN-116-007"
+      ],
+      "blockedBy": [
+        "AUTH"
+      ],
+      "crossPacketDependsOn": "SCOPE-03, SCOPE-07"
+    },
+    {
+      "id": "SCOPE-10",
+      "name": "Queued app promotion",
+      "status": "Blocked",
+      "dependsOn": [
+        "SCOPE-09"
+      ],
+      "foundation": false,
+      "testPlanRows": 1,
+      "scenarios": [
+        "SCN-116-021"
+      ],
+      "blockedBy": [
+        "AUTH"
+      ],
+      "crossPacketDependsOn": "SCOPE-09; spec 115 SCOPE-05 `[PLAT:115]`"
+    },
+    {
+      "id": "SCOPE-11",
+      "name": "Ozhiva core under Go (wazero proof)",
+      "status": "Blocked",
+      "dependsOn": [],
+      "foundation": false,
+      "testPlanRows": 1,
+      "scenarios": [
+        "SCN-116-017"
+      ],
+      "blockedBy": [
+        "REL"
+      ],
+      "crossPacketDependsOn": "none inside Smackerel; Ozhiva spec 030 vectors and a core artifact"
+    },
+    {
+      "id": "SCOPE-12",
+      "name": "Release pin and verification at start-up",
+      "status": "Blocked",
+      "dependsOn": [
+        "SCOPE-11"
+      ],
+      "foundation": false,
+      "testPlanRows": 2,
+      "scenarios": [
+        "SCN-116-013",
+        "SCN-116-014"
+      ],
+      "blockedBy": [
+        "REL"
+      ],
+      "crossPacketDependsOn": "SCOPE-11"
+    },
+    {
+      "id": "SCOPE-13",
+      "name": "Go host adapter and host-kit serving",
+      "status": "Blocked",
+      "dependsOn": [
+        "SCOPE-07",
+        "SCOPE-11",
+        "SCOPE-12"
+      ],
+      "foundation": false,
+      "testPlanRows": 1,
+      "scenarios": [
+        "SCN-116-015"
+      ],
+      "blockedBy": [
+        "REL"
+      ],
+      "crossPacketDependsOn": "SCOPE-07, SCOPE-11, SCOPE-12"
+    },
+    {
+      "id": "SCOPE-14",
+      "name": "Rendering app screens and actions.prepare",
+      "status": "Blocked",
+      "dependsOn": [
+        "SCOPE-13"
+      ],
+      "foundation": false,
+      "testPlanRows": 1,
+      "scenarios": [
+        "SCN-116-016"
+      ],
+      "blockedBy": [
+        "REL"
+      ],
+      "crossPacketDependsOn": "SCOPE-13; spec 115 SCOPE-09; spec 114 SCOPE-05"
+    },
+    {
+      "id": "SCOPE-15",
+      "name": "Old page retirement at parity",
+      "status": "Blocked",
+      "dependsOn": [
+        "SCOPE-08",
+        "SCOPE-14"
+      ],
+      "foundation": false,
+      "testPlanRows": 1,
+      "scenarios": [
+        "SCN-116-018"
+      ],
+      "blockedBy": [
+        "OWNER:F-116-RETIRE-01",
+        "REL"
+      ],
+      "crossPacketDependsOn": "SCOPE-08, SCOPE-14"
+    }
+  ],
+  "scopesNote": "Planned by bubbles.plan; every scope is Not Started or Blocked and every DoD item is unchecked. Scope numbers are execution priority and gating is by dependsOn, so a Blocked scope does not hold up a later scope unless that scope lists it. blockedBy tokens: REL = needs a published Ozhiva release, AUTH = needs BUG-070-001 per-user auth and mutation guard, 111 = needs spec 111 delivery, OWNER:id = needs an owner decision. crossPacketDependsOn is prose; the edges to other packets are not machine-resolved because upstream packets are not_started (specDependsOn is deliberately not declared, see report.md)."
+}

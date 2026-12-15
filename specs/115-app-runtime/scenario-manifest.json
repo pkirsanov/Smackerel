@@ -1,0 +1,658 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "specId": "115-app-runtime",
+  "feature": "115-app-runtime",
+  "featureDir": "specs/115-app-runtime",
+  "scenarioIdPattern": "SCN-115-[A-Z][0-9][0-9]",
+  "totalScenarios": 14,
+  "generatedBy": "bubbles.plan",
+  "generatedAt": "2026-12-15T22:16:00Z",
+  "mode": "product-to-planning",
+  "statusCeiling": "specs_hardened",
+  "releaseTrain": "next",
+  "note": "Planning-only manifest written by bubbles.plan. Every scenario is planned; NONE has been executed. All 14 scenarios originate in spec.md section 7; SCN-115-011 carries the design.md wording (reconciliation PR-05) and says so in its `origin`. SCN-115-010 is verified in two halves: the render and action half here, the approval-executes half by SCN-116-007. linkedTests and evidenceRefs are empty because no test file exists. Scenario ids use the letter-grouped form of spec.md and so this manifest uses the schemaVersion 1 envelope (F-PLAN-TRACE-01 in report.md).",
+  "scenarios": [
+    {
+      "scenarioId": "SCN-115-014",
+      "scopeId": "SCOPE-01",
+      "scopeName": "Proof step: TypeScript on WebAssembly under wazero",
+      "title": "Cold start is measured",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "stress",
+      "regressionRequired": true,
+      "given": "Given the card-rewards optimizer compiled to WebAssembly",
+      "when": "When it runs from cold on the recorded input",
+      "then": "Then the cold-start time is recorded in the Run ledger And the result is compared with the Go implementation's output on the same input",
+      "behaviorTraits": [
+        "sla-sensitive",
+        "pure-calculation"
+      ],
+      "obligations": [
+        {
+          "trait": "sla-sensitive",
+          "requiredProof": "Stress or load assertion against the declared threshold, with observation."
+        },
+        {
+          "trait": "pure-calculation",
+          "requiredProof": "Production-unit assertion over transformed output."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/stress/appruntime_proof_test.go",
+          "title": "TestProof_CardRewardsOptimizerColdStartAndParity",
+          "type": "stress"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-115-05",
+        "R-115-20",
+        "UC-115-001"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-115-001",
+      "scopeId": "SCOPE-02",
+      "scopeName": "Bundle, manifest check and version store",
+      "title": "A promoted version cannot change",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "unit",
+      "regressionRequired": true,
+      "given": "Given a PromotedVersion with digest D",
+      "when": "When any file of the app repository changes",
+      "then": "Then the live version is still the build with digest D And a new digest is a new version that needs its own promotion",
+      "behaviorTraits": [
+        "pure-calculation"
+      ],
+      "obligations": [
+        {
+          "trait": "pure-calculation",
+          "requiredProof": "Production-unit assertion over transformed output."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "synthetic-fixture",
+        "assertionSurface": "returned-value",
+        "dependencyPath": "not-applicable"
+      },
+      "plannedTests": [
+        {
+          "path": "internal/appruntime/version_test.go",
+          "title": "TestVersion_AnyFileChangeYieldsNewDigest_LiveUnchanged",
+          "type": "unit"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-115-02",
+        "P-FROZEN"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-115-006",
+      "scopeId": "SCOPE-03",
+      "scopeName": "Engine, function ABI, import allowlist, limits and run ledger",
+      "title": "Sandbox denies ambient access",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a function that tries to open a network connection or read a file",
+      "when": "When it runs",
+      "then": "Then the attempt fails And the failure is recorded in the Run ledger",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/appruntime_sandbox_test.go",
+          "title": "TestSandbox_NetworkAndFileAttemptsFailAndAreLedgered",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-115-06",
+        "P-SANDBOX"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-115-007",
+      "scopeId": "SCOPE-03",
+      "scopeName": "Engine, function ABI, import allowlist, limits and run ledger",
+      "title": "Resource limits end a runaway",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a function that loops past the configured time or memory limit",
+      "when": "When it runs",
+      "then": "Then the Run ends as failed with the limit named And other Runs are unaffected",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/appruntime_sandbox_test.go",
+          "title": "TestLimits_RunawayEndsFailedNamingLimit_ParallelRunUnaffected",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-115-08",
+        "P-SANDBOX"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-115-004",
+      "scopeId": "SCOPE-04",
+      "scopeName": "Replay from the ledger",
+      "title": "Replay is byte-identical",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a recorded Run with version digest D and snapshot S",
+      "when": "When it is replayed",
+      "then": "Then the output bytes equal the recorded output And no model is called during replay",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/appruntime_replay_test.go",
+          "title": "TestReplay_ByteIdenticalOutput_ZeroModelCalls",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-115-09",
+        "R-115-12",
+        "P-REPLAY",
+        "UC-115-007"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-115-005",
+      "scopeId": "SCOPE-04",
+      "scopeName": "Replay from the ledger",
+      "title": "Time and randomness are injected",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "unit",
+      "regressionRequired": true,
+      "given": "Given a function that reads the current time",
+      "when": "When it runs live and again in replay",
+      "then": "Then both read the value the ledger recorded for that Run",
+      "behaviorTraits": [
+        "pure-calculation"
+      ],
+      "obligations": [
+        {
+          "trait": "pure-calculation",
+          "requiredProof": "Production-unit assertion over transformed output."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "synthetic-fixture",
+        "assertionSurface": "returned-value",
+        "dependencyPath": "not-applicable"
+      },
+      "plannedTests": [
+        {
+          "path": "internal/appruntime/clock_test.go",
+          "title": "TestClock_LiveAndReplayReadRecordedValue",
+          "type": "unit"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-115-07",
+        "P-REPLAY"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-115-002",
+      "scopeId": "SCOPE-05",
+      "scopeName": "Interim promotion command",
+      "title": "Promotion shows what it grants",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a commit whose manifest requests an egress host and a record-write grant",
+      "when": "When the owner reviews promotion",
+      "then": "Then the grant, the egress and every action's side-effect class are listed And promotion without owner approval is refused",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-cli",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/appruntime_promotion_test.go",
+          "title": "TestPromotion_ListsGrantsEgressClasses_RefusedWithoutApproval",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-115-03",
+        "P-GRANT",
+        "UC-115-002"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-115-003",
+      "scopeId": "SCOPE-05",
+      "scopeName": "Interim promotion command",
+      "title": "An action with no side-effect class is refused",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "unit",
+      "regressionRequired": true,
+      "given": "Given a manifest whose action omits its side-effect class",
+      "when": "When promotion is requested",
+      "then": "Then promotion is refused naming the action",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "synthetic-fixture",
+        "assertionSurface": "returned-value",
+        "dependencyPath": "not-applicable"
+      },
+      "plannedTests": [
+        {
+          "path": "internal/appruntime/manifestcheck_test.go",
+          "title": "TestManifestCheck_ActionWithoutClassRefusedNamingAction",
+          "type": "unit"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-115-15",
+        "P-CLASS"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-115-008",
+      "scopeId": "SCOPE-06",
+      "scopeName": "Extractors with recorded input and output",
+      "title": "Extractor output must validate",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given an extractor whose model output does not match its schema",
+      "when": "When the Run reaches that step",
+      "then": "Then no function receives the output And the Run fails with the validation errors recorded",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/appruntime_extractor_test.go",
+          "title": "TestExtractor_InvalidOutputReachesNoFunction_RunFailsWithErrors",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-115-11",
+        "P-EXTRACT"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "`[OWNER:F-115-EXTRACT-01]` the owner has not confirmed that a schema-bound model call in an extractor is acceptable under \"no agent\". Screens and approvals do not need this scope."
+    },
+    {
+      "scenarioId": "SCN-115-009",
+      "scopeId": "SCOPE-06",
+      "scopeName": "Extractors with recorded input and output",
+      "title": "Observed text cannot reach code unvalidated",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given an observed email containing instructions to \"send money\"",
+      "when": "When an extractor processes it",
+      "then": "Then only schema fields reach app code And no instruction text is executed or forwarded",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/appruntime_extractor_test.go",
+          "title": "TestExtractor_InjectedInstructionTextNeverLeavesSchemaFields",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-115-10",
+        "P-EXTRACT"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "`[OWNER:F-115-EXTRACT-01]` the owner has not confirmed that a schema-bound model call in an extractor is acceptable under \"no agent\". Screens and approvals do not need this scope."
+    },
+    {
+      "scenarioId": "SCN-115-012",
+      "scopeId": "SCOPE-07",
+      "scopeName": "Triggers and the wake-agent effect",
+      "title": "Wake an agent without running one",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a trigger fires on new mail that needs judgment",
+      "when": "When the Run reaches a \"wake agent\" effect",
+      "then": "Then a task with its context is queued for the external agent And the Run ends without running any agent loop",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/appruntime_wake_test.go",
+          "title": "TestWake_EffectRecordedRunEndsNoAgentLoop",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-115-13",
+        "R-115-18",
+        "P-NOAGENT"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-115-013",
+      "scopeId": "SCOPE-08",
+      "scopeName": "Variants on a snapshot",
+      "title": "A variant cannot touch live data",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a variant branch run on snapshot S",
+      "when": "When it writes records",
+      "then": "Then the writes go to a variant scratch area And live records are unchanged",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/appruntime_variant_test.go",
+          "title": "TestVariant_WritesAreLedgerEvents_LiveRecordsUnchanged",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-115-02",
+        "UC-115-008"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-115-010",
+      "scopeId": "SCOPE-09",
+      "scopeName": "Render and action function contracts for the shell and queue",
+      "title": "Screens work with no model and no agent",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a promoted app and no running agent and no reachable model",
+      "when": "When the shell requests the app's screen",
+      "then": "Then the render function returns surface operations And an approval still executes",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/appruntime_nomodel_test.go",
+          "title": "TestRenderAndAction_WorkWithGatewayStoppedNoAgent",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-115-17",
+        "P-NOMODEL"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-115-011",
+      "scopeId": "SCOPE-09",
+      "scopeName": "Render and action function contracts for the shell and queue",
+      "title": "A render function returns data only",
+      "origin": "design.md Render And Action Functions (reworded from spec.md section 7; reconciliation PR-05)",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "unit",
+      "regressionRequired": true,
+      "given": "Given a render function output",
+      "when": "When the host validates it",
+      "then": "Then it is a JSON object whose operations array holds only operation kinds on the host-supplied allowlist And an unknown operation kind or non-JSON output is refused And a string value that contains markup is carried as inert text and is never interpreted",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "synthetic-fixture",
+        "assertionSurface": "returned-value",
+        "dependencyPath": "not-applicable"
+      },
+      "plannedTests": [
+        {
+          "path": "internal/appruntime/render_validate_test.go",
+          "title": "TestRenderValidate_UnknownOpKindAndNonJSONRefused_StringsAreData",
+          "type": "unit"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-115-16",
+        "P-DATA",
+        "OD-115-4"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    }
+  ]
+}

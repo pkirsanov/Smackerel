@@ -1,0 +1,751 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "specId": "117-card-rewards-cutover",
+  "feature": "117-card-rewards-cutover",
+  "featureDir": "specs/117-card-rewards-cutover",
+  "scenarioIdPattern": "SCN-117-[A-Z][0-9][0-9]",
+  "totalScenarios": 16,
+  "generatedBy": "bubbles.plan",
+  "generatedAt": "2026-12-15T22:16:00Z",
+  "mode": "product-to-planning",
+  "statusCeiling": "specs_hardened",
+  "releaseTrain": "next",
+  "note": "Planning-only manifest written by bubbles.plan. Every scenario is planned; NONE has been executed. 14 scenarios originate in spec.md section 7; SCN-117-015 (invite admin re-home) and SCN-117-016 (calendar delivery as an effect) are PLANNING-ADDED and flagged `planningAdded: true` (F-PLAN-ADD-01). Scopes 07 to 12 are blocked (see `blockedBy` per entry). Test paths marked apps/card-rewards are in the app repository whose location is the SST value apps.repo_path (F-PLAN-117-01). linkedTests and evidenceRefs are empty because no test file exists. Scenario ids use the letter-grouped form of spec.md and so this manifest uses the schemaVersion 1 envelope (F-PLAN-TRACE-01 in report.md).",
+  "scenarios": [
+    {
+      "scenarioId": "SCN-117-015",
+      "scopeId": "SCOPE-01",
+      "scopeName": "Re-home the registration-invite admin",
+      "title": "The invite admin survives removal of the card handler",
+      "origin": "planning-added by bubbles.plan; not in spec.md (F-PLAN-ADD-01)",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "e2e-api",
+      "regressionRequired": true,
+      "given": "Given the registration-invite admin is registered by the card-rewards web handler today",
+      "when": "When it is re-homed to a first-party handler",
+      "then": "Then /admin/invites still lists, generates (render once) and revokes invites And it does not depend on any card-rewards type And the spec 093 integration tests pass unchanged",
+      "behaviorTraits": [
+        "api-contract"
+      ],
+      "obligations": [
+        {
+          "trait": "api-contract",
+          "requiredProof": "Real request and externally observable response."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-api",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "http-response",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/e2e/admin_invites_route_test.go",
+          "title": "TestAdminInvites_RegisteredWithoutCardRewardsHandler",
+          "type": "e2e-api"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-117-12",
+        "F-117-INVENTORY-01"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null,
+      "planningAdded": true
+    },
+    {
+      "scenarioId": "SCN-117-001",
+      "scopeId": "SCOPE-03",
+      "scopeName": "Backup gate and data migration with report",
+      "title": "Every row is migrated or reported",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a backup of the card-rewards tables",
+      "when": "When the migration runs",
+      "then": "Then every row becomes a record or appears in the report with a reason And row counts per table reconcile with record counts",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/cards_migration_test.go",
+          "title": "TestMigration_EveryRowWrittenOrReportedCountsReconcile",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-117-02",
+        "UC-117-001"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-117-002",
+      "scopeId": "SCOPE-03",
+      "scopeName": "Backup gate and data migration with report",
+      "title": "Migration is repeatable",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a completed migration",
+      "when": "When it runs again on the same source",
+      "then": "Then the resulting records are identical And no duplicate record exists",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/cards_migration_test.go",
+          "title": "TestMigration_SecondRunAddsNoVersionIdenticalDigests",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-117-03",
+        "P-IDEMPOTENT"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-117-003",
+      "scopeId": "SCOPE-03",
+      "scopeName": "Backup gate and data migration with report",
+      "title": "Money stays exact",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given offers and bonuses stored in integer cents",
+      "when": "When they migrate",
+      "then": "Then every amount equals the source amount",
+      "behaviorTraits": [
+        "mutable-state",
+        "pure-calculation"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        },
+        {
+          "trait": "pure-calculation",
+          "requiredProof": "Production-unit assertion over transformed output."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/cards_migration_test.go",
+          "title": "TestMigration_CentsExactNoFloatStored",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-117-04"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-117-004",
+      "scopeId": "SCOPE-04",
+      "scopeName": "Port the optimizer, recommender, reconciler and calendar identities",
+      "title": "Optimizer parity",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given the ParitySet of recorded wallets, offers and periods",
+      "when": "When the app's optimizer runs on each",
+      "then": "Then its ranking and amounts equal the old optimizer's output And any difference is listed for owner decision",
+      "behaviorTraits": [
+        "pure-calculation"
+      ],
+      "obligations": [
+        {
+          "trait": "pure-calculation",
+          "requiredProof": "Production-unit assertion over transformed output."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "recorded-fixture",
+        "assertionSurface": "returned-value",
+        "dependencyPath": "not-applicable"
+      },
+      "plannedTests": [
+        {
+          "path": "apps/card-rewards/tests/optimizer_golden.test.ts",
+          "title": "optimizer output bytes equal the golden for every ParitySet row",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-117-05",
+        "R-117-06"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-117-005",
+      "scopeId": "SCOPE-04",
+      "scopeName": "Port the optimizer, recommender, reconciler and calendar identities",
+      "title": "Points are not cash",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "unit",
+      "regressionRequired": true,
+      "given": "Given a card earning points and a card earning cash back",
+      "when": "When the optimizer compares them",
+      "then": "Then points are not valued as cash unless the manifest declares a conversion rate",
+      "behaviorTraits": [
+        "pure-calculation"
+      ],
+      "obligations": [
+        {
+          "trait": "pure-calculation",
+          "requiredProof": "Production-unit assertion over transformed output."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "synthetic-fixture",
+        "assertionSurface": "returned-value",
+        "dependencyPath": "not-applicable"
+      },
+      "plannedTests": [
+        {
+          "path": "apps/card-rewards/tests/points_not_cash.test.ts",
+          "title": "points are not valued as cash without a declared conversion rate",
+          "type": "unit"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-117-05",
+        "Direction section 4"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-117-006",
+      "scopeId": "SCOPE-04",
+      "scopeName": "Port the optimizer, recommender, reconciler and calendar identities",
+      "title": "Recommendations and calendar events match",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a monthly period in the ParitySet",
+      "when": "When recommendations and calendar events are generated by the app",
+      "then": "Then the recommendations and stable event identifiers equal the old output",
+      "behaviorTraits": [
+        "pure-calculation"
+      ],
+      "obligations": [
+        {
+          "trait": "pure-calculation",
+          "requiredProof": "Production-unit assertion over transformed output."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "recorded-fixture",
+        "assertionSurface": "returned-value",
+        "dependencyPath": "not-applicable"
+      },
+      "plannedTests": [
+        {
+          "path": "apps/card-rewards/tests/recommendations_golden.test.ts",
+          "title": "recommendations and stable event identifiers equal the old output",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-117-05",
+        "R-117-06"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-117-014",
+      "scopeId": "SCOPE-05",
+      "scopeName": "Parallel running: differences view and rollback",
+      "title": "Rollback before deletion",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given parallel running and a problem found in the new app",
+      "when": "When the owner chooses to roll back",
+      "then": "Then the old pages continue as the system of record And no migrated record write reaches the old tables",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/cards_rollback_test.go",
+          "title": "TestRollback_OldPagesRemainSystemOfRecord_NoWriteReachesOldTables",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-117-11",
+        "P-PARALLEL"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-117-012",
+      "scopeId": "SCOPE-06",
+      "scopeName": "Deletion refusal guard and acceptance-record plumbing",
+      "title": "Deletion waits for acceptance",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given parity is not accepted",
+      "when": "When the deletion step is attempted",
+      "then": "Then it is refused And the old implementation still serves",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-cli",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "returned-value",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/cards_deletion_guard_test.go",
+          "title": "TestDeletion_RefusedWithoutAcceptanceRecord_OldRoutesStillServe",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-117-11",
+        "P-ACCEPT",
+        "P-DELETE-LAST"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-117-008",
+      "scopeId": "SCOPE-07",
+      "scopeName": "Activation as a queued action from a first-party control",
+      "title": "Activation approval in the shell",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "e2e-ui",
+      "regressionRequired": true,
+      "given": "Given an offer that requires activation and is not activated",
+      "when": "When the owner taps activate and approves in the shell's confirmation",
+      "then": "Then the offer record is marked activated by an approved proposal And a receipt is shown And nothing is sent to any card issuer",
+      "behaviorTraits": [
+        "user-visible-ui"
+      ],
+      "obligations": [
+        {
+          "trait": "user-visible-ui",
+          "requiredProof": "Visible or accessibility-tree assertion on the current production route."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-route",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "visible-ui",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "web/pwa/tests/shell_cards_activation.spec.ts",
+          "title": "tap activate, confirm in host UI, offer activated, receipt shown, nothing sent to an issuer",
+          "type": "e2e-ui"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-117-08",
+        "UC-117-004",
+        "F-117-ACTIV-01"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "`[AUTH]` the decision route needs per-user session authentication and the mutation guard (spec 116 SCOPE-09, BUG-070-001 `blocked`). Interim use of the shared-token session is not approved and not planned."
+    },
+    {
+      "scenarioId": "SCN-117-009",
+      "scopeId": "SCOPE-07",
+      "scopeName": "Activation as a queued action from a first-party control",
+      "title": "Denial changes nothing",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "e2e-api",
+      "regressionRequired": true,
+      "given": "Given a pending activation proposal",
+      "when": "When the owner denies it",
+      "then": "Then the offer stays not activated",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-api",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/e2e/cards_activation_test.go",
+          "title": "TestActivation_DenyLeavesOfferUnchanged",
+          "type": "e2e-api"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-117-08"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "`[AUTH]` the decision route needs per-user session authentication and the mutation guard (spec 116 SCOPE-09, BUG-070-001 `blocked`). Interim use of the shared-token session is not approved and not planned."
+    },
+    {
+      "scenarioId": "SCN-117-010",
+      "scopeId": "SCOPE-07",
+      "scopeName": "Activation as a queued action from a first-party control",
+      "title": "No model needed for screens and approvals",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "e2e-api",
+      "regressionRequired": true,
+      "given": "Given the model gateway is stopped",
+      "when": "When the owner views the wallet and approves an activation",
+      "then": "Then both work",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-api",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "http-response",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/e2e/cards_activation_test.go",
+          "title": "TestNoModel_ViewWalletAndApproveWithGatewayStopped",
+          "type": "e2e-api"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-117-07",
+        "R-117-08",
+        "P-NOMODEL"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "`[AUTH]` the decision route needs per-user session authentication and the mutation guard (spec 116 SCOPE-09, BUG-070-001 `blocked`). Interim use of the shared-token session is not approved and not planned."
+    },
+    {
+      "scenarioId": "SCN-117-011",
+      "scopeId": "SCOPE-08",
+      "scopeName": "Port the extractor and the cron triggers",
+      "title": "Extraction is schema-bound",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given an offer email processed by the extractor",
+      "when": "When the model output fails the schema",
+      "then": "Then no offer record is written and the run records the failure",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/cards_extractor_test.go",
+          "title": "TestExtractor_SchemaFailureWritesNoOfferLedgerHoldsFailure",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-117-10",
+        "P-EXTRACT"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "`[OWNER:F-117-EXTRACT-01]` the owner has not confirmed that a model extractor is acceptable under \"no agent\"; spec 115 SCOPE-06 is `Blocked` on the same item."
+    },
+    {
+      "scenarioId": "SCN-117-016",
+      "scopeId": "SCOPE-09",
+      "scopeName": "Calendar delivery as an app effect",
+      "title": "Calendar delivery runs as an approved app effect",
+      "origin": "planning-added by bubbles.plan; not in spec.md (F-PLAN-ADD-01)",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given the app requests calendar events as an effect of the class the owner approved at promotion",
+      "when": "When the effect is decided and executed by the platform effect executor",
+      "then": "Then each event is written once with the old stable identifier And a retry creates no duplicate And the Google credential is not read by the app",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/cards_calendar_effect_test.go",
+          "title": "TestCalendarEffect_ApprovedEventsDeliveredOnceStableUIDs",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-117-09",
+        "F-117-CAL-01"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "`[OWNER:F-117-CAL-01]` the effect class (`self` with an auto-approve policy, `self` queued every month, or `outbound`) is the owner's decision. It also decides the promotion path: spec 115 interim promotion allows only apps with no `outbound` action, so an `outbound` class defers promotion of the version carrying the effect to spec 116 SCOPE-10, or the effect ships disabled and the old code keeps calendar delivery (which keeps part of `internal/cardrewards` alive and blocks scope 12). Not decided here.",
+      "planningAdded": true
+    },
+    {
+      "scenarioId": "SCN-117-007",
+      "scopeId": "SCOPE-10",
+      "scopeName": "Rendered wallet from a second machine",
+      "title": "The wallet is visible from another machine",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "e2e-ui",
+      "regressionRequired": true,
+      "given": "Given the shell with a pinned Ozhiva release",
+      "when": "When the owner opens it from a second machine on the tailnet",
+      "then": "Then the card-rewards wallet is shown from migrated records",
+      "behaviorTraits": [
+        "user-visible-ui",
+        "responsive-accessible"
+      ],
+      "obligations": [
+        {
+          "trait": "user-visible-ui",
+          "requiredProof": "Visible or accessibility-tree assertion on the current production route."
+        },
+        {
+          "trait": "responsive-accessible",
+          "requiredProof": "Required viewport and accessibility behavior on the production route."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-route",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "visible-ui",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "web/pwa/tests/shell_cards_wallet.spec.ts",
+          "title": "wallet from migrated records rendered by the pinned release from a second machine",
+          "type": "e2e-ui"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-117-07",
+        "Success Signal"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "`[REL]` a published Ozhiva release (X1 host kit in a published release; X2 a published release, which needs Ozhiva 025 findings closed, 031, 027 and owner inputs HC-1 to HC-7 and HC-9). Also Ozhiva spec 028 Scopes 6 and 7 through FR-030-009 (spec 116 SCOPE-14). A test-key candidate is not a release. `[OWNER:OD-117-4]` after the release operation inventory is read: whether a surface can collect text; if not, data entry stays in first-party forms."
+    },
+    {
+      "scenarioId": "SCN-117-013",
+      "scopeId": "SCOPE-12",
+      "scopeName": "Delete the bespoke implementation",
+      "title": "Deletion is complete and nothing dangles",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given parity is accepted",
+      "when": "When the deletion step completes",
+      "then": "Then the deletion list items are gone And a build, a unit run and a route inventory show no reference to the removed code",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-cli",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "returned-value",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/cards_deletion_complete_test.go",
+          "title": "TestDeletion_NoReferenceToRemovedCodeBuildRouteInventoryClean",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-117-12",
+        "R-117-13",
+        "SCN-117-013"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "`[REL]` and `[OWNER]` through scope 11 (no acceptance record can exist before the rendered journey is accepted). `[OWNER:F-PLAN-117-02]` where the invite-admin link lives once `/cards/admin` is gone. Also `[OWNER:F-117-CAL-01]` through scope 09."
+    }
+  ]
+}

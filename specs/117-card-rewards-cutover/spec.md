@@ -1,0 +1,312 @@
+# Feature: 117 Card Rewards Cutover
+
+**Status:** `not_started` · **Workflow mode:** `product-to-planning` · **Release train:** `next`
+**Authored by:** `bubbles.analyst` (requirements only; no source file changed, no test run)
+**Plan of record:** [`docs/Direction.md`](../../docs/Direction.md) §4 app 1, §6 step 2.2, owner-agreed v1
+**Date:** 2026-12-15
+
+> **This is a platform cutover packet, not a packet for the app.** Apps carry no spec packets: the card-rewards app's manifest, tests and success metric are its spec (`.specify/memory/constitution.md` Platform Direction Amendment). This packet covers what the platform must do to retire the bespoke implementation: data migration, parity acceptance and deletion.
+
+---
+
+## 1. Problem Statement
+
+Card rewards (specs 083, 092, 097, all done) is bespoke Go code, templates and tables. The v1 goal is that card rewards runs as a frozen app, shows in the shell from a browser, and an owner approves a card activation there. Then the bespoke code goes.
+
+Evidence of what exists today:
+
+| Item | Source |
+|---|---|
+| Domain package: calendar, extract, gcal client, import, optimize, pipeline, recommend, reconcile, resolve, service, store, types | `internal/cardrewards/*.go` |
+| Ten tables: `card_catalog`, `card_runs`, `user_cards`, `card_offers`, `card_selections`, `signup_bonuses`, `rotating_category_observations`, `rotating_categories`, `category_aliases`, `card_recommendations` | `internal/db/migrations/057_card_rewards.sql` |
+| REST API: cards, offers, selections, bonuses, category aliases, recommendations, optimization report, rotating categories and observations, reconcile | `internal/api/cardrewards.go` (route registrations lines 36-65) |
+| Web UI: wallet, offers (with a toggle that flips `Activated`), selections, bonuses, categories, dashboard | `internal/web/cardrewards.go`, `cardrewards_templates.go`, `cardrewards_dashboard_templates.go`; toggle at `internal/web/cardrewards.go:486-494` |
+| Scheduler wiring and calendar bridge | `cmd/core/wiring_cardrewards_scheduler.go`, `internal/scheduler/cardrewards.go`, `internal/connector/cardrewards/connector.go` |
+| One-time CCManager import tool | `cmd/cardrewards-import/main.go`, `internal/cardrewards/import.go` |
+| Config and flag | `internal/config/cardrewards.go`, `config/feature-flags.mvp.yaml`, `config/feature-flags.next.yaml`, `config/smackerel.yaml` |
+| Extraction uses a model sidecar with a schema check | `internal/cardrewards/extract.go` (`SidecarExtractor`, `compiledExtractionSchema`) |
+
+**What "activation" means today.** `Offer.ActivationRequired` and `Offer.Activated` are flags in Smackerel's own table (`internal/cardrewards/types.go`). `UpdateOffer` and `OfferToggle` flip a record. Nothing contacts an issuer. So in v1, "approving a card activation" records that the offer is activated in Smackerel's data. The owner still has to activate it at the issuer. The spec must not imply otherwise.
+
+---
+
+## 2. Outcome Contract
+
+**Intent:** Card rewards is a frozen app on the platform. The owner sees the wallet in the shell from a browser, approves an offer activation in the shell, gets the same recommendations and calendar events as before, and the bespoke implementation is deleted.
+
+**Success Signal:** The v1 demo on the owner's instance: from a second machine the owner opens the shell, sees the card-rewards wallet from migrated records, approves an offer activation, and sees the offer marked activated with a receipt. Then an owner-accepted parity comparison shows the optimizer, recommendations and calendar output match the old implementation on recorded inputs, and `internal/cardrewards` and the old routes and tables are gone.
+
+**Hard Constraints:**
+- No deletion until the owner accepts parity. Until then the old implementation keeps serving.
+- No data loss: every row migrates or is reported with a reason; a verified backup exists first.
+- The points-are-not-cash rule and exact money (integer cents) are preserved (Direction §4).
+- The app runs frozen with no agent. Screens, calculations and approvals work with no model. Extraction may use a schema-bound model call (open item F-117-EXTRACT-01).
+- Only the platform specs 114, 115 and 116 deliver the mechanisms. This packet adds no new platform capability.
+- No card number, credential or issuer login is stored or used.
+
+**Failure Condition:** The feature fails if any wallet, offer, selection, bonus, category or recommendation is lost or changed in migration without a report, if the recommendations differ from the old implementation on the recorded inputs without an owner-accepted reason, if the rendered wallet is not reachable from another machine, or if old code is deleted before the owner accepts parity.
+
+---
+
+## 3. Existing Specs Checked For Overlap
+
+| Spec | Relation | Decision |
+|---|---|---|
+| 083 card rewards companion (done) | Behaviour to reproduce | **Retire at parity** (Direction §5). Its acceptance scenarios feed the parity set. |
+| 092 card rewards UI elevation (done) | UI behaviour | **Retire at parity.** UI parity means the shell's screens, not CSS parity. |
+| 097 card rewards Google Calendar delivery (done, `in_progress` banner) | `calendar.write` delivery | **Retire at parity.** The calendar effect moves to the app as a `self`-class effect, design decides. |
+| 100, 105, 106 | Superseded UI | None. |
+| 114, 115, 116 | Platform | **Depends on all three.** |
+| 111 portability | Export manifest | Migrated collections register there (spec 114). |
+| 033 mobile capture | Share target | Untouched. |
+| 034, 035, 036, 028, 039 | Other retire-at-parity features | Not in this packet. |
+| Muse goal `ccmanager-monthly-best-card-update` | Behavioural reference | Used as parity reference only (Direction §4). |
+
+---
+
+## 4. Domain Capability Model
+
+### Single-Capability Justification
+
+Not applicable to the capability foundation; this packet creates no new capability. It is one-time cutover work for one app. The reusable capabilities are in 114, 115 and 116. The cutover vocabulary below is specific to this migration.
+
+| Term | Meaning |
+|---|---|
+| `Cutover` | The planned sequence: backup, migrate, run in parallel, compare, accept, delete. |
+| `ParitySet` | A fixed set of recorded inputs and expected outputs from the old implementation, plus the journeys the owner accepts. |
+| `Migration report` | Per table: rows read, records written, rows skipped with reason. |
+| `Deletion list` | The files, routes, tables, flags and specs removed after acceptance. |
+
+Policies:
+1. **P-BACKUP** A verified backup exists before the first migration run.
+2. **P-IDEMPOTENT** Migration can be re-run and produces the same records.
+3. **P-PARALLEL** Old and new serve side by side until acceptance.
+4. **P-ACCEPT** Only an owner decision ends parallel running.
+5. **P-DELETE-LAST** Deletion follows acceptance and is a separate step.
+
+---
+
+## 5. Actors & Personas
+
+| Actor | Description | Key Goals | Permissions |
+|---|---|---|---|
+| Owner | Sole user | Same or better card decisions; no loss | Accepts parity; approves activations |
+| Authoring agent | Builds the app on a branch | Meet parity set | No promotion or deletion authority |
+| Platform (114/115/116) | Runs the app | Provide records, runtime, shell | n/a |
+| Muse/Hermes job | Existing manual process | Becomes shorter | None in runtime |
+
+---
+
+## 6. Use Cases
+
+- **UC-117-001 Migrate data.** Back up, read the ten tables, write records, produce a migration report.
+- **UC-117-002 Run in parallel.** Old pages and new shell both show the wallet; differences are listed.
+- **UC-117-003 Compare outputs.** Run the optimizer, recommendations and calendar generation on the ParitySet and compare.
+- **UC-117-004 Approve an activation in the shell.** Owner opens the offer, sees a proposal, approves, sees the receipt.
+- **UC-117-005 Accept parity.** Owner reviews the report and comparison and accepts or rejects.
+- **UC-117-006 Delete.** After acceptance, remove old code, routes, tables, flags; archive specs 083, 092, 097.
+
+---
+
+## 7. Business Scenarios
+
+#### SCN-117-001 Every row is migrated or reported
+```gherkin
+Given a backup of the card-rewards tables
+When the migration runs
+Then every row becomes a record or appears in the report with a reason
+  And row counts per table reconcile with record counts
+```
+
+#### SCN-117-002 Migration is repeatable
+```gherkin
+Given a completed migration
+When it runs again on the same source
+Then the resulting records are identical
+  And no duplicate record exists
+```
+
+#### SCN-117-003 Money stays exact
+```gherkin
+Given offers and bonuses stored in integer cents
+When they migrate
+Then every amount equals the source amount
+```
+
+#### SCN-117-004 Optimizer parity
+```gherkin
+Given the ParitySet of recorded wallets, offers and periods
+When the app's optimizer runs on each
+Then its ranking and amounts equal the old optimizer's output
+  And any difference is listed for owner decision
+```
+
+#### SCN-117-005 Points are not cash
+```gherkin
+Given a card earning points and a card earning cash back
+When the optimizer compares them
+Then points are not valued as cash unless the manifest declares a conversion rate
+```
+
+#### SCN-117-006 Recommendations and calendar events match
+```gherkin
+Given a monthly period in the ParitySet
+When recommendations and calendar events are generated by the app
+Then the recommendations and stable event identifiers equal the old output
+```
+
+#### SCN-117-007 The wallet is visible from another machine
+```gherkin
+Given the shell with a pinned Ozhiva release
+When the owner opens it from a second machine on the tailnet
+Then the card-rewards wallet is shown from migrated records
+```
+
+#### SCN-117-008 Activation approval in the shell
+```gherkin
+Given an offer that requires activation and is not activated
+When the owner taps activate and approves in the shell's confirmation
+Then the offer record is marked activated by an approved proposal
+  And a receipt is shown
+  And nothing is sent to any card issuer
+```
+
+#### SCN-117-009 Denial changes nothing
+```gherkin
+Given a pending activation proposal
+When the owner denies it
+Then the offer stays not activated
+```
+
+#### SCN-117-010 No model needed for screens and approvals
+```gherkin
+Given the model gateway is stopped
+When the owner views the wallet and approves an activation
+Then both work
+```
+
+#### SCN-117-011 Extraction is schema-bound
+```gherkin
+Given an offer email processed by the extractor
+When the model output fails the schema
+Then no offer record is written and the run records the failure
+```
+
+#### SCN-117-012 Deletion waits for acceptance
+```gherkin
+Given parity is not accepted
+When the deletion step is attempted
+Then it is refused
+  And the old implementation still serves
+```
+
+#### SCN-117-013 Deletion is complete and nothing dangles
+```gherkin
+Given parity is accepted
+When the deletion step completes
+Then the deletion list items are gone
+  And a build, a unit run and a route inventory show no reference to the removed code
+```
+
+#### SCN-117-014 Rollback before deletion
+```gherkin
+Given parallel running and a problem found in the new app
+When the owner chooses to roll back
+Then the old pages continue as the system of record
+  And no migrated record write reaches the old tables
+```
+
+---
+
+## 8. Requirements
+
+- **R-117-01** A verified backup SHALL precede the first migration.
+- **R-117-02** The migration SHALL map each of the ten tables to record collections in a card-rewards namespace (spec 114) and SHALL emit a per-table report.
+- **R-117-03** The migration SHALL be idempotent.
+- **R-117-04** Integer-cent amounts SHALL migrate exactly.
+- **R-117-05** A ParitySet SHALL be assembled from recorded inputs and outputs of the old implementation, covering optimizer, recommendations, rotating categories, reconcile and calendar event identity.
+- **R-117-06** Parity SHALL be demonstrated by running both on the ParitySet and listing differences. Each difference SHALL be accepted or fixed by the owner.
+- **R-117-07** The app SHALL provide screens for every current journey: wallet (add, add custom, edit), offers (edit, activation toggle), selections, bonuses, categories, recommendations, optimization report, run history. A journey with no equivalent SHALL be listed with an owner decision.
+- **R-117-08** Activation SHALL be a declared action of class `self` that updates the offer record through an approved proposal. It SHALL NOT contact an issuer.
+- **R-117-09** The calendar delivery SHALL be an app effect of a class the owner approves at promotion. Whether auto-approved by policy or queued is an owner decision (F-117-CAL-01).
+- **R-117-10** Gmail-promo and other extraction SHALL use a schema-bound extractor with recorded input and output, local inference by default.
+- **R-117-11** The cutover SHALL run old and new in parallel until the owner accepts parity.
+- **R-117-12** After acceptance, the deletion list SHALL be removed: `internal/cardrewards`, `internal/api/cardrewards.go`, `internal/web/cardrewards*.go`, `internal/connector/cardrewards`, `internal/scheduler/cardrewards.go`, `cmd/core/wiring_cardrewards_scheduler.go`, `cmd/cardrewards-import`, `internal/config/cardrewards.go` and its config keys, the `card_rewards` flag in both bundles, the ten tables through a forward migration, and the card entries in `internal/experience/consumer_inventory.go` and `internal/web/appshell.go`. The design pass SHALL confirm the list with a reference search before deletion.
+- **R-117-13** Specs 083, 092 and 097 SHALL move to the archive after deletion, with `specs/_archive/README.md` updated.
+- **R-117-14** The packet SHALL NOT add a spec packet for the app.
+- **R-117-15** Every claim of parity SHALL cite executed output, not inspection.
+
+---
+
+## 9. Non-Functional Requirements
+
+- **Data safety:** backup, migration report, no silent loss.
+- **Security:** no card numbers or issuer credentials; Calendar OAuth credentials stay where spec 097 keeps them and are not copied into app records.
+- **Performance:** wallet screen and optimizer run within thresholds design sets from today's measured values; none claimed here.
+- **Accessibility:** the shell confirmation meets the 116 requirements; wallet screens use the Ozhiva profile's accessibility.
+- **Compliance:** none beyond Principle 11 (export and erase of the migrated records).
+
+---
+
+## 10. Non-Goals
+
+1. Any new platform capability (114/115/116 own them).
+2. Contacting a card issuer or activating anything outside Smackerel.
+3. Importing from new external sources.
+4. Porting other apps.
+5. A spec packet for the app definition.
+6. MCP Apps.
+7. Deleting data before acceptance.
+
+---
+
+## 11. Dependencies
+
+| Needs | From | Id |
+|---|---|---|
+| Records, runtime, shell and queue | specs 114, 115, 116 | X5 |
+| A published Ozhiva release for the wallet screen | Ozhiva 025, 030, 031, 027, owner HC items | X1, X2 |
+| Backup and restore automation | spec 048 | consume |
+
+**Order and honesty.** Data migration, optimizer parity and the queue-based activation can be built and verified before a release exists, using first-party screens. The v1 demo itself (wallet rendered by Ozhiva in a browser) cannot complete until the release exists. Deletion waits for acceptance of the rendered journey.
+
+---
+
+## 12. Open Findings (routed, not resolved here)
+
+| Id | Finding | Route |
+|---|---|---|
+| F-117-EXTRACT-01 | Extraction uses a schema-bound model call. "No agent" is satisfied by the runtime having no agent loop, but the owner must confirm a model extractor is acceptable. | owner |
+| F-117-CAL-01 | Calendar events are written to the owner's own calendar. Class `self` or `outbound`, auto-approved or queued, is an owner decision. | owner, `bubbles.design` |
+| F-117-ACTIV-01 | "Activation" is a Smackerel flag only. Confirm the owner accepts that v1 approval records state and does not act at the issuer. | owner |
+| F-117-INVENTORY-01 | The full list of non-obvious references (`internal/web/invites.go`, `internal/api/health.go`, `internal/experience/consumer_inventory.go`) needs a reference search before deletion. | `bubbles.design` |
+| F-117-SPEC097-01 | Spec 097's banner reads `in_progress` while its state says done; archive step must reconcile. | `bubbles.plan` |
+| F-117-FLAG-01 | Flag `card_rewards` exists in both bundles; removal belongs to `bubbles.train`. | `bubbles.train` |
+
+---
+
+## Product Principle Alignment
+
+- Constitution Principle 5: the activation is a queued, approved action.
+- Principle 11: migrated records are exportable and erasable.
+- Direction §4 app 1 "done when" line is the Success Signal.
+
+---
+
+## Release Train
+
+Targets `next`. Assignment proposed; owned by `bubbles.train`. `flagsIntroduced: []` by design (F-117-FLAG-01).
+
+---
+
+## Exposure Contract
+
+| Capability | Surface class | Surface id | Status | Plan |
+|---|---|---|---|---|
+| Card-rewards wallet screen | uiRoute | shell app route for the card-rewards app (id set in design) | planned | This spec, after 116 |
+| Offer activation approval | uiRoute | shell queue confirmation route | planned | This spec, after 116 |
+| Existing wallet web UI | uiRoute | `/cards/wallet` (and `/cards/offers`, `/cards/selections`, `/cards/bonuses`, `/cards/categories`) | delivered | Retired by this spec at parity |
+| Existing card REST API | httpRoute | `/api/cards` family in `internal/api/cardrewards.go` | delivered | Retired by this spec at parity (owner confirms no other consumer) |
+| Calendar delivery | internal | app effect | planned | This spec |
+
+Existing rows are shown so the retirement is a recorded commitment, not a surprise.
