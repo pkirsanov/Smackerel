@@ -5,7 +5,7 @@ set -euo pipefail
 #
 # smackerel.sh prefers a host-native `go run ./cmd/preflight` when a host Go
 # toolchain is present (fast, no container). When it is not, the guard runs
-# this wrapper via run_go_tooling inside the golang:1.25.10-bookworm container
+# this wrapper via run_go_tooling inside the golang:1.26.9-bookworm container
 # (`-v $SCRIPT_DIR:/workspace`, NO --memory cgroup limit). Inside that
 # container /proc/meminfo reports HOST MemAvailable (no mem limit) and
 # /workspace is a bind mount of the repo, so statfs(/workspace) follows to the

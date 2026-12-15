@@ -32,7 +32,7 @@ jobs:
 
     - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
       with:
-        go-version: '1.25'
+        go-version: '1.26'
 
     - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
       with:
@@ -127,7 +127,7 @@ jobs:
   # JS renderer (node) and the Dart renderer (Flutter-bundled dart) to detect
   # drift between the web renderer, the shared mobile core, and the golden
   # fixtures. The shared `lint-and-test` Go unit lane runs in a Go-only
-  # golang:1.25.10-bookworm container (run_go_tooling in smackerel.sh) with no
+  # golang:1.26.9-bookworm container (run_go_tooling in smackerel.sh) with no
   # node/dart, so the canary SKIPS there (environment gap). This dedicated lane
   # provisions node + Flutter and runs the canary so cross-language drift is
   # still caught on every push. Direct `go test` is used (not the containerized
@@ -145,7 +145,7 @@ jobs:
 
     - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
       with:
-        go-version: '1.25'
+        go-version: '1.26'
 
     - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
       with:
@@ -242,7 +242,7 @@ jobs:
 
     - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
       with:
-        go-version: '1.25'
+        go-version: '1.26'
 
     # spec-045 BUG-045-002 Path A (Decision DD-1): route CI through the
     # canonical CLI so the integration job exercises byte-for-byte the same
@@ -251,7 +251,7 @@ jobs:
     # FULL Compose stack (postgres + nats + ollama + smackerel-core +
     # smackerel-ml) via tests/integration/test_runtime_health.sh with
     # KEEP_STACK_UP=1, runs `go test -p 1 -tags integration -v -count=1
-    # -timeout 300s ./tests/integration/...` in a golang:1.25.10-bookworm
+    # -timeout 300s ./tests/integration/...` in a golang:1.26.9-bookworm
     # container, and tears down via trap-driven cleanup. The previous CI
     # topology (GH services.postgres + docker-run nats sidecar + raw
     # `go test -tags=integration`) omitted ollama / smackerel-core /

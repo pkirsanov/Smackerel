@@ -3,6 +3,11 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/scripts/lib/runtime.sh"
+
+# Single pin for every dockerized Go tooling/test runner below. Must track the
+# Go minor line in go.mod and the Dockerfile builder stage (golang:1.26.x-alpine);
+# bump all three together. (R-DIR-07: a stale 1.25 pin failed the unit lane.)
+SMACKEREL_GO_TOOLING_IMAGE="golang:1.26.9-bookworm"
 # spec 103 — age-bounded, project-scoped, dev-plane-only unused-image reclamation
 # helper (build_unused_image_prune_argv / assert_dev_plane / prune_unused_images_aged),
 # wired into the `clean smart` arm below. Sourced here so the monolith can call
@@ -131,7 +136,7 @@ run_go_tooling() {
     -v smackerel-gomod-cache:/go/pkg/mod \
     -v smackerel-gobuild-cache:/root/.cache/go-build \
     -w /workspace \
-    golang:1.25.10-bookworm bash "$script_path" "$@"
+    "$SMACKEREL_GO_TOOLING_IMAGE" bash "$script_path" "$@"
 }
 
 run_python_tooling() {
@@ -1212,7 +1217,7 @@ case "$COMMAND" in
           -e "CORE_EXTERNAL_URL=http://smackerel-core:${core_container_port}" \
           -e "AGENT_SCENARIO_DIR=${agent_scenario_dir}" \
           -e "AGENT_ROUTING_FALLBACK_SCENARIO_ID=${agent_routing_fallback_scenario_id}" \
-          golang:1.25.10-bookworm bash /workspace/scripts/runtime/go-integration.sh "${go_integration_args[@]}"
+          "$SMACKEREL_GO_TOOLING_IMAGE" bash /workspace/scripts/runtime/go-integration.sh "${go_integration_args[@]}"
         go_integration_status=$?
         set -e
         if [[ "$go_integration_status" -eq 0 ]]; then
@@ -1369,7 +1374,7 @@ case "$COMMAND" in
           -w /workspace \
           --env-file "$env_file" \
           -e "DATABASE_URL=postgres://${pg_user}:${pg_pass}@postgres:${pg_container_port}/${pg_db}?sslmode=disable" \
-          golang:1.25.10-bookworm go run ./cmd/dbmigrate
+          "$SMACKEREL_GO_TOOLING_IMAGE" go run ./cmd/dbmigrate
         integration_light_migrate_status=$?
         set -e
         if [[ "$integration_light_migrate_status" -ne 0 ]]; then
@@ -1415,7 +1420,7 @@ case "$COMMAND" in
           -e "OPEN_KNOWLEDGE_SEARXNG_URL=" \
           -e "ASSISTANT_SKILLS_WEATHER_GEOCODE_URL=" \
           -e "AGENT_SCENARIO_DIR=${agent_scenario_dir}" \
-          golang:1.25.10-bookworm bash /workspace/scripts/runtime/go-integration.sh "${go_integration_light_args[@]}"
+          "$SMACKEREL_GO_TOOLING_IMAGE" bash /workspace/scripts/runtime/go-integration.sh "${go_integration_light_args[@]}"
         go_integration_light_status=$?
         set -e
         if [[ "$go_integration_light_status" -eq 0 ]]; then
@@ -2272,7 +2277,7 @@ case "$COMMAND" in
             -e "SMACKEREL_AUTH_TOKEN=${auth_token}" \
             -e "QF_DECISIONS_BASE_URL=${qf_decisions_base_url}" \
             -e "SMACKEREL_TEST_ENV_FILE=/workspace/${env_file#$SCRIPT_DIR/}" \
-            golang:1.25.10-bookworm bash /workspace/scripts/runtime/go-e2e.sh "${go_e2e_args[@]}"
+            "$SMACKEREL_GO_TOOLING_IMAGE" bash /workspace/scripts/runtime/go-e2e.sh "${go_e2e_args[@]}"
           e2e_go_status=$?
           set -e
           if [[ "$e2e_go_status" -eq 0 ]]; then
@@ -2348,7 +2353,7 @@ case "$COMMAND" in
               -e "OLLAMA_TEST_REQUEST_TOP_K=$ollama_test_request_top_k" \
               -e "OLLAMA_TEST_REQUEST_SEED=$ollama_test_request_seed" \
               -e "OLLAMA_TEST_REQUEST_NUM_PREDICT=$ollama_test_request_num_predict" \
-              golang:1.25.10-bookworm \
+              "$SMACKEREL_GO_TOOLING_IMAGE" \
               go test -tags e2e_ollama -v -count=1 -timeout 600s ./tests/e2e/agent/...
             e2e_ollama_status=$?
             set -e
@@ -2456,7 +2461,7 @@ case "$COMMAND" in
               -e "QF_DECISIONS_BASE_URL=${qf_decisions_base_url}" \
               -e "SMACKEREL_TEST_ENV_FILE=/workspace/${env_file#$SCRIPT_DIR/}" \
               -e "SMACKEREL_E2E_GRAPH_DISABLED_URL=http://smackerel-core:${core_container_port}" \
-              golang:1.25.10-bookworm bash /workspace/scripts/runtime/go-e2e.sh --run "$e2e_graph_disabled_run_selector"
+              "$SMACKEREL_GO_TOOLING_IMAGE" bash /workspace/scripts/runtime/go-e2e.sh --run "$e2e_graph_disabled_run_selector"
             e2e_graph_disabled_status=$?
             set -e
           fi
@@ -2523,7 +2528,7 @@ case "$COMMAND" in
             -v smackerel-gomod-cache:/go/pkg/mod \
             -v smackerel-gobuild-cache:/root/.cache/go-build \
             -w /workspace \
-            golang:1.25.10-bookworm go run ./cmd/core auth keygen)" || e2e_corpus_enforce_status=$?
+            "$SMACKEREL_GO_TOOLING_IMAGE" go run ./cmd/core auth keygen)" || e2e_corpus_enforce_status=$?
 
           if [[ "$e2e_corpus_enforce_status" -eq 0 ]]; then
             SMACKEREL_ENFORCE_SIGNING_PRIVATE_KEY="$(printf '%s\n' "$e2e_corpus_enforce_keygen" | sed -n 's/^active_private_key: "\(.*\)"$/\1/p')"
@@ -2607,7 +2612,7 @@ case "$COMMAND" in
               -e "SMACKEREL_E2E_CORPUS_ENFORCE=1" \
               -e "SMACKEREL_E2E_CORPUS_GRANTED_TOKEN=${e2e_corpus_enforce_granted_token}" \
               -e "SMACKEREL_E2E_CORPUS_UNGRANTED_TOKEN=${e2e_corpus_enforce_ungranted_token}" \
-              golang:1.25.10-bookworm bash /workspace/scripts/runtime/go-e2e.sh --run "$e2e_corpus_enforce_run_selector"
+              "$SMACKEREL_GO_TOOLING_IMAGE" bash /workspace/scripts/runtime/go-e2e.sh --run "$e2e_corpus_enforce_run_selector"
             e2e_corpus_enforce_status=$?
             set -e
           fi
@@ -2731,7 +2736,7 @@ case "$COMMAND" in
           -e "DATABASE_URL=${database_url}" \
           -e "NATS_URL=${nats_url}" \
           -e "SMACKEREL_ML_READINESS_TIMEOUT_OVERRIDE=2s" \
-          golang:1.25.10-bookworm bash /workspace/scripts/runtime/go-stress.sh "${go_stress_args[@]}"
+          "$SMACKEREL_GO_TOOLING_IMAGE" bash /workspace/scripts/runtime/go-stress.sh "${go_stress_args[@]}"
         ;;
       e2e-ui)
         # Spec 077 SCOPE-1a — dispatch the PWA browser end-to-end UI lane.

@@ -14,7 +14,7 @@
 #         drive/drive_config_contract_test.go (integration, via go-integration.sh)
 #       - tests/e2e/drive/drive_foundation_e2e_test.go (e2e, via go-e2e.sh)
 #       - tests/stress/... (potential, via go-stress.sh)
-#   * The base test image `golang:1.25.10-bookworm` does NOT include
+#   * The base test image `golang:1.26.9-bookworm` does NOT include
 #     `gettext-base` by default, so without this helper any wrapper
 #     other than go-unit.sh would fail with exit 127
 #     `envsubst: command not found` (spec 052 chaos observation).
