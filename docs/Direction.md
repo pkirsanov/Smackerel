@@ -1,10 +1,10 @@
 # Smackerel — Direction (plan of record)
 
-**Decided:** 2026-12-14 by the owner. **Direction refined:** 2026-12-15 by the owner (see [§9](#9-owner-agreed-direction-2026-12-15)); where §9 and an earlier section disagree, §9 governs and the earlier text is corrected below. **Status:** Phase 0 done except the 108 OBSERVE window. Spec 109 read-only delivery started 2026-12-14 (Phase 1). Corrected 2026-12-14 after the same-day re-verification of 108, D25 and D28 (`6f4bad37`). Planning packets 114 to 117 authored 2026-12-15 (requirements only).
+**Decided:** 2026-12-14 by the owner. **Direction refined:** 2026-12-15 by the owner (see [§9](#9-owner-agreed-direction-2026-12-15)); where §9 and an earlier section disagree, §9 governs and the earlier text is corrected below. **Status:** Phase 0 done except the 108 OBSERVE window. Spec 109 read-only delivery started 2026-12-14 (Phase 1). Corrected 2026-12-14 after the same-day re-verification of 108, D25 and D28 (`6f4bad37`). Planning packets 114 to 117 authored 2026-12-15 (requirements only). **Owner decisions 2026-12-16** recorded in [§9](#owner-decisions-2026-12-16); spec 118 requirements authored and specs 115 to 117 amended the same day (requirements only).
 **Supersedes:** the product direction in [`Strategy.md`](Strategy.md), [`Product_Direction_2026-07-31.md`](archive/Product_Direction_2026-07-31.md) and [`Product_Delivery_Plan.md`](archive/Product_Delivery_Plan.md). Those documents remain the history and evidence record.
 **Background:** [`Corpus_Pivot_Options_2026-12-14.md`](archive/Corpus_Pivot_Options_2026-12-14.md) (in this repository, with its same-day corrections), plus the owner's knowledge vault: `claude/reports/2026-12-14-smackerel-layered-platform-review.md`, `dsh/reports/2026-12-14-smackerel-corpus-pivot-options.md` and `dsh/reports/2026-12-14-smackerel-vs-muse-review.md`.
 
-> **Next action:** spec 109 delivery (step 1.0), then design and plan specs 114 to 117 (step 1.1). Start the 108 OBSERVE window at the next deploy (step 0.4). The v1 goal is the card-rewards wallet as a frozen app, shown in the shell from a browser, with an activation approved there ([§9](#9-owner-agreed-direction-2026-12-15)). The live checklist is in [§6](#6-next-actions-checklist). Open-work rows `R-DIR-*` track it.
+> **Next action:** spec 109 delivery (step 1.0), then design and plan specs 114 to 118 (step 1.1). Start the 108 OBSERVE window at the next deploy (step 0.4). The v1 goal is the card-rewards wallet as a frozen app, shown in the shell from a browser, with an activation approved there ([§9](#9-owner-agreed-direction-2026-12-15)). The live checklist is in [§6](#6-next-actions-checklist). Open-work rows `R-DIR-*` track it.
 
 ---
 
@@ -26,7 +26,7 @@ Agents are the **authors and operators** of apps. They are not the engine apps d
 Agents (many, concurrently) ──MCP──► L6 agent interface: corpus read · records · apps (branch/commit/run) · variants · approvals
                                      L5 surfaces: one generic app shell (Smackerel-served) renders Ozhiva surfaces from a pinned release · vault .md · MCP Apps later · Telegram alerts optional
                                      L4 effects & channels: notify · calendar.write · drive.upload · vault.export · agent.wake
-                                     L3 app runtime: manifest · functions (sandboxed) · extractors (LLM, I/O recorded) · triggers · run ledger
+                                     L3 app runtime: manifest · functions (sandboxed) · extractors (parser first, model last, I/O recorded) · triggers · run ledger
                                      L2 corpus: observed store (immutable, untrusted) │ record store (typed, authored, bitemporal) │ index
                                      L1 sources: connectors · Obsidian vault · Telegram in · capture
 Cross-cutting: AUTHORITY (grants, side-effect classes, approval queue, egress, audit)
@@ -52,10 +52,10 @@ Ordered around the v1 critical path ([§10](#10-critical-path-and-cross-reposito
 | **0: Direction and triage** | The repository says what it is now, and every old spec is classified | Tag the current state. `bubbles.analyst` updates `Strategy.md`, `Product-Principles.md`, the constitution and the README. `bubbles.spec-review` triages every spec (§5). The owner approves. |
 | **1: Safe data plane** | Agents can read the corpus over MCP, and apps can keep typed records | **Spec 109 read-only is already in delivery**: finish and certify it as ratified. **Spec 108**: engineering is done; the owner starts the 14-day production OBSERVE window, rotates principals with unknowable grants, then runs the go/no-go query for ENFORCE. **D25** is fixed (`internal/agent/tools/retrieval/tool.go:192`). **D28** stays instrumented behind the default-off shared-token flag. **Spec 114 typed record store** (requirements authored 2026-12-15): generic collections, schema versions, bitemporal history, provenance, snapshots. **App-scoped MCP writes** stay a later follow-up to 109 and are **not on the v1 critical path**. |
 | **2: App runtime** | A frozen, promoted app runs with no agent | **Spec 115 app runtime** (requirements authored 2026-12-15): git app repository, manifest, TypeScript compiled to WebAssembly on wazero, frozen promoted versions, render functions and action declarations, extractors with recorded I/O, triggers, run ledger. Proved first on the card-rewards optimizer with a measured cold start and byte-identical replay. Time box: about 6 weeks, otherwise re-plan on Windmill (review §5). |
-| **3: App shell and approval queue** | The owner can see apps and decide proposals from a browser | **Spec 116** (requirements authored 2026-12-15). Unblocked scopes first: persisted approval queue with argument digest and host-owned confirmation, first-party shell chrome, session auth with the mutation trust guard, tailnet-only default, share-to-capture kept, optional Telegram alert. Blocked scopes: release consumption, the Go host adapter, rendering app screens with the Ozhiva host kit. This replaces the earlier "Telegram approvals first, PWA queue later". |
-| **4: Card-rewards cutover (v1 done)** | Card rewards runs as a frozen app, shown in the shell, with an activation approved there; the bespoke code is deleted | **Spec 117** platform cutover packet (requirements authored 2026-12-15): data migration, parity acceptance, deletion. Blocked on Phase 3 rendering, so on an Ozhiva release. |
+| **3: App shell and approval queue** | The owner can see apps and decide proposals from a browser | **Spec 116** (requirements authored 2026-12-15). Unblocked scopes first: persisted approval queue with argument digest and host-owned confirmation, first-party shell chrome, session auth with the mutation trust guard, network exposure preconditions and a start-up exposure-readiness gate (normal network operations; the first deployment is on the tailnet on the owner's deploy host, owner decision 6 of 2026-12-16), share-to-capture kept, optional Telegram alert, Tier 1 contract rendering and the dev-only Tier 2 test profile. Blocked scopes: release consumption of the pre-release, the Go host adapter, rendering app screens with the Ozhiva host kit. This replaces the earlier "Telegram approvals first, PWA queue later". |
+| **4: Card-rewards cutover (v1 done)** | Card rewards runs as a frozen app, shown in the shell, with an activation approved there; the bespoke code is deleted | **Spec 117** platform cutover packet (requirements authored 2026-12-15, amended 2026-12-16): data migration, parity acceptance, deletion. Blocked on Phase 3 rendering, so on an Ozhiva release. **Spec 118** change-aware source acquisition (requirements authored 2026-12-16) is on the app-1 path (on-new-promo runs, deleting the bespoke connector), **not** on the v1 demo path. |
 | **5: Apps 2–6** | The Muse scenarios run as apps, and each adds one platform capability (§4) | Per app: build the platform capability through Bubbles, then the app itself (no spec packet). |
-| **6: Later** | App-scoped MCP writes; MCP Apps projection (secondary, after the first version); retire old PWA pages with no replacement app as replacements arrive | Separate specs when scheduled. |
+| **6: Later** | App-scoped MCP writes; MCP Apps projection (secondary, after the first version; settled shape owner-stated 2026-12-16: the MCP App runs Ozhiva's released renderer in the chat host, fed by the same app render function, so it stays script-free; its buttons only prepare or queue an ActionProposal; confirmation happens only in the Smackerel shell); activation evidence confirmation (spec 117 Non-Goals); retire old PWA pages with no replacement app as replacements arrive | Separate specs when scheduled. No MCP Apps spec is created now. |
 
 ## 4. Apps, in order
 
@@ -63,7 +63,7 @@ Every app ports a working scenario. The Muse goal workspaces are the reference b
 
 | # | App | Source | Platform capability it pays for | Done when |
 | --- | --- | --- | --- | --- |
-| 1 | **card-rewards** | Smackerel specs 083/092/097 (`internal/cardrewards`, `internal/web/cardrewards*`, migration 057) and Muse goal `ccmanager-monthly-best-card-update` | Record store, Gmail-promo extractor, deterministic optimizer with tests (including the points-are-not-cash rule), `calendar.write` effect, approval queue (card activations), a wallet screen in the shell | The wallet shows in the shell from a browser, an activation is approved there, monthly and on-new-promo runs replace the Hermes job's manual work, and the bespoke Go, web and tables are deleted (spec 117) |
+| 1 | **card-rewards** | Smackerel specs 083/092/097 (`internal/cardrewards`, `internal/web/cardrewards*`, migration 057) and Muse goal `ccmanager-monthly-best-card-update` | Record store, change-aware source acquisition (spec 118: page, feed, mail and owner-capture sources; unchanged sources cost nothing) plus the extraction ladder (spec 115: parser first, schema-bound model last, cached, bounded `agent.wake`), deterministic optimizer with tests (including the points-are-not-cash rule), `calendar.write` effect, approval queue (card activations), a wallet screen in the shell | The wallet shows in the shell from a browser, an activation is approved there, monthly and on-new-promo runs replace the Hermes job's manual work, and the bespoke Go, web and tables are deleted (spec 117) |
 | 2 | **retirement-tax-plan** | Muse goal `retirement-income-tax-plan-action-plan` (builder, verify and diff scripts, `expected_values.json`, template/instance rule, xlsx in Drive) | Protected authored inputs, **scenario branches** (COBRA year versus low-MAGI Marketplace year, Roth conversion), `drive.upload` of xlsx, run-at-snapshot replay | The template/instance rule is structural, your Drive edits can no longer be overwritten, and the scenarios are variants |
 | 3 | **diet-health** | Muse goal `improve-health-with-diet-and-fitness` (FOOD_LOG, labs, InBody, diet framework). **Absorbs Smackerel meal plans and recipes.** | Inbound Telegram photo → nutrition extractor, daily and weekly aggregates against lab-derived targets, health-data sensitivity class (local inference only, spec 111) | Food posts become records, aggregates and targets are computed (not prose), and `internal/mealplan` and `internal/recipe` are retired |
 | 4 | **returns** | Muse goal `return-cases-and-refunds` (RETURNS_LEDGER, daily check). **Absorbs Smackerel lists.** | Case state machine (accepted → shipped → received → refunded → bank-confirmed → closed), "silent unless there is an action" trigger, human confirmation as a step | The daily check is a no-agent run that wakes an agent only on new mail, and `internal/list` is retired |
@@ -101,15 +101,17 @@ The owner ticks these; the matching open-work rows are deleted as they close.
 - [ ] **0.4** Owner starts the spec 108 production OBSERVE window (≥14 days), and rotates principals with unknowable grants. D25 is already fixed, and D28 is decided after the window.
 - [ ] **1.0** Continue spec 109 (read-only MCP) scopes to certification. This work is already in delivery.
 - [x] **1.1a** `bubbles.analyst`: requirements for specs 114 (record store), 115 (app runtime), 116 (app shell and approval queue) and 117 (card-rewards cutover), 2026-12-15. Requirements only; not hardened.
-- [ ] **1.1b** `bubbles.design` then `bubbles.plan` for 114, 115, 116 and 117, in that order. Unblocked 116 scopes before rendering scopes.
+- [ ] **1.1a2** (authored, awaiting owner review; the owner ticks) `bubbles.analyst`, 2026-12-16: owner decisions of 2026-12-16 recorded (§9); spec 118 (change-aware source acquisition) requirements authored; specs 115, 116 and 117 requirements amended. Authored only: not designed, not planned, not hardened, not delivered.
+- [ ] **1.1b** `bubbles.design` then `bubbles.plan` for 114, 115, 116, 117 and 118, in that order (118 after 115). Unblocked 116 scopes before rendering scopes. Design and plan updates for the 2026-12-16 decisions count as authored only until each packet reaches `specs_hardened`.
 - [ ] **1.1c** App-scoped MCP writes spec: later follow-up to 109, not on the v1 critical path.
 - [ ] **2.1** Deliver 114, then 115, then the unblocked scopes of 116 (Ozhiva-independent work).
 - [ ] **2.2** After an Ozhiva release exists: 116 rendering scopes, then spec 117 cutover. Delete the bespoke card-rewards implementation only after the owner accepts parity.
+- [ ] **2.3** Deliver spec 118 for app-1 completion (not on the v1 demo path). The bespoke card-rewards connector is deleted only after a 118 source replaces it.
 
 ## 7. Kill and re-plan triggers
 
 - Phase 2 is not working end to end in about 6 weeks: move the runtime onto Windmill rather than growing it.
-- No consumable Ozhiva release about 8 weeks after the owner supplies the release inputs (HC-1 to HC-9, [§11](#11-owner-items)): do not fall back to agent-authored HTML or script, because that violates the no-AI-authored-script rule. Instead review what in the release process blocks, and the owner decides between a longer wait and a dev-only consumption exception (§10, PROPOSED). Smackerel still delivers the queue, records and runtime, which do not depend on the release.
+- No consumable Ozhiva release about 8 weeks after the owner supplies the release inputs (HC-1 to HC-9, [§11](#11-owner-items)): do not fall back to agent-authored HTML or script, because that violates the no-AI-authored-script rule. Instead review what in the release process blocks, and the owner decides whether to wait longer. The dev-only Tier 2 test profile (§10) lets rendering be exercised meanwhile on developer and test hosts; it never counts as release evidence. Smackerel still delivers the queue, records and runtime, which do not depend on the release.
 - 60 days after app 1, agents still write Markdown files instead of records: fix the agent interface before adding layers or apps.
 
 ## 8. Decisions (2026-12-14, delegated by the owner to "best for long term")
@@ -123,7 +125,7 @@ The owner ticks these; the matching open-work rows are deleted as they close.
 | Muse | Retires once Hermes reaches verified parity; no second author until variants exist |
 | Spec 108 | Run OBSERVE (already the default, `corpus_grant_enforcement: false`). The ≥14-day window starts at the next production deploy; record the start date in spec 108 |
 | Superseded specs | See [`specs/_archive/README.md`](../specs/_archive/README.md) |
-| Surfaces (2026-12-15) | One generic app shell, served by Smackerel with a pinned released Ozhiva. The Ozhiva core runs in the Smackerel host server (Go), the browser runs the DOM/SVG profile. MCP Apps is secondary and after the first version |
+| Surfaces (2026-12-15) | One generic app shell, served by Smackerel with a pinned released Ozhiva. The Ozhiva core runs in the Smackerel host server (Go), the browser runs the DOM/SVG profile. MCP Apps is secondary and after the first version. **Settled later shape (owner-stated 2026-12-16):** the MCP App runs Ozhiva's released renderer in the chat host, fed by the same app render function; its buttons only prepare or queue an ActionProposal; confirmation stays in the Smackerel shell |
 
 ---
 
@@ -136,9 +138,9 @@ This supersedes conflicting earlier wording in this document and its siblings.
 3. The shell is fully self-contained: screens, interactions (as ActionProposals) and the approval queue work in it. Telegram is optional alerts only. MCP Apps is secondary and comes after the first version. Old PWA pages retire; share-to-capture stays. The shell may be installable as a PWA.
 4. **First version (v1):** the card-rewards wallet as a frozen app, shown in the shell from a browser, including approving a card activation in the shell.
 5. No AI-authored scripts in the browser. Only released Ozhiva code and first-party shell code run there. Agents author data, schemas, app logic (TypeScript on WebAssembly, §8) and surfaces as data produced by app logic.
-6. Ozhiva delivers a private release Smackerel can use (its specs 025 and 027 narrowed to a single owner), and the Ozhiva demo showcases 100 percent of delivered features.
+6. Ozhiva delivers a private release Smackerel can use (its specs 025 and 027 narrowed to a single owner), and the Ozhiva demo showcases 100 percent of delivered features. (2026-12-16, owner decision 5: that private release is a pre-release channel consumed by Smackerel; the public release stays Ozhiva's eventual public release.)
 
-**Network exposure was not decided by the owner.** The plan is **tailnet-only, as a DEFAULT the owner can change**.
+**Network exposure (decided 2026-12-16, owner decision 6).** Smackerel is designed for normal network operations: the shell and APIs are safe on any network they are placed on, and network position is never trust. The deploy adapter chooses the exposure; the product enforces its preconditions (spec 116 R-116-22 to R-116-32). The first deployment is on the tailnet on the owner's deploy host. This replaces the earlier "tailnet-only DEFAULT" wording.
 
 ### Shared contracts (same wording in both repositories)
 
@@ -159,10 +161,27 @@ This supersedes conflicting earlier wording in this document and its siblings.
 | Telegram approves, PWA queue later | Reversed: the shell queue first, Telegram optional alert. | §9 item 3 |
 | "No Ozhiva release by Phase 3: render agent HTML as MCP Apps" | Removed: it breaks the no-AI-authored-script rule. | §9 item 5, §7 |
 | Browser sign-in already gives a per-user session for new routes | `webAuthMiddleware` admits only the shared token. The per-user request authenticator and the CSRF/Origin guard exist but have no non-test caller; BUG-070-001 is `blocked`. Shell mutations need them. | `internal/api/router.go:915-950`, `internal/auth/request_authenticator.go:115`, `internal/api/mutation_trust_guard.go`, `specs/070-*/bugs/BUG-070-001-*/state.json` |
-| Approving a card activation acts at the card issuer | Activation is a flag in Smackerel's own tables. Nothing contacts an issuer, so v1 approval records state only. | `internal/cardrewards/types.go` (`Offer.Activated`), `internal/web/cardrewards.go:486-494` |
+| Approving a card activation acts at the card issuer | Activation is a flag in Smackerel's own tables. Nothing contacts an issuer. **Decided 2026-12-16 (owner decision 3):** in v1, approving `offer.record_activation` records that the owner activated the offer at the issuer, with a plain statement that Smackerel does not contact the issuer. Evidence confirmation and no-sign-in issuer activation are a later spec. | `internal/cardrewards/types.go` (`Offer.Activated`), `internal/web/cardrewards.go:486-494`; spec 117 §1, §4.1 |
 | "Old PWA pages retire at parity" covers the whole PWA | About 60 files of pages exist (assistant, wiki, photos, drive, connectors, model connections). Only the card wallet gets a replacement in v1. | `web/pwa/` |
 | Existing code already has an approval queue | Only conversation-scoped confirm cards and a photo action token exist. Neither persists arguments and a digest for a later decision. | `internal/assistant/confirm/machine.go`, `internal/api/photos_actions.go` |
-| "Frozen, no agent" excludes the model | A schema-bound model extractor call is not an agent loop, but the owner has not confirmed it (§11). Screens and approvals must work with no model. | `internal/cardrewards/extract.go` |
+| "Frozen, no agent" excludes the model | A schema-bound model extractor call is not an agent loop. **Decided 2026-12-16 (owner decision 2):** a model extractor is allowed as the last resort only, after a deterministic parser, cached by input digest, budgeted, and never in render or action. Change-aware acquisition means unchanged sources cost no model call. Screens and approvals work with no model. | `internal/cardrewards/extract.go`, `internal/cardrewards/pipeline.go:257-286`; spec 115 §4.4, spec 118 |
+
+### Owner decisions 2026-12-16
+
+Each answer below is **owner-stated 2026-12-16** and quoted once, verbatim. Where the owner delegated ("design for best ..."), the design is Smackerel's, made under that delegation. These supersede conflicting earlier wording in this document, including §9 above and §10 to §12.
+
+| # | Question | Owner answer (verbatim) | Now specified in |
+| --- | --- | --- | --- |
+| 1 | MCP Apps after v1 | "AGREED" to this shape: the MCP App runs Ozhiva's released renderer inside the chat, fed by the same app render function, so it stays script-free; buttons in it only prepare or queue an ActionProposal; confirmation still happens in the Smackerel shell. Not v1; no spec is created now. | §3 Phase 6, §8 Surfaces row; spec 116 Non-Goals item 1 |
+| 2 | Promo acquisition, and a model extractor under "no agent" (F-115-EXTRACT-01, F-117-EXTRACT-01, OD-117-5) | "promos some coming from email, some need to be read online (email not rich enough?), this may need agent, or just script scanning email and agent just scans email for changes time to time... this need to be designed as best solution, we want to minimize agent use if agent don't need to be involved... design for best solution" | New spec 118 (change-aware source acquisition, L1 to L2); spec 115 §4.4 and R-115-21 to R-115-27 (extraction ladder, cache, `observed.changed`, bounded `agent.wake`); spec 117 R-117-10, R-117-18 |
+| 3 | Activation meaning (F-117-ACTIV-01) | "design for best long term and what makes sense in v1" | Spec 117 §1, §4.1, R-117-08, R-117-16, R-117-17; long-term path in spec 117 Non-Goals item 2 |
+| 4 | Release inputs, and a dev-only exception to consume a test-key candidate | "same as 3" | §10 below; spec 116 §3.1 (three rendering tiers), R-116-33 to R-116-39 |
+| 5 | Public versus private release | "private would be just pre-release available to smackerel" | §11 item 6; spec 116 R-116-34, F-116-RELEASE-01 |
+| 6 | Network exposure | "we need normal network operations in general, starting from tailscale network as [the owner's deploy host] hosted there" (the host name is replaced by a placeholder: the repository may not name it) | §9 network paragraph, §11 item 7, §12; spec 116 R-116-10, R-116-22 to R-116-32, SCN-116-011, P-EXPOSURE-READY |
+
+Placement of decision 2, in short: acquisition is a new platform packet (118) because Direction §2 puts sources in L1 and the observed store in L2, spec 115 has a time box (§7) it must not dilute, spec 117 may not add capabilities, and apps 4 and 5 reuse it (§4). Card rewards pays for it first. Neither 118 nor email promo acquisition is on the v1 demo path; both are on the app-1 "done when" path.
+
+**Proposed shared-text change, pending coordinator reconciliation with Ozhiva.** The "Release consumption" shared contract above does not say which channel. Proposed added sentence, for both repositories: "In v1 the release a host consumes may be a pre-release: a full release signed with the owner's production key, distributed only on the owner's private registry to named pre-release hosts. It is verified exactly like a public release." This file does not change the shared block until the coordinator reconciles it with Ozhiva.
 
 ## 10. Critical path and cross-repository dependencies
 
@@ -184,23 +203,25 @@ This supersedes conflicting earlier wording in this document and its siblings.
 
 **Stated plainly.** Without HC-1 to HC-7 and HC-9, no release exists. A test-key candidate is not a release. So Smackerel's Ozhiva rendering scopes, and therefore the v1 browser demo, cannot complete until the owner supplies those inputs and the repository work in Ozhiva specs 025, 030, 031 and 027 is done. Everything in path A can proceed now.
 
-**PROPOSED, not planned work, needs the owner's explicit approval:** a dev-only exception that consumes an unreleased test-key candidate on a developer host so rendering can be exercised early. It would not satisfy the host boundary and must never run on the owner's production instance.
+**Designed dev-only test tier (owner-delegated 2026-12-16, decision 4).** This replaces the earlier "PROPOSED, needs the owner's explicit approval" paragraph. Rendering has three tiers (spec 116 §3.1): Tier 1 contract rendering with no Ozhiva code; Tier 2, a dev-only test profile that consumes a test-key candidate with `release consume --profile test:<label>` on developer and disposable test hosts only; Tier 3, the pinned pre-release. Tier 2 has an SST key with no default, start-up refuses it in production, every page shows a non-dismissable "Unreleased test build" banner, every revision records the profile and candidate digest, and its evidence never closes a release DoD item. Its integrity rests only on pinned digests, because test keys derive from public labels. It does not satisfy the host boundary and is not a release. The v1 demo still needs a real pre-release.
+
+**Proposed shared-text change, pending coordinator reconciliation with Ozhiva:** a dependency row **X7**: "Smackerel 116 Tier 2 test profile needs an Ozhiva test-support release-tool build a consumer can obtain without source; from Ozhiva." The shared table above is not changed here.
 
 ## 11. Owner items
 
-None of these is decided by this document.
+None of these is decided by this document. Items marked **Decided 2026-12-16** were decided by the owner ([§9](#owner-decisions-2026-12-16)); numbering is kept.
 
 1. **Ed25519 hardware token:** model and custody (HC-1, HC-3).
 2. **Trust anchors:** approval to populate them (HC-2).
-3. **Registry:** coordinate, tag policy, credentials and custody, and the ingest choice DG-027-001 (HC-4 to HC-6). A registry on the evo-x2 host was recorded 2026-12-14. Hosting is knb's work (X6).
+3. **Registry:** coordinate, tag policy, credentials and custody, and the ingest choice DG-027-001 (HC-4 to HC-6). A registry on the owner's deploy host (knb target) was recorded 2026-12-14. Hosting is knb's work (X6).
 4. **Publication run:** where it executes so it can use the token, and authorising it (HC-7).
 5. **Advisory data:** source authority, snapshot and time source (HC-9). Review of the HC-8 generators.
-6. **"Public" versus private release.** Ozhiva's README says a host consumes one public, immutable release; the direction says a private registry. Not silently resolved here.
-7. **Network exposure.** Default is tailnet-only; the owner may change it.
+6. **"Public" versus private release.** **Decided 2026-12-16:** the private-registry release is a pre-release channel consumed by Smackerel; the public release stays Ozhiva's eventual public release. Smackerel verifies a pre-release exactly like a release (spec 116 R-116-34).
+7. **Network exposure.** **Decided 2026-12-16:** normal network operations; the first deployment is on the tailnet on the owner's deploy host; the product enforces exposure preconditions (spec 116 R-116-22 to R-116-32). Still open inside it: whether `/pwa/share` stays unauthenticated under `private_network` (F-116-SHARE-01).
 8. **Ozhiva decisions ODR-008 to ODR-013** as tracked in `OZH-R-002`. The ODR-008 amendment may be needed to admit Ozhiva specs 030 and 031 as constitution authorities; this is PROPOSED, not claimed.
 9. **Browser-side core wording.** The plan has the core in the host server, as in the demo (§9 corrections). The owner may override.
-10. **Model extractor under "no agent".** Confirm that a schema-bound model call in an extractor is acceptable (spec 115 F-115-EXTRACT-01, spec 117 F-117-EXTRACT-01).
-11. **Activation meaning.** Confirm v1 approval records state in Smackerel and does not act at the issuer (spec 117 F-117-ACTIV-01).
+10. **Model extractor under "no agent".** **Decided 2026-12-16:** allowed as the last rung of the extraction ladder only, never in render or action (spec 115 §4.4; F-115-EXTRACT-01 and F-117-EXTRACT-01 closed).
+11. **Activation meaning.** **Decided 2026-12-16:** v1 approval records the owner's attestation that he activated at the issuer and does not contact the issuer (spec 117 §4.1; F-117-ACTIV-01 closed). A later issuer-side path needs an owner decision on storing sensitive inputs (F-117-ACTIV-LT-01).
 12. **Old PWA pages.** Decide per page which retire, which stay (spec 116 F-116-RETIRE-01).
 13. **Calendar effect class** for card-rewards (spec 117 F-117-CAL-01).
 
@@ -212,4 +233,4 @@ The constitution's Platform Direction Amendment is dated 2026-12-14 and is not e
 - **PROPOSED:** no AI-authored script runs in a browser; only released Ozhiva code and first-party shell code do.
 - **PROPOSED:** the host consumes one pinned Ozhiva release and never vendors, copies, path-references or patches it.
 - **PROPOSED:** an approval is decided in host-rendered UI; Telegram is optional alerts only.
-- **PROPOSED:** the shell is tailnet-only by default.
+- **PROPOSED:** the product is safe on any network it is placed on; network position is never trust; the core refuses to start when the preconditions for its declared exposure are not met (owner decision 6, 2026-12-16; replaces the earlier "tailnet-only by default" proposal).

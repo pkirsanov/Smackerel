@@ -3,7 +3,7 @@
 **Status:** `not_started` · **Workflow mode:** `product-to-planning` · **Release train:** `next`
 **Authored by:** `bubbles.analyst` (requirements only; no source file changed, no test run)
 **Plan of record:** [`docs/Direction.md`](../../docs/Direction.md) §2 (L3), §3 Phase 2, §8 (app logic language), shared contracts
-**Date:** 2026-12-15
+**Date:** 2026-12-15 · **Amended:** 2026-12-16 by `bubbles.analyst` (owner decision 2, extraction ladder; see Direction.md "Owner decisions 2026-12-16")
 
 ---
 
@@ -23,6 +23,9 @@ Evidence:
 | The Ozhiva core module imports nothing, so a Go host can in principle run it, but that is unproven | `packages/ozhiva-core-loader/src/index.ts` (`NO_IMPORTS`, in the Ozhiva repository); proof step belongs to spec 116 |
 | Apps carry no Bubbles spec packets; the manifest, tests and success metric are the spec | `.specify/memory/constitution.md` Platform Direction Amendment |
 | Existing agent tooling is a different thing: `internal/agent` scenarios run model loops and are not frozen apps | `internal/agent/`, spec 037 |
+| Today's card-rewards extraction is a schema-bound model call with a strict JSON Schema and an echo check; failures flag `needs_verification` and never overwrite a reconciled record. It extracts rotating categories only, not offers. | `internal/cardrewards/extract.go:54-74`, `:190-197`, `:144-158`, `:286-379` |
+| Today's daily refresh fans every fetched page out across every rotating catalog card on every run, so model calls happen daily even when nothing changed. No content digest or change detection exists in the path. | `internal/cardrewards/pipeline.go:132-208`, `:257-286` |
+| The owner paused automated agent jobs on 2026-11-22 to save agent usage, so agent use has a real cost | owner vault: `manul/memory/2026-11-22.md:179` |
 
 ---
 
@@ -34,6 +37,7 @@ Evidence:
 
 **Hard Constraints:**
 - The runtime NEVER runs an agent loop.
+- A model is called only by a model extractor, only as the last rung of the extraction ladder (§4.4), and never from a render function or an action Function (owner decision 2, 2026-12-16).
 - A promoted version is immutable: logic, schemas, manifest and render function are identified by a content digest. Changing any byte is a new version.
 - App code has no ambient access: no network, filesystem, clock or randomness except through granted host functions that the runtime records.
 - Observed text reaches code only through schema-validated extractor output.
@@ -58,6 +62,7 @@ Evidence:
 | `_archive/112` capability registry | Superseded by manifest + authority plane | Not used. |
 | 114 typed record store | Data plane for apps | **Depends on it.** |
 | 116 shell and approval queue | Executes actions, renders screens | **Consumer** of this spec's declarations. |
+| 118 change-aware source acquisition | Fetches sources, digests them, stores changed content as observed artifacts and emits `observed.changed` | **Depends on it** for the `observed.changed` event. 118 owns acquisition (L1 to L2); this spec owns extraction, the cache, the trigger and `agent.wake` (L3). Added 2026-12-16. |
 
 ---
 
@@ -74,8 +79,12 @@ Evidence:
 | `Function` | Deterministic code compiled to WebAssembly. Pure in effect: inputs in, outputs out, host functions only through grants. |
 | `RenderFunction` | A Function: record snapshot in, Ozhiva surface operations (data only) out. This is the app's screen (shared contract "App surface template"). |
 | `ActionDeclaration` | A named action with an argument schema, a side-effect class, and the Function that applies it once approved. |
-| `Extractor` | A schema-bound model call. Input and output are recorded. Output must validate against a schema before any code sees it. |
-| `Trigger` | A cron or event rule that starts a Run. |
+| `Extractor` | A schema-bound step that turns observed text into typed values. Two kinds: `parser` (a deterministic, sandboxed Function) and `model` (a schema-bound model call). Both have the same output schema and the same validation. Input and output are recorded. Output must validate against a schema before any code sees it. |
+| `ExtractionLadder` | The ordered use of extractors for one input: parser first, model only when the parser returns `no_match` or fails validation, then `needs_attention`. |
+| `ExtractionCacheEntry` | A recorded extractor output keyed by (extractor id, extractor version digest, input digest). |
+| `ModelCallBudget` | A per-app, per-day limit on model extractor calls, from the SST or the manifest. |
+| `Trigger` | A cron or event rule that starts a Run. Event kinds include `observed.changed` (from spec 118). |
+| `AgentWake` | A recorded effect that queues one bounded task for an external agent: reason, dedupe key, references to observed artifacts, budget accounting. It never runs an agent. |
 | `Run` | One execution of a PromotedVersion or Variant on a snapshot, with its inputs, recorded host-function calls, outputs and digest. |
 | `RunLedger` | Append-only record of Runs that joins app version, data snapshot and recorded model output. |
 | `SideEffectClass` | `none`, `self`, `outbound` (anyone else, any website, any money). `none` and `self` may be auto-approved by policy; `outbound` always waits (Direction §2 rule 4). |
@@ -93,9 +102,23 @@ Evidence:
 5. **P-EXTRACT** An extractor output reaches a Function only after schema validation. A validation failure fails the Run honestly.
 6. **P-RECORD** Every host-function call and every extractor input/output is written to the Run ledger.
 7. **P-CLASS** Every action declares a side-effect class. An undeclared class is refused at promotion.
-8. **P-NOMODEL** Render functions, calculations and action handlers MUST work with no model available. Only extractors may call a model.
+8. **P-NOMODEL** Render functions, calculations and action handlers MUST work with no model available. Only model extractors may call a model, and only as the last rung of the ladder. A render function or action Function never calls a model.
 9. **P-GRANT** An app uses only the grants and egress its manifest declares and the owner approved at promotion.
 10. **P-DATA** Surfaces are data. A render function returns Ozhiva surface operations; it never returns HTML or script.
+11. **P-LADDER** A parser extractor runs before any model extractor for the same input. A model extractor runs only on `no_match` or a validation failure of the parser.
+12. **P-CACHE** The same input is never sent to a model twice. A cache hit on (extractor id, extractor version digest, input digest) returns the recorded output.
+13. **P-BUDGET** Model calls and agent wakes are each bounded per app per day. Exceeding a budget defers the item and records the deferral. It never silently drops it.
+14. **P-WAKE** An agent wake carries references, never raw observed text. It is deduplicated and recorded. It is used only for judgment or authoring, never for signing in, activating, browsing signed-in pages or scanning a mailbox.
+
+### 4.4 Extraction ladder (owner decision 2, 2026-12-16)
+
+The owner asked for the best design that minimizes agent use (Direction.md "Owner decisions 2026-12-16", item 2). Spec 118 delivers changed content only. This spec turns it into values:
+
+1. **Parser rung.** A `parser` extractor runs. It returns a value that must pass the extractor's output schema, or `no_match`. Binding rule 3 still holds: observed text reaches code only through schema-validated extractor output.
+2. **Model rung.** Only on `no_match` or a parser validation failure, the `model` extractor runs (local inference by default, echo checks as today). Its output is cached by (extractor id, extractor version digest, input digest). Replay uses the recorded output (R-115-12).
+3. **Attention rung.** When both fail, or when confidence is below the declared threshold N times for the same source, the Run records `needs_attention`. If the manifest allows it and the wake budget has room, the Run emits one `agent.wake`.
+
+Expected steady state: zero model calls on days when no source changed. Today the card-rewards path makes model calls every day (`internal/cardrewards/pipeline.go:257-286`). Model use shrinks over time because an agent that is woken for a novel format authors a parser, and the owner promotes it.
 
 ### Single-Capability Justification
 
@@ -128,7 +151,7 @@ Agent requests promotion. The owner sees manifest diff, requested grants, egress
 A cron or event trigger starts a Run on a snapshot. The Run ledger records everything.
 
 ### UC-115-004 Extract from observed text
-An extractor takes an observed artifact, calls a model (local by default), gets output, validates it against a schema, records both, and passes only the validated value on.
+An `observed.changed` event (spec 118) or a cron trigger starts a Run. The parser extractor runs first. Only on `no_match` or a validation failure does the model extractor run (local by default), and only on a cache miss. Output is validated against the schema, recorded, and only the validated value is passed on.
 
 ### UC-115-005 Produce a screen
 The shell asks the app's render function for operations at a snapshot. The output is data.
@@ -141,6 +164,9 @@ The owner or an agent replays a Run and gets identical bytes, or a named reason 
 
 ### UC-115-008 Try a variant
 An agent runs a branch on a snapshot, compares output with live, and does not touch live data.
+
+### UC-115-009 Wake an agent within a bound
+Both extractor rungs fail on a changed source, or a source keeps failing. The Run records `needs_attention` and emits one `agent.wake` with an allowed reason, a dedupe key and references to the observed artifacts. A repeat of the same failure does not wake again. When the daily wake budget is spent, the item is deferred and recorded.
 
 ---
 
@@ -256,6 +282,52 @@ Then the cold-start time is recorded in the Run ledger
   And the result is compared with the Go implementation's output on the same input
 ```
 
+#### SCN-115-015 Unchanged input costs no model call
+```gherkin
+Given an extractor that already produced a recorded output for input digest I
+When an input with the same digest I reaches the same extractor version
+Then the recorded output is returned from the cache
+  And no model is called
+  And the Run ledger records a cache hit
+```
+
+#### SCN-115-016 Parser success never calls the model
+```gherkin
+Given an app with a parser extractor and a model extractor for the same input kind
+When the parser returns a value that passes the output schema
+Then the value is passed on
+  And the model extractor is not called
+```
+
+#### SCN-115-017 Parser no_match falls through to the model
+```gherkin
+Given an app with a parser extractor and a model extractor for the same input kind
+When the parser returns no_match for a changed input
+Then the model extractor runs once on that input
+  And its output is validated against the same schema
+  And the output is cached by extractor id, version digest and input digest
+```
+
+#### SCN-115-018 Repeated failure wakes an agent once
+```gherkin
+Given a source whose changed input fails both the parser and the model
+  And the manifest allows agent.wake for reason "extractor_repair"
+  And the daily wake budget has room
+When the same failure recurs on the same input digest
+Then exactly one agent.wake is recorded for that dedupe key
+  And the wake task carries references to observed artifacts, not raw text
+  And no agent loop runs inside the Run
+```
+
+#### SCN-115-019 Budget exhausted defers and records
+```gherkin
+Given an app whose daily model-call budget is spent
+When another input reaches the model rung
+Then no model is called
+  And the item is recorded as deferred with the reason "budget_exhausted"
+  And it is retried after the budget resets
+```
+
 ---
 
 ## 8. Requirements
@@ -274,13 +346,20 @@ Then the cold-start time is recorded in the Run ledger
 - **R-115-09** A Run SHALL be reproducible from (version digest, snapshot identity, recorded extractor outputs, recorded host calls, injected clock and seed).
 
 **Extractors**
-- **R-115-10** An extractor SHALL declare an input kind, an output JSON Schema, a model class and a locality (local by default).
+- **R-115-10** An extractor SHALL declare an id, a kind (`parser` or `model`), an input kind and an output JSON Schema. A `model` extractor SHALL also declare a model class and a locality (local by default).
 - **R-115-11** Extractor input and output SHALL be recorded. Output SHALL validate before use.
 - **R-115-12** Replay SHALL use the recorded output, never a new model call.
+- **R-115-21** A `parser` extractor SHALL be a deterministic, sandboxed Function. It SHALL return either a value or `no_match`. A value SHALL pass the same output-schema validation as a `model` extractor's output for the same input kind.
+- **R-115-22** A `model` extractor SHALL run only when the parser for the same input returns `no_match` or fails validation, or when no parser is declared. A model SHALL NOT be called from a render function or an action Function. (Resolves F-115-EXTRACT-01.)
+- **R-115-23** Extractor outputs SHALL be cached by (extractor id, extractor version digest, input digest). A cache hit SHALL return the recorded output with no model call.
+- **R-115-24** Each app SHALL have a per-day model-call budget from the SST or its manifest, with no code default. A call past the budget SHALL be deferred and recorded, never dropped silently.
+- **R-115-25** When the parser and the model both fail, or confidence stays below the declared threshold N times for one source, the Run SHALL record `needs_attention` for that source.
 
 **Triggers and ledger**
 - **R-115-13** Triggers SHALL be cron or event rules declared in the manifest.
 - **R-115-14** The run ledger SHALL be append-only and SHALL join version digest, snapshot identity and recorded model output.
+- **R-115-26** The event trigger kinds SHALL include `observed.changed`, emitted by spec 118 when a declared source's normalized content digest changes. An app SHALL receive it only for sources its manifest declares.
+- **R-115-27** `agent.wake` SHALL be a recorded effect with: an allowed reason from a closed list (`extractor_repair` for a novel format both rungs fail on, `source_repair` for a source that keeps failing to fetch, `classification` for allowlisted mail that cannot be classified); a dedupe key (source id, input digest, reason); a per-app daily wake budget from the SST or manifest; references to observed artifacts, never raw observed text inline. A duplicate key SHALL NOT wake again. A woken task's output (a parser or a source declaration change) SHALL reach live only through promotion (R-115-03).
 
 **Actions and surfaces**
 - **R-115-15** An action declaration SHALL name an argument schema, a side-effect class and its applying Function.
@@ -297,10 +376,10 @@ Then the cold-start time is recorded in the Run ledger
 ## 9. Non-Functional Requirements
 
 - **Security:** default-deny sandbox; grants and egress declared and owner-approved; logs never contain secrets.
-- **Performance:** cold start and per-Run time are measured and recorded; thresholds are set in design, not claimed here.
+- **Performance:** cold start and per-Run time are measured and recorded; thresholds are set in design, not claimed here. Model calls per day and cache hit rate are measured; the expected zero-call steady state on unchanged days is a design target to prove, not a claim.
 - **Determinism:** same inputs give the same output bytes; decimal math in a shared trusted library (Rust on WebAssembly per Direction §8) is a design option.
 - **Configuration:** all limits and paths from the SST; fail loud when absent.
-- **Observability:** Run outcomes, durations, refusals and limit hits are metrics with bounded labels.
+- **Observability:** Run outcomes, durations, refusals and limit hits are metrics with bounded labels. Ladder rung outcomes (parser hit, `no_match`, model call, cache hit, `needs_attention`), budget deferrals and agent wakes are metrics with bounded labels (app id and rung, never source text).
 - **Local-first:** extractors default to local inference. Remote inference is an explicit, audited grant (Principle 11, spec 111).
 
 ---
@@ -326,6 +405,7 @@ Then the cold-start time is recorded in the Run ledger
 | Sensitivity and local-inference rules | spec 111 |
 | Confirmed action execution and promotion queue | spec 116 (until then: owner-run promotion, no outbound actions) |
 | Surface operation schema to validate render output | Ozhiva release (spec 116 supplies it); until then a local interface stub owned by 116 |
+| `observed.changed` events and digest-addressed observed artifacts | spec 118 (change-aware source acquisition). The ladder, cache and wake contract can be built and tested against recorded artifacts before 118 ships. |
 | wazero or equivalent dependency added to `go.mod` | Supply-chain locking policy (`bubbles-supply-chain-source-locking`) |
 
 ---
@@ -337,7 +417,7 @@ Then the cold-start time is recorded in the Run ledger
 | F-115-DESIGN-01 | Engine (wazero direct vs Extism vs thin layer), TypeScript-to-WebAssembly toolchain (QuickJS-based or ahead-of-time), and the host function set are undecided. Viability is unproven. | `bubbles.design` |
 | F-115-PROMO-01 | Promotion should go through the approval queue, but the queue (116) depends on this spec. Interim: owner-run promotion for apps with no `outbound` actions. | `bubbles.design`, `bubbles.plan` |
 | F-115-NAME-01 | "agent", "scenario" and "tool" already name model-driven concepts in `internal/agent`. The app vocabulary must not collide. | `bubbles.design` |
-| F-115-EXTRACT-01 | A schema-bound model call is not an agent loop, but the owner said "no agent". Needs owner confirmation (brief item P10). Screens and approvals must work with no model regardless. | owner |
+| F-115-EXTRACT-01 | **Resolved 2026-12-16 (owner decision 2, design delegated).** A schema-bound model extractor is allowed under "no agent" as the last resort only, and never in a render function or an action Function. Specified in §4.4, P-LADDER, P-CACHE, P-BUDGET, P-WAKE, R-115-21 to R-115-27 and SCN-115-015 to SCN-115-019. | closed |
 | F-115-SUPPLY-01 | New dependencies (wazero, a TypeScript toolchain) need source locking and image vulnerability review. | `bubbles.devops` |
 | F-115-FLAG-01 | No flag declared; bundle edits belong to `bubbles.train`. | `bubbles.train` |
 
@@ -366,5 +446,7 @@ Targets `next`. Assignment proposed; owned by `bubbles.train`. `flagsIntroduced:
 | Promote / list versions | cliCommand | `smackerel app ...` command family (name set in design) | planned | This spec |
 | Run ledger read | cliCommand | `smackerel app runs ...` (name set in design) | planned | This spec |
 | Render function invocation | internal | called by spec 116 host adapter | planned | Spec 116 |
+| `observed.changed` trigger consumption | internal | runtime trigger dispatcher, called by spec 118's event emitter | planned | This spec; event source is spec 118 |
+| `agent.wake` effect | internal | runtime effect recorder; the queued task is read by external agents over MCP (read path set in design) | planned | This spec |
 
 No row is `delivered`. Nothing here has been built.

@@ -3,7 +3,7 @@
 **Status:** `not_started` · **Workflow mode:** `product-to-planning` · **Release train:** `next`
 **Authored by:** `bubbles.analyst` (requirements only; no source file changed, no test run)
 **Plan of record:** [`docs/Direction.md`](../../docs/Direction.md) §4 app 1, §6 step 2.2, owner-agreed v1
-**Date:** 2026-12-15
+**Date:** 2026-12-15 · **Amended:** 2026-12-16 by `bubbles.analyst` (owner decisions 2 and 3: promo acquisition and activation meaning; network wording per decision 6; see Direction.md "Owner decisions 2026-12-16")
 
 > **This is a platform cutover packet, not a packet for the app.** Apps carry no spec packets: the card-rewards app's manifest, tests and success metric are its spec (`.specify/memory/constitution.md` Platform Direction Amendment). This packet covers what the platform must do to retire the bespoke implementation: data migration, parity acceptance and deletion.
 
@@ -24,9 +24,15 @@ Evidence of what exists today:
 | Scheduler wiring and calendar bridge | `cmd/core/wiring_cardrewards_scheduler.go`, `internal/scheduler/cardrewards.go`, `internal/connector/cardrewards/connector.go` |
 | One-time CCManager import tool | `cmd/cardrewards-import/main.go`, `internal/cardrewards/import.go` |
 | Config and flag | `internal/config/cardrewards.go`, `config/feature-flags.mvp.yaml`, `config/feature-flags.next.yaml`, `config/smackerel.yaml` |
-| Extraction uses a model sidecar with a schema check | `internal/cardrewards/extract.go` (`SidecarExtractor`, `compiledExtractionSchema`) |
+| Extraction uses a model sidecar with a schema check. It extracts rotating categories only, not offers. Failures flag `needs_verification` and never overwrite a reconciled record. | `internal/cardrewards/extract.go` (`SidecarExtractor`, `compiledExtractionSchema`), `:54-74`, `:144-158`, `:286-379` |
+| The daily refresh fans every fetched page out across every rotating catalog card on every run. No content digest or change detection exists, so model calls happen daily even when nothing changed. | `internal/cardrewards/pipeline.go:132-208`, `:257-286` |
+| The source connector fetches verbatim page text with an SSRF guard and refuses every redirect. A source configured with an old URL that now redirects fails. | `internal/connector/cardrewards/connector.go:88-101`, `:140-215`, `:251-320` |
+| Offers are written only by import and the manual UI. No code reads promo email today. A "Gmail-promo extractor" does not exist. | `internal/cardrewards/types.go:73-92`; `grep -i 'gmail\|imap\|email'` over non-test files in `internal/cardrewards` and `internal/connector/cardrewards` returns no match (checked 2026-12-16) |
+| Smackerel already ingests Gmail into the corpus through the Gmail REST API with a cursor, every 15 minutes. | `internal/connector/imap/imap.go:202-245`, `config/smackerel.yaml:640-641` |
 
-**What "activation" means today.** `Offer.ActivationRequired` and `Offer.Activated` are flags in Smackerel's own table (`internal/cardrewards/types.go`). `UpdateOffer` and `OfferToggle` flip a record. Nothing contacts an issuer. So in v1, "approving a card activation" records that the offer is activated in Smackerel's data. The owner still has to activate it at the issuer. The spec must not imply otherwise.
+**What "activation" means (owner decision 3, 2026-12-16, design delegated).** Today `Offer.ActivationRequired` and `Offer.Activated` are flags in Smackerel's own table (`internal/cardrewards/types.go:73-92`). `UpdateOffer` and `OfferToggle` flip a record. Nothing contacts an issuer.
+
+In v1, approving an activation is the declared action `offer.record_activation`, class `self`. Approving it **records that the owner activated the offer at the issuer**. It does not contact any issuer. The owner activates at the issuer himself, using the issuer's link when the offer's source carries one. The offer's activation state is a small state machine (§4.1). The owner's standing rules forbid any agent or Smackerel component from signing in to an issuer (owner vault: `manul/goals/ccmanager-monthly-best-card-update/crons/monthly/ccmanager-monthly-update__monthly@1,20-08:41:00.md`, rules dated 2026-11-06 and 2026-12-01).
 
 ---
 
@@ -40,8 +46,9 @@ Evidence of what exists today:
 - No deletion until the owner accepts parity. Until then the old implementation keeps serving.
 - No data loss: every row migrates or is reported with a reason; a verified backup exists first.
 - The points-are-not-cash rule and exact money (integer cents) are preserved (Direction §4).
-- The app runs frozen with no agent. Screens, calculations and approvals work with no model. Extraction may use a schema-bound model call (open item F-117-EXTRACT-01).
-- Only the platform specs 114, 115 and 116 deliver the mechanisms. This packet adds no new platform capability.
+- The app runs frozen with no agent. Screens, calculations and approvals work with no model. Extraction uses spec 115's ladder: a deterministic parser first, a schema-bound model call only as the last resort (owner decision 2; F-117-EXTRACT-01 resolved).
+- No agent and no Smackerel component ever signs in to an issuer, activates at an issuer, or browses a signed-in issuer page (owner standing rules).
+- Only the platform specs 114, 115, 116 and 118 deliver the mechanisms. This packet adds no new platform capability.
 - No card number, credential or issuer login is stored or used.
 
 **Failure Condition:** The feature fails if any wallet, offer, selection, bonus, category or recommendation is lost or changed in migration without a report, if the recommendations differ from the old implementation on the recorded inputs without an owner-accepted reason, if the rendered wallet is not reachable from another machine, or if old code is deleted before the owner accepts parity.
@@ -57,6 +64,7 @@ Evidence of what exists today:
 | 097 card rewards Google Calendar delivery (done, `in_progress` banner) | `calendar.write` delivery | **Retire at parity.** The calendar effect moves to the app as a `self`-class effect, design decides. |
 | 100, 105, 106 | Superseded UI | None. |
 | 114, 115, 116 | Platform | **Depends on all three.** |
+| 118 change-aware source acquisition | Page, feed, mail and owner-capture sources with change detection | **Depends on it for app-1 completion, not for the v1 demo.** The bespoke connector is deleted only after a 118 source replaces it. Added 2026-12-16. |
 | 111 portability | Export manifest | Migrated collections register there (spec 114). |
 | 033 mobile capture | Share target | Untouched. |
 | 034, 035, 036, 028, 039 | Other retire-at-parity features | Not in this packet. |
@@ -77,12 +85,26 @@ Not applicable to the capability foundation; this packet creates no new capabili
 | `Migration report` | Per table: rows read, records written, rows skipped with reason. |
 | `Deletion list` | The files, routes, tables, flags and specs removed after acceptance. |
 
+### 4.1 Offer activation state (owner decision 3, 2026-12-16)
+
+| State | Meaning | Entered by |
+|---|---|---|
+| `not_required` | The offer needs no activation. | Migration or offer creation |
+| `required_not_activated` | The offer needs activation and none is recorded. | Migration or offer creation |
+| `activation_recorded` | The owner attested that he activated the offer at the issuer. Carries proposal id, decision, receipt and time, or provenance `migrated` for a row migrated with `Activated = true`. | An approved `offer.record_activation` proposal, or migration |
+| `activation_confirmed` | Issuer evidence was seen. **Later, not v1.** | A later spec (see Non-Goals) |
+
+Transitions in v1: `required_not_activated -> activation_recorded` only. Denial changes nothing. No v1 transition contacts an issuer.
+
+**Confirmation statement.** The shell's confirmation page for `offer.record_activation` states plainly: "This records that you activated the offer at <issuer>. Smackerel does not contact the issuer." It shows the issuer's activation link when the offer's source carries one, as a first-party link the owner opens himself.
+
 Policies:
 1. **P-BACKUP** A verified backup exists before the first migration run.
 2. **P-IDEMPOTENT** Migration can be re-run and produces the same records.
 3. **P-PARALLEL** Old and new serve side by side until acceptance.
 4. **P-ACCEPT** Only an owner decision ends parallel running.
 5. **P-DELETE-LAST** Deletion follows acceptance and is a separate step.
+6. **P-NO-ISSUER-CONTACT** No v1 action contacts an issuer. `offer.record_activation` records an owner attestation only.
 
 ---
 
@@ -158,15 +180,16 @@ Then the recommendations and stable event identifiers equal the old output
 #### SCN-117-007 The wallet is visible from another machine
 ```gherkin
 Given the shell with a pinned Ozhiva release
-When the owner opens it from a second machine on the tailnet
+When the owner opens it from a second machine over the first deployment's network (the tailnet on the owner's deploy host)
 Then the card-rewards wallet is shown from migrated records
 ```
 
 #### SCN-117-008 Activation approval in the shell
 ```gherkin
 Given an offer that requires activation and is not activated
-When the owner taps activate and approves in the shell's confirmation
-Then the offer record is marked activated by an approved proposal
+When the owner taps "record activation" and approves in the shell's confirmation
+Then the offer's activation state becomes activation_recorded by an approved offer.record_activation proposal
+  And the state carries the proposal id, decision, receipt and time
   And a receipt is shown
   And nothing is sent to any card issuer
 ```
@@ -187,8 +210,8 @@ Then both work
 
 #### SCN-117-011 Extraction is schema-bound
 ```gherkin
-Given an offer email processed by the extractor
-When the model output fails the schema
+Given an observed artifact from a spec 118 source (a changed issuer page, or allowlisted promo mail) processed by spec 115's extraction ladder
+When the parser returns no_match and the model output fails the schema
 Then no offer record is written and the run records the failure
 ```
 
@@ -216,6 +239,33 @@ Then the old pages continue as the system of record
   And no migrated record write reaches the old tables
 ```
 
+SCN-117-015 and SCN-117-016 are defined by `bubbles.plan` in `scenario-manifest.json`. The scenarios below were added 2026-12-16.
+
+#### SCN-117-017 The confirmation says what activation means
+```gherkin
+Given an offer in state required_not_activated
+When the owner opens the confirmation for offer.record_activation
+Then the page says "This records that you activated the offer at <issuer>. Smackerel does not contact the issuer."
+  And the issuer's activation link is shown when the offer's source carries one
+```
+
+#### SCN-117-018 Migrated activations are recorded, not confirmed
+```gherkin
+Given an old offer row with ActivationRequired true and Activated true
+When the migration runs
+Then the offer's state is activation_recorded with provenance "migrated"
+  And no offer is in state activation_confirmed
+```
+
+#### SCN-117-019 Deletion of the bespoke connector waits for spec 118
+```gherkin
+Given parity is accepted
+  And no spec 118 source has replaced the card-rewards connector
+When the deletion step runs
+Then internal/connector/cardrewards is not deleted
+  And the deletion report names spec 118 as the blocker
+```
+
 ---
 
 ## 8. Requirements
@@ -227,14 +277,17 @@ Then the old pages continue as the system of record
 - **R-117-05** A ParitySet SHALL be assembled from recorded inputs and outputs of the old implementation, covering optimizer, recommendations, rotating categories, reconcile and calendar event identity.
 - **R-117-06** Parity SHALL be demonstrated by running both on the ParitySet and listing differences. Each difference SHALL be accepted or fixed by the owner.
 - **R-117-07** The app SHALL provide screens for every current journey: wallet (add, add custom, edit), offers (edit, activation toggle), selections, bonuses, categories, recommendations, optimization report, run history. A journey with no equivalent SHALL be listed with an owner decision.
-- **R-117-08** Activation SHALL be a declared action of class `self` that updates the offer record through an approved proposal. It SHALL NOT contact an issuer.
+- **R-117-08** (Rewritten 2026-12-16, owner decision 3.) Activation SHALL be the declared action `offer.record_activation`, class `self`. An approved proposal SHALL move the offer from `required_not_activated` to `activation_recorded` with proposal id, decision, receipt and time. It records that the owner activated the offer at the issuer. It SHALL NOT contact an issuer.
 - **R-117-09** The calendar delivery SHALL be an app effect of a class the owner approves at promotion. Whether auto-approved by policy or queued is an owner decision (F-117-CAL-01).
-- **R-117-10** Gmail-promo and other extraction SHALL use a schema-bound extractor with recorded input and output, local inference by default.
+- **R-117-10** (Rewritten 2026-12-16, owner decision 2.) Extraction SHALL use spec 115's ladder (parser first, schema-bound model only on `no_match` or validation failure, cached by input digest, recorded, local inference by default) over observed artifacts from spec 118 sources. Email promos SHALL be acquired through spec 118 `mail` sources (a deterministic selector over mail the corpus email connector already ingests). This packet does not claim that a "Gmail-promo extractor" exists; it does not (§1).
 - **R-117-11** The cutover SHALL run old and new in parallel until the owner accepts parity.
-- **R-117-12** After acceptance, the deletion list SHALL be removed: `internal/cardrewards`, `internal/api/cardrewards.go`, `internal/web/cardrewards*.go`, `internal/connector/cardrewards`, `internal/scheduler/cardrewards.go`, `cmd/core/wiring_cardrewards_scheduler.go`, `cmd/cardrewards-import`, `internal/config/cardrewards.go` and its config keys, the `card_rewards` flag in both bundles, the ten tables through a forward migration, and the card entries in `internal/experience/consumer_inventory.go` and `internal/web/appshell.go`. The design pass SHALL confirm the list with a reference search before deletion.
+- **R-117-12** After acceptance, the deletion list SHALL be removed: `internal/cardrewards`, `internal/api/cardrewards.go`, `internal/web/cardrewards*.go`, `internal/connector/cardrewards`, `internal/scheduler/cardrewards.go`, `cmd/core/wiring_cardrewards_scheduler.go`, `cmd/cardrewards-import`, `internal/config/cardrewards.go` and its config keys, the `card_rewards` flag in both bundles, the ten tables through a forward migration, and the card entries in `internal/experience/consumer_inventory.go` and `internal/web/appshell.go`. The design pass SHALL confirm the list with a reference search before deletion. `internal/connector/cardrewards` SHALL be deleted only after a spec 118 page source replaces it; until then it stays as an L1 source feeding the observed store.
 - **R-117-13** Specs 083, 092 and 097 SHALL move to the archive after deletion, with `specs/_archive/README.md` updated.
 - **R-117-14** The packet SHALL NOT add a spec packet for the app.
 - **R-117-15** Every claim of parity SHALL cite executed output, not inspection.
+- **R-117-16** Each offer SHALL carry an activation state from §4.1. Migration SHALL map `ActivationRequired = false` to `not_required`, `ActivationRequired = true, Activated = false` to `required_not_activated`, and `ActivationRequired = true, Activated = true` to `activation_recorded` with provenance `migrated`. No v1 path SHALL set `activation_confirmed`.
+- **R-117-17** The confirmation page for `offer.record_activation` SHALL show the statement in §4.1 and, when the offer's source carries one, the issuer's activation link as a first-party link.
+- **R-117-18** Card-rewards sources (issuer pages, feeds, allowlisted promo mail, owner captures) SHALL be declared in the app manifest as spec 118 sources. No card-rewards code SHALL open its own Gmail client or fetch path once 118 exists.
 
 ---
 
@@ -251,8 +304,8 @@ Then the old pages continue as the system of record
 ## 10. Non-Goals
 
 1. Any new platform capability (114/115/116 own them).
-2. Contacting a card issuer or activating anything outside Smackerel.
-3. Importing from new external sources.
+2. Contacting a card issuer or activating anything outside Smackerel. **Long-term path (settled 2026-12-16, NOT v1; a later spec):** (1) evidence confirmation with no login: spec 118 sees issuer confirmation (confirmation emails, owner-captured offer pages showing enrolled or added) and a deterministic parser moves `activation_recorded` to `activation_confirmed` or flags a mismatch; (2) issuer-side activation as an `outbound` effect `issuer.activate`, never auto-approved (R-116-06), run by a deterministic effect adapter with declared egress, and only for no-sign-in one-click paths the owner's standing rule already allows; it needs owner-held inputs whose storage conflicts with this packet's "no card number, credential or issuer login" constraint, so it needs an owner decision on a secret-class record when that spec is written; whether issuers' terms allow automated submission is UNVERIFIED; (3) issuers that need sign-in are never automated, by owner rule: owner-present handoff only. `agent.wake` is never used for activation.
+3. Importing from new external sources in this packet. New sources come from spec 118.
 4. Porting other apps.
 5. A spec packet for the app definition.
 6. MCP Apps.
@@ -267,8 +320,9 @@ Then the old pages continue as the system of record
 | Records, runtime, shell and queue | specs 114, 115, 116 | X5 |
 | A published Ozhiva release for the wallet screen | Ozhiva 025, 030, 031, 027, owner HC items | X1, X2 |
 | Backup and restore automation | spec 048 | consume |
+| Change-aware source acquisition (page, feed, mail, owner capture) | spec 118 | **App-1 completion only.** Not on the v1 demo path (v1 = wallet in the shell plus activation approval). Deleting `internal/connector/cardrewards` waits for it, and so does the Direction §4 "monthly and on-new-promo runs replace the Hermes job's manual work" line. |
 
-**Order and honesty.** Data migration, optimizer parity and the queue-based activation can be built and verified before a release exists, using first-party screens. The v1 demo itself (wallet rendered by Ozhiva in a browser) cannot complete until the release exists. Deletion waits for acceptance of the rendered journey.
+**Order and honesty.** Data migration, optimizer parity and the queue-based activation can be built and verified before a release exists, using first-party screens. The v1 demo itself (wallet rendered by Ozhiva in a browser) cannot complete until the release exists. Deletion waits for acceptance of the rendered journey. Deleting the bespoke connector also waits for spec 118.
 
 ---
 
@@ -276,9 +330,10 @@ Then the old pages continue as the system of record
 
 | Id | Finding | Route |
 |---|---|---|
-| F-117-EXTRACT-01 | Extraction uses a schema-bound model call. "No agent" is satisfied by the runtime having no agent loop, but the owner must confirm a model extractor is acceptable. | owner |
+| F-117-EXTRACT-01 | **Resolved 2026-12-16 (owner decision 2, design delegated).** A schema-bound model extractor is acceptable as the last rung of spec 115's ladder only. Specified in R-117-10, R-117-18 and spec 115 R-115-21 to R-115-27. Also resolves design.md OD-117-5 (the "Gmail-promo" wording): email promos come through spec 118 `mail` sources. design.md and SCOPE-08's `OWNER:F-117-EXTRACT-01` blocker need updating. | closed (`bubbles.design`, `bubbles.plan` to reconcile) |
 | F-117-CAL-01 | Calendar events are written to the owner's own calendar. Class `self` or `outbound`, auto-approved or queued, is an owner decision. | owner, `bubbles.design` |
-| F-117-ACTIV-01 | "Activation" is a Smackerel flag only. Confirm the owner accepts that v1 approval records state and does not act at the issuer. | owner |
+| F-117-ACTIV-01 | **Resolved 2026-12-16 (owner decision 3, design delegated).** v1 approval records an owner attestation (`activation_recorded`) and does not act at the issuer. Specified in §1, §4.1, R-117-08, R-117-16, R-117-17, SCN-117-008, SCN-117-017, SCN-117-018. Long-term path in Non-Goals item 2. | closed |
+| F-117-ACTIV-LT-01 | The long-term `issuer.activate` effect needs owner-held sensitive inputs. Storing them conflicts with this packet's constraint. Needs an owner decision on a secret-class record when that later spec is written. Issuer terms for automated submission are UNVERIFIED. | owner (later spec) |
 | F-117-INVENTORY-01 | The full list of non-obvious references (`internal/web/invites.go`, `internal/api/health.go`, `internal/experience/consumer_inventory.go`) needs a reference search before deletion. | `bubbles.design` |
 | F-117-SPEC097-01 | Spec 097's banner reads `in_progress` while its state says done; archive step must reconcile. | `bubbles.plan` |
 | F-117-FLAG-01 | Flag `card_rewards` exists in both bundles; removal belongs to `bubbles.train`. | `bubbles.train` |
@@ -287,7 +342,7 @@ Then the old pages continue as the system of record
 
 ## Product Principle Alignment
 
-- Constitution Principle 5: the activation is a queued, approved action.
+- Constitution Principle 5: the activation is a queued, approved action, and it says plainly that it does not act at the issuer.
 - Principle 11: migrated records are exportable and erasable.
 - Direction §4 app 1 "done when" line is the Success Signal.
 
