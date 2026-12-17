@@ -2,11 +2,11 @@
 
 **Status:** `not_started` · **Workflow mode:** `product-to-planning` · **Release train:** `next`
 **Owner of this artifact:** `bubbles.design`
-**Design pass run:** 2026-12-15 by `bubbles.design`, against the working tree at commit `d200fde5`
+**Design pass run:** 2026-12-15 by `bubbles.design`, against the working tree at commit `d200fde5` · **Amended:** 2026-12-16 by `bubbles.design` against `a026ab44` plus the uncommitted `bubbles.ux` sections (owner decisions 2 and 3: activation state machine and `offer.record_activation`, extraction under the spec 115 ladder over spec 118 sources, connector deletion gate)
 **Requirements:** [spec.md](spec.md) · **Plan of record:** [docs/Direction.md](../../docs/Direction.md) §4 app 1, §3 Phase 4, §9, §10
-**Depends on:** [114 design](../114-typed-record-store/design.md), [115 design](../115-app-runtime/design.md), [116 design](../116-app-shell-and-approval-queue/design.md)
+**Depends on:** [114 design](../114-typed-record-store/design.md), [115 design](../115-app-runtime/design.md), [116 design](../116-app-shell-and-approval-queue/design.md), [118 design](../118-change-aware-source-acquisition/design.md) (app-1 completion only)
 
-**No source file was changed and no test was run by this pass.** Every code reference is a read of the working tree, cited `path:line`. Nothing here is execution evidence. Parity, migration and deletion claims are plans; none has run. Decisions marked **PROPOSED** need an owner or peer decision. This is a platform cutover packet, not a packet for the app (constitution Platform Direction Amendment, `.specify/memory/constitution.md:101-110`). No earlier design.md exists.
+**No source file was changed and no test was run by either pass.** Every code reference is a read of the working tree, cited `path:line`. Nothing here is execution evidence. Parity, migration and deletion claims are plans; none has run. Decisions marked **PROPOSED** need an owner or peer decision. This is a platform cutover packet, not a packet for the app (constitution Platform Direction Amendment, `.specify/memory/constitution.md:101-110`). No earlier design.md exists.
 
 ---
 
@@ -38,11 +38,11 @@ Card rewards is a frozen app (spec 115 bundle) over records (spec 114), shown in
 
 ### Resolved Decisions
 
-D-117-1 to D-117-9 below.
+D-117-1 to D-117-7 below, and (2026-12-16) D-117-10 to D-117-14: the offer activation state machine and record fields, the `offer.record_activation` action and its receipt, the issuer link source rule, the activation deadline field, extraction under the spec 115 ladder over spec 118 sources (with a per-source parser or model choice), and the gate on deleting `internal/connector/cardrewards`.
 
 ### Open Questions
 
-Calendar effect class and ownership of effect execution (OD-117-1), which actions auto-approve (OD-117-2), whether surfaces can collect text input (OD-117-4), the Gmail-promo wording (OD-117-5), model extractor under "no agent" (F-117-EXTRACT-01), activation meaning (F-117-ACTIV-01). See [Open Decisions](#open-decisions).
+Calendar effect class (OD-117-1, F-117-CAL-01), which actions auto-approve (OD-117-2), whether surfaces can collect text input (OD-117-4), quarterly rotating activation per wallet card (OD-117-8, new), the reference search before deletion (F-117-INVENTORY-01). Resolved 2026-12-16: the Gmail-promo wording (OD-117-5), model extractor under "no agent" (F-117-EXTRACT-01), activation meaning (F-117-ACTIV-01). See [Open Decisions](#open-decisions).
 
 ---
 
@@ -66,6 +66,11 @@ Calendar effect class and ownership of effect execution (OD-117-1), which action
 | Tests that reference card rewards | `tests/integration/card_rewards_migration_test.go`, `tests/integration/cardrewards_extract_test.go`, `tests/e2e/cardrewards_api_test.go`, five `web/pwa/tests/cardrewards_*.spec.ts`, plus references in `coherent_foundation_canary.spec.ts`, `coherent_appearance.spec.ts`, `unified_journey.spec.ts`, `synthesis_truth.spec.ts`, `qf_decisions_surface.spec.ts` |
 | Spec 097 banner says `in_progress`; its `state.json` says `done` | `specs/097-card-rewards-gcal-delivery/spec.md:3`; `state.json` `"status": "done"` |
 | Muse goal is a behavioural reference only | Direction §4 app 1 |
+| `card_offers` has `activation_required` and `activated` booleans and no activation deadline or link column | `057_card_rewards.sql:73-91`; `internal/cardrewards/types.go:87-88` |
+| Rotating categories carry `activation_required` per card and period, but nothing records whether the owner activated a quarter | `057_card_rewards.sql:154-173` (`rotating_categories`); no per-wallet activation column in the ten tables |
+| The extraction schema has `activation_required` and no deadline or link field | `internal/cardrewards/extract.go:54-74` |
+| The card-rewards connector is started under the connector supervisor, so every fetched page is also published into the corpus pipeline (stored in `artifacts`, then `artifacts.process` for ML processing); the refresh pipeline calls the same connector's `Sync` again | `cmd/core/connectors.go:438-458`; `internal/connector/supervisor.go:355-361`; `internal/pipeline/ingest.go:93-97,142`; `cmd/core/wiring_cardrewards_scheduler.go:53`; `internal/cardrewards/pipeline.go:144` |
+| The connector refuses every redirect | `internal/connector/cardrewards/connector.go:93-98` |
 
 ---
 
@@ -84,7 +89,11 @@ During phases 1 to 4 the old tables remain the system of record. The app reads r
 
 ## Capability Foundation
 
-Not applicable. This packet creates no reusable capability (spec 117 section 4). The reusable parts are specified in 114, 115 and 116. One gap is reported below: effect execution has no owner.
+Not applicable. This packet creates no reusable capability (spec 117 section 4). The reusable parts are specified in 114, 115, 116 and (for acquisition) 118. One gap was reported below in the 2026-12-15 pass: effect execution had no owner. `bubbles.plan` has since placed the effect executor in spec 116 SCOPE-04.
+
+### Single-Implementation Justification
+
+This packet is one-time cutover work for one app. Card-rewards is the only implementation and there is no second variant to share with: migration, parity, activation wording and deletion are specific to the ten `057_card_rewards.sql` tables and the `internal/cardrewards` code. Every reusable mechanism it needs (records, runtime, extraction ladder, queue, shell, acquisition) is a foundation in specs 114, 115, 116 and 118, and this packet only consumes them.
 
 ## Card-Rewards Data Map
 
@@ -95,7 +104,7 @@ Namespace `app.card-rewards` (spec 114 D-114-1; app id equals namespace). Record
 | `card_catalog` (`:16`) | `catalog` | `id` (TEXT slug) | none: `source` is `seed`, `discovery` or `manual`; for `manual` rows every field is person-authored by the last-writer rule | `annual_fee_cents` minor units. `base_benefits`, `rotating_benefits`, `selectable_benefits`, `perks` are JSONB: kept as nested objects validated by sub-schemas. `aliases TEXT[]` is an array of strings |
 | `card_runs` (`:37`) | `runs` | `id` | none (derived) | Becomes historical; new runs live in the spec 115 ledger. Migrated as history only, collection marked closed to new writes |
 | `user_cards` (`:58`) | `wallet_cards` | `id` | `nickname`, `note`, `active` | `card_catalog_id` is a string reference to `catalog`. Unique `(card_catalog_id, nickname)` enforced by app logic and a migration-time check, not by the store |
-| `card_offers` (`:73`) | `offers` | `id` | `activated`, `notes`, and any field a person last edited | `limit_cents` minor units; `rate` exact decimal string; `starts_on`, `ends_on` are business dates stored as ISO date strings in the body, distinct from record valid time |
+| `card_offers` (`:73`) | `offers` | `id` | `notes`, `activation_url` and `activation_deadline` when a person set them, and any field a person last edited; `activation` is written only by migration or an approved `offer.record_activation` | `limit_cents` minor units; `rate` exact decimal string; `starts_on`, `ends_on` are business dates stored as ISO date strings in the body, distinct from record valid time. The two booleans `activation_required` and `activated` become one `activation` object (D-117-10). New optional fields `activation_url` (D-117-11) and `activation_deadline` (D-117-12) are null for every migrated row |
 | `card_selections` (`:97`) | `selections` | `id` | `enrolled`, `tier`, `category` | Unique `(user_card_id, period_label, tier, category)` as above |
 | `signup_bonuses` (`:115`) | `bonuses` | `id` | `spend_progress_cents`, `met` | cents minor units |
 | `rotating_category_observations` (`:133`) | `rotation_observations` | `id` | none (derived, extractor provenance) | `confidence` exact decimal; `extraction_run_id` becomes a ledger reference string; `source_url`, `source_evidence` keep provenance fields |
@@ -154,18 +163,114 @@ The owner's acceptance is a recorded Decision in a platform collection (`platfor
 
 Not specified as a packet (constitution amendment); recorded here only where the platform needs it.
 
-- **Functions:** `optimize`, `recommend`, `reconcile`, `calendar_events` (pure), `render_wallet` (render function), `apply_activate_offer` (action Function).
-- **Action `activate-offer`:** arguments `{offer_id, expected_version}` (strings and an integer only, so the canonical digest has no float formatting, spec 116 D-116-5). Class `self` (R-117-08). The Function returns one write: `offers/<id>.activated = true` as a person-authored field via the `approved_proposal` writer. It sends nothing to an issuer (F-117-ACTIV-01: v1 records state only).
+- **Functions:** `optimize`, `recommend`, `reconcile`, `calendar_events` (pure), `render_wallet` (render function), `apply_record_activation` (action Function), and the parser Functions of [Extraction Under The Ladder](#extraction-under-the-ladder-d-117-13).
+- **Action `offer.record_activation`** (renamed 2026-12-16 from `activate-offer`, which suggested an issuer action): specified in [Offer Activation](#offer-activation-d-117-10-to-d-117-12). Class `self`. It sends nothing to an issuer.
 - **Denial** writes nothing (SCN-117-009); the proposal is `denied` and the offer is unchanged.
 - **Wallet screen:** a render function from the snapshot. Ozhiva `templates.instantiate` re-binds resource references only and cannot show record values (Direction §9 shared contract), so the function emits the full operation set from the snapshot. What operations exist for text, lists and interaction declarations is defined by the Ozhiva release and is **UNVERIFIED** here; the design cannot size the render function until the release's operation inventory is read.
 - **Every journey of R-117-07** needs a replacement or an owner decision. The old journeys (`internal/web/cardrewards.go:157-217`): wallet add, add custom, edit, toggle, delete; offers CRUD and toggle; selections CRUD; bonuses create and progress; category upsert; recommendations list, upsert, star, regenerate; rotating verify; report; dashboard; admin scrape-now and sync-calendar-now; and `/admin/invites`. Every mutating journey becomes a declared action. Whether a surface can collect free text (nickname, note, notes, spend progress) is not known: Ozhiva's interaction declarations are shown with `requiredArgumentKeys` supplied by the host (`demo/core.mjs:389-407`), and I found no text-input operation. If none exists in the release, data-entry journeys are served by first-party shell forms that call the prepare API (spec 116 `POST /shell/api/proposals`), not by surfaces. That is allowed (no AI-authored script) but changes the shape of "the app shows its screens". OD-117-4.
 
+## Offer Activation (D-117-10 to D-117-12)
+
+Owner decision 3, owner-stated 2026-12-16 (verbatim): "design for best long term and what makes sense in v1". The owner's standing rules forbid any agent or Smackerel component from signing in to an issuer (owner vault: `manul/goals/ccmanager-monthly-best-card-update/crons/monthly/ccmanager-monthly-update__monthly@1,20-08:41:00.md`, rules dated 2026-11-06 and 2026-12-01). Spec 117 §4.1 sets the states; this section sets the record fields, the action, its receipt, the migration mapping, the link rule and the deadline field.
+
+### D-117-10 State machine, record fields, action and receipt
+
+**States** (spec.md §4.1): `not_required`, `required_not_activated`, `activation_recorded`, `activation_confirmed` (reserved, no v1 path sets it, R-117-16).
+
+```text
+ not_required                      (terminal in v1)
+ required_not_activated ──approved offer.record_activation──► activation_recorded ──(later spec: issuer evidence)──► activation_confirmed
+                        └─denied / cancelled / expired: no change
+```
+
+**Record fields** (inside the `offers` record body, schema registered with spec 114):
+
+```json
+{
+  "activation": {
+    "state": "not_required | required_not_activated | activation_recorded | activation_confirmed",
+    "provenance": "migrated | approved_proposal | null",
+    "recorded_at": "RFC 3339 time or null",
+    "proposal_id": "prop_... or null",
+    "decision_id": "string or null",
+    "receipt_id": "string or null",
+    "evidence_ref": null
+  },
+  "activation_url": "https URL or null",
+  "activation_url_ref": { "source_id": "string", "artifact_digest": "sha256:..." },
+  "activation_deadline": "YYYY-MM-DD or null"
+}
+```
+
+- `provenance: migrated` rows have null `proposal_id`, `decision_id` and `receipt_id` and `recorded_at` equal to the source row's `updated_at` (the only time the source holds; not invented).
+- `evidence_ref` is reserved for the later evidence-confirmation spec; v1 never writes it.
+- The schema enforces: `state = activation_recorded` and `provenance = approved_proposal` require non-null `proposal_id`, `decision_id`, `receipt_id`, `recorded_at`.
+
+**Action `offer.record_activation`** (R-117-08, class `self`):
+
+- Arguments `{offer_id: string, expected_version: integer}`: no float, so the canonical digest has no float formatting (spec 116 D-116-5).
+- Prepared from the wallet row's "Record activation" control through `POST /shell/api/proposals`. The wallet shows "Open decision" instead when a `prepared` proposal for the same offer exists; the idempotency key (spec 116) already returns the existing proposal for an identical prepare.
+- Never auto-approved, even though the class is `self`: there is no `approval_policies` row for it (OD-117-2 default), because the approval is the owner's attestation.
+- The confirmation page shows the statement of R-117-17 verbatim: "This records that you activated the offer at <issuer>. Smackerel does not contact the issuer." The Approve button label is "Approve: I activated it" (spec.md wireframe).
+- `apply_record_activation(args, snapshot, exec_context)` checks that the offer exists at `expected_version` and is in `required_not_activated`; otherwise it returns no writes and a refusal code (`stale_version`, `not_required`, `already_recorded`). On success it returns one write: `activation = {state: activation_recorded, provenance: approved_proposal, recorded_at: exec_context.decided_at, proposal_id, decision_id, receipt_id}` with writer class `approved_proposal`. The ids come from the execution context that spec 116's executor passes (spec 116 design, Decide step 6).
+- **Receipt.** The spec 116 receipt (`approval_receipts`) has `outcome = executed` and `record_version_refs` naming the new `offers/<id>` version. A refusal code from the Function becomes `outcome = failed` with `detail_code` set to that code; nothing is written. The receipt page says "Nothing was sent to <issuer>" in every outcome.
+- **No reverse transition in v1.** A mistaken attestation is corrected by a later person-authored edit through a separate first-party form (a normal `self` edit action), recorded as a new version; the receipt history keeps both.
+
+**Migration mapping (R-117-16, SCN-117-018).**
+
+| Source row | `activation.state` | `provenance` | Report |
+|---|---|---|---|
+| `activation_required = false`, `activated = false` | `not_required` | null | none |
+| `activation_required = false`, `activated = true` | `not_required` | null | warning "activated flag on an offer that needs no activation; ignored" (row still migrates) |
+| `activation_required = true`, `activated = false` | `required_not_activated` | null | none |
+| `activation_required = true`, `activated = true` | `activation_recorded` | `migrated` | none |
+
+No migrated row is `activation_confirmed`.
+
+**Long-term path (summary; settled 2026-12-16, not v1, spec.md Non-Goals item 2).** (1) Evidence confirmation with no login: spec 118 sees issuer confirmation (an allowlisted confirmation email, or an owner-captured offer page showing the offer as added) and a deterministic parser moves `activation_recorded` to `activation_confirmed` and fills `evidence_ref`, or flags a mismatch. (2) Issuer-side activation as an `outbound` effect `issuer.activate`, never auto-approved, run by a deterministic effect adapter with declared egress, only for no-sign-in one-click paths the owner's standing rule already allows; it needs owner-held inputs whose storage conflicts with this packet's constraint (F-117-ACTIV-LT-01); whether issuer terms allow automated submission is UNVERIFIED. (3) Issuers that need sign-in are never automated: owner-present handoff only. `agent.wake` is never used for activation.
+
+### D-117-11 Issuer link source rule (answers UX-117-R3)
+
+The confirmation page and the wallet show `activation_url` as an `ExternalLink` only when all of these hold; otherwise they show "Smackerel has no link for this offer" (spec.md wireframe):
+
+1. The URL is `https://` and has no user-info part.
+2. Its registrable domain (public suffix list) is in the issuer's declared domain list in the app manifest (`issuers[].link_domains`, for example the issuer's main domain and, for Chase quarterly activation, its separate activation domain; owner-approved at promotion). A link to any other domain, including a mail tracking or redirect domain, is not shown.
+3. It came from a schema-validated extractor value whose `activation_url_ref` names a declared spec 118 source and an observed artifact digest, or a person typed it in a first-party form (person-authored field).
+4. Smackerel shows it exactly as stored. It adds no query, no fragment and no tracking. It never opens, follows or submits the link itself.
+
+A link that fails a rule is kept in the record for audit and is counted (`cards_activation_link_hidden_total{reason}`), but is not shown.
+
+### D-117-12 Activation deadline field (answers UX-117-R4)
+
+`activation_deadline` is an optional business date (`YYYY-MM-DD`) on `offers`, distinct from `ends_on`. It comes from a schema-validated extractor value (for example the activation deadline the Chase activation page shows in plain text) or from a person. Migrated rows have `null`: the source table has no such column (`057_card_rewards.sql:73-91`) and nothing is inferred. The wallet shows "Activate by <date>" only when it is non-null. An activation start date (the Chase Freedom Flex page says "Activate starting <date>") is kept as `activation_opens_on` (optional, same rules) so a deadline is never confused with an opening date.
+
+**OD-117-8 (new).** Today nothing records the owner's quarterly rotating-category activation per wallet card (`rotating_categories` is per catalog card, `057_card_rewards.sql:154-173`), yet that is the activation the owner actually does each quarter (owner vault run log, 2026-11-20). PROPOSED: after parity is accepted, the app creates one `offers` row per wallet card and quarter for a rotating card whose period has `activation_required = true`, so the same `offer.record_activation` flow covers it. This is app behaviour beyond parity, so it is the owner's call and is not part of the parity set.
+
 ## Triggers And Extraction
 
-- **Triggers:** the old cron entries `card_rewards.scrape_cron` and `monthly_recommend_cron` (`config/smackerel.yaml:955-956`) become cron triggers in the app manifest. Cron expressions are manifest data, not SST keys (the owner approves them at promotion).
-- **Extractor:** the scraping extraction (`extract.go`, sidecar `/extract-card-categories`) is ported as a declared extractor `rotating-categories` with the existing JSON Schema (`compiledExtractionSchema`, `extract.go:76-78`). Local inference is the default (spec 115). The Python endpoint `ml/app/card_categories.py` stays during parallel running and is removed with the old code only if the runtime's extractor host function reuses a different gateway; otherwise it is kept. This is a deletion-list question, see below.
-- **Wording gap (spec 117 R-117-10, Direction §4 app 1):** both say "Gmail-promo" extraction. The code has none; extraction is issuer-page scraping (`extract.go`, `ml/app/card_categories.py`). A Gmail-promo extractor is a new capability (a connector reading mail into extractor input), which Non-goal 1 of this spec forbids. OD-117-5 asks the analyst to choose: port scraping only for v1, or open a new spec.
+- **Triggers:** the old cron entries `card_rewards.scrape_cron` and `monthly_recommend_cron` (`config/smackerel.yaml:955-956`) become triggers in the app manifest: the monthly recommendation stays a cron trigger; the daily scrape is replaced by `observed.changed` triggers from spec 118 sources (spec 115 D-115-14). Cron expressions and source cadences are manifest data (the owner approves them at promotion).
+- **Wording gap resolved (OD-117-5, 2026-12-16).** The 2026-12-15 pass found that R-117-10 and the Direction said "Gmail-promo" extraction while the code only scrapes issuer pages. Owner decision 2 resolved it: email promos come through spec 118 `mail` sources (a deterministic selector over mail the corpus email connector already ingests), and extraction uses the spec 115 ladder. R-117-10 now says so. No "Gmail-promo extractor" capability is claimed or built here.
 - Observed text reaches code only through the schema (SCN-117-011); parity for extraction uses recorded outputs.
+
+## Extraction Under The Ladder (D-117-13)
+
+Every card-rewards input is a spec 118 source declared in the app manifest (R-117-18). Each source has a parser rung; a model rung exists only where a parser is likely to meet unfamiliar text. Expected steady state: no model call on a day when no source changed (today every source page goes to the model for every rotating card every day, `internal/cardrewards/pipeline.go:257-286`).
+
+| Source | 118 kind | What it yields | Parser rung | Model rung | Sensitivity tier (spec 118 D-118-9) |
+|---|---|---|---|---|---|
+| Chase Freedom Flex page (https://creditcards.chase.com/cash-back-credit-cards/freedom/flex, checked 2026-12-16: the quarterly calendar is plain text) | `page` | `rotation_observations` for previous, current and next quarter; `activation_opens_on` | Yes: quarter headings, category lists, "Activate starting <date>" | Yes, the ported `rotating-categories` extractor with today's schema and echo check (`extract.go:54-74,190-197`), only on parser `no_match` | `high` (issuer content, R-118-15) |
+| Old Chase Freedom URL (https://www.chase.com/personal/credit-cards/freedom/freedomfive returns 301 to the host above, checked 2026-12-16) | none | not declared | n/a | n/a | n/a. Both hosts share the registrable domain `chase.com`, so spec 118 would follow the redirect; the manifest declares the current URL anyway |
+| Chase activation page (https://www.chasebonus.com/, checked 2026-12-16: public form with the activation quarter's categories and deadline in plain text) | `page`, GET only | `activation_deadline`, `activation_url` for the quarterly rotation; corroborates categories | Yes | No | `high` |
+| Doctor of Credit credit-cards feed (https://www.doctorofcredit.com/category/credit-cards/feed/, RSS 2.0, checked 2026-12-16) | `feed` | `promo_leads` (app collection): issuer keyword match, title, link, published time. A lead is discovery, not issuer authority; it never becomes an offer without a person | Yes: deterministic keyword and issuer match on title and item text | No in v1 | `low` (public third-party blog) |
+| Issuer promo and reminder mail | `mail` | `promo_leads` and offer fields: kind (`category_choice`, `activation_reminder`, `offer_teaser`), issuer, `activation_url` (subject to D-117-11), `activation_deadline` when stated | Yes: sender domain allowlist plus subject patterns, then date and link extraction | Yes, only for allowlisted mail the parser cannot classify; both failing gives the `classification` wake reason | `high` (floor for `mail`) |
+| Discover cashback calendar | `owner_capture` (the plain-GET page has no calendar, checked 2026-12-16) | `rotation_observations` | Yes, on the captured rendered text | Yes, last rung | `high` (floor for `owner_capture`) |
+| Amex Offers, Chase Offers, U.S. Bank Cash+ enrollment | `owner_capture` (F-118-OFFERS-01) | offers and selections the owner sees while signed in | Yes, per page format | Yes, last rung | `high` |
+
+- The exact sender domains and subject patterns are chosen by the authoring agent from the owner's mail and shown at promotion. They are UNVERIFIED here and are not copied into this repository.
+- The Discover `page` source the first deployment configures today fails every day (no calendar in the served HTML). It moves to `owner_capture`; dropping the old source from the deploy params is knb's (route in spec 118 design).
+- Parity for extraction (SCN-117-011) uses recorded model outputs and recorded parser outputs. The parser rung is new behaviour: its goldens come from the observed artifacts the 118 page source stores during parallel running, not from the old code.
+- Budgets: the manifest declares `budgets.model_calls_per_day` and `budgets.agent_wakes_per_day`; the values are set at promotion from the measured parallel-running counts.
+- **Python endpoint (OD-117-7).** `ml/app/card_categories.py` stays while the model rung calls it. If the runtime's model gateway reaches a generic extraction route instead, the card endpoint goes with the deletion list.
 
 ## Calendar Delivery And The Missing Effect Layer (OD-117-1)
 
@@ -175,7 +280,7 @@ Today the Google Calendar write client is `internal/cardrewards/gcal_client.go` 
 - Spec 116 designs the queue that decides but executes only record writes in v1.
 - Nothing designs the component that **performs** `calendar.write`, holds the Google credential, retries, and links a receipt.
 
-Deleting `internal/cardrewards` would delete the only Google Calendar write client. This is a gap against the spec's own non-goal. Options for the owner and `bubbles.plan`: (1) a small platform effect executor in the core (new capability, new spec or a scope in 115); (2) keep `gcal_client.go` by moving it to a neutral package (`internal/effects/calendar`) before deletion and call it from the effect executor, still needs the executor; (3) ship v1 without calendar delivery and keep it on the old code until an effect layer exists, which keeps part of `internal/cardrewards` alive and weakens "bespoke code is deleted". This design recommends (2) plus a minimal executor scope owned by spec 115 or a new 118, PROPOSED. The effect class (F-117-CAL-01) is the owner's: `self` (the owner's own calendar) with an auto-approve policy, or queued every month. Because interim promotion in spec 115 permits only apps with no `outbound` action, an `outbound` classification would also delay promotion until the queue exists.
+Deleting `internal/cardrewards` would delete the only Google Calendar write client. This is a gap against the spec's own non-goal. Options for the owner and `bubbles.plan`: (1) a small platform effect executor in the core (new capability, new spec or a scope in 115); (2) keep `gcal_client.go` by moving it to a neutral package (`internal/effects/calendar`) before deletion and call it from the effect executor, still needs the executor; (3) ship v1 without calendar delivery and keep it on the old code until an effect layer exists, which keeps part of `internal/cardrewards` alive and weakens "bespoke code is deleted". This design recommends (2) plus a minimal executor scope, PROPOSED. (2026-12-16: `bubbles.plan` placed the executor and the calendar adapter in spec 116 SCOPE-04. The earlier words "or a new 118" are withdrawn: spec 118 is change-aware source acquisition.) The effect class (F-117-CAL-01) is the owner's: `self` (the owner's own calendar) with an auto-approve policy, or queued every month. Because interim promotion in spec 115 permits only apps with no `outbound` action, an `outbound` classification would also delay promotion until the queue exists.
 
 ## Parallel Running And Rollback (D-117-6)
 
@@ -195,7 +300,7 @@ Run as a separate command, refused without an acceptance record (SCN-117-012). O
 | API | `internal/api/cardrewards.go`; `CardRewardsHandler` and `CardRewardsWebHandler` fields in `internal/api/health.go:205-210,288-297`; mounts in `internal/api/router.go` (`:357-360` API, `:568-579` web) |
 | Web | `internal/web/cardrewards.go`, `cardrewards_templates.go`, `cardrewards_dashboard_templates.go`, `cardrewards_render_test.go`; the "Cards" link in `internal/web/appshell.go:31` and its test |
 | Scheduler and wiring | `internal/scheduler/cardrewards.go` and its test, references in `internal/scheduler/scheduler.go`, `cmd/core/wiring_cardrewards_scheduler.go`, and card references in `cmd/core/{connectors,services,wiring,main}.go` |
-| Connector | `internal/connector/cardrewards/` |
+| Connector | `internal/connector/cardrewards/` and its registration and start in `cmd/core/connectors.go:64-77,438-458`. **Gated separately on spec 118 (D-117-14)** |
 | Import tool | `cmd/cardrewards-import/` and `internal/cardrewards/import.go` (inside the domain package) |
 | Config | `internal/config/cardrewards.go` and test; card references in `internal/config/config.go`, `internal/config/secret_keys.go:42-43`; the `card_rewards:` block `config/smackerel.yaml:953-970` and comment lines `:654-655,951,2381`; flag `card_rewards` in `config/feature-flags.mvp.yaml:6,16` and `config/feature-flags.next.yaml:6` (flag edits are `bubbles.train`'s, F-117-FLAG-01) |
 | Experience inventory | `internal/experience/consumer_inventory.go:173` entry |
@@ -212,19 +317,27 @@ Run as a separate command, refused without an acceptance record (SCN-117-012). O
 4. **Registration-invite admin (spec 093).** `/admin/invites` is registered by `CardRewardsWebHandler.RegisterRoutes` (`internal/web/cardrewards.go:210-218`) and its methods and templates hang off that type (`internal/web/invites.go:3-6,99`, `invites_templates.go`). The invite repo is wired through `CardRewardsWebHandler.SetInvites` (`internal/api/health.go:205-210`, `cmd/core/wiring.go`). Deleting `internal/web/cardrewards*.go` and the handler removes the invite admin and with it the way to mint registration invites. The invite admin is a product concern, not card rewards (the comment at `cardrewards.go:210-213` already says so). It must be re-homed to a first-party handler before deletion. This is a prerequisite scope in this packet, and spec 093's tests must pass unchanged afterward. F-117-INVENTORY-01 named `invites.go` and `health.go` but did not state the consequence.
 5. `internal/cardrewards/gcal_client.go` is the only Google Calendar write client (see Calendar section).
 
-A second reference search runs immediately before deletion; the build, unit tests and a route inventory then show no reference to removed code (SCN-117-013). The route inventory test already exists in some form in `internal/experience/consumer_inventory.go`; its card entry goes with the deletion.
+A second reference search runs immediately before deletion; the build, unit tests and a route inventory then show no reference to removed code (SCN-117-013). The route inventory test already exists in some form in `internal/experience/consumer_inventory.go`; its card entry goes with the deletion. F-117-INVENTORY-01 stays open: that pre-deletion reference search is still required and has not run.
+
+### D-117-14 Deleting the bespoke connector waits for spec 118 (R-117-12, SCN-117-019)
+
+- **Until then.** `internal/connector/cardrewards` keeps feeding only the old pipeline during parallel running, exactly as today. The new app reads observed artifacts only from spec 118 sources. No adapter feeds the old connector's output into the observed store: it would duplicate spec 118's normalize, digest and ledger steps for a component that is about to be deleted. (This differs from the R-117-12 words "stays as an L1 source feeding the observed store"; routed to `bubbles.analyst` below.)
+- **Replacement test, run by the deletion command.** For every entry the deployment's `card_rewards.sources` lists, either (a) a live spec 118 `page` source in the card-rewards manifest targets the same URL or its declared successor and its acquisition ledger shows at least one completed attempt (`not_modified`, `unchanged` or `changed`) within its cadence window, or (b) the entry is retired with a recorded reason (the Discover calendar moves to `owner_capture`, D-117-13). The command reads the spec 118 ledger, not code.
+- **Refusal.** If any entry fails the test, the deletion step deletes everything else in its group order but leaves `internal/connector/cardrewards` and its `cmd/core/connectors.go` wiring, and the deletion report names spec 118 and each unreplaced source (SCN-117-019).
+- **After it.** The connector's registration under the supervisor goes with it, which also ends the duplicate daily fetch and the corpus ingestion of card pages noted in Verified Starting Facts.
 
 ## Configuration (SST)
 
-Keys for this packet only: `cards_cutover.backup_max_age_s`, and the shell and app keys defined in 115 and 116. The `card_rewards:` section is removed at deletion. No hostnames. No default values chosen here.
+Keys for this packet only: `cards_cutover.backup_max_age_s`, and the shell, app and acquisition keys defined in 115, 116 and 118. Source targets, cadences, mail selectors and issuer link domains are app manifest data approved at promotion, not SST keys (spec 118 D-118-2 explains why the old `card_rewards.sources` list moves into the manifest). The `card_rewards:` section is removed at deletion. No hostnames. No default values chosen here.
 
 ## Observability
 
-During cutover: counters `cards_migration_rows_total{table,outcome}` (`read|written|unchanged|skipped`), `cards_parity_cases_total{outcome}` (`equal|different|accepted`). Bounded labels only. The report and acceptance record are the evidence trail.
+During cutover: counters `cards_migration_rows_total{table,outcome}` (`read|written|unchanged|skipped`), `cards_parity_cases_total{outcome}` (`equal|different|accepted`), `cards_migration_warnings_total{kind}` (for example `activated_without_requirement`), `cards_activation_recorded_total{provenance}` (`migrated|approved_proposal`), `cards_activation_link_hidden_total{reason}` (`scheme|domain|unsourced`). Model and parser counts come from spec 115's ladder metrics. Bounded labels only. The report and acceptance record are the evidence trail.
 
 ## Security
 
-- No card number, credential or issuer login is stored or used. The migration copies only the columns listed in the map; none holds such data.
+- No card number, credential or issuer login is stored or used. The migration copies only the columns listed in the map; none holds such data. Owner captures are redacted before storage by spec 118 (D-118-7).
+- `offer.record_activation` contacts no issuer; the activation link is shown only under D-117-11 and never followed by Smackerel.
 - The Google credential stays an SST secret in the core effect layer; it is never copied into records or the app bundle, and never logged (spec 097 FR-097-07).
 - Activation approval is decided in the shell with session authentication and the mutation guard (spec 116 S4). Under the interim posture OD-116-1 the actor recorded is `owner` with `auth_source = shared_token`.
 - Backups contain the card data and are handled by spec 048's existing rules.
@@ -240,6 +353,11 @@ During cutover: counters `cards_migration_rows_total{table,outcome}` (`read|writ
 | Acceptance not recorded | Deletion refuses |
 | Effect layer absent | Calendar journey stays on old code; deletion refuses until resolved (OD-117-1) |
 | Release absent | Rendered wallet journey cannot be accepted; data migration and optimizer parity can still be done |
+| Activation approved for an offer already recorded, or at a stale version | No write; receipt `failed` with `already_recorded` or `stale_version` |
+| Old row with `activated = true` but no activation required | Migrates as `not_required`; warning in the report |
+| Activation link outside the issuer's declared domains | Kept, not shown; counted |
+| A 118 source not yet replacing an old connector source | Connector not deleted; report names spec 118 |
+| Parser `no_match` on a changed issuer page | Model rung on a cache miss; then `needs_attention` (spec 115) |
 
 ## Testing And Validation Strategy
 
@@ -253,8 +371,12 @@ Test categories from `state.json`: unit, integration, e2e-api, e2e-ui, stress. E
 | SCN-117-004 | integration | app tests under `apps/card-rewards/tests` run by `./smackerel.sh app test` | Optimizer output bytes equal the golden |
 | SCN-117-005 | unit (app test) | same | Points not valued as cash without a declared rate |
 | SCN-117-006 | integration | same | Recommendations and UIDs equal old output |
-| SCN-117-007 | e2e-ui | `web/pwa/tests/shell_cards_wallet.spec.ts` (second machine on the tailnet) | Wallet shown from migrated records; **blocked on a release** |
-| SCN-117-008 | e2e-ui | `shell_cards_activation.spec.ts` | Tap, confirm in host UI, offer activated, receipt shown, nothing sent to any issuer; first-party control variant runs before the release |
+| SCN-117-007 | e2e-ui | `web/pwa/tests/shell_cards_wallet.spec.ts` (second machine over the first deployment's network) | Wallet shown from migrated records; **blocked on a release** |
+| SCN-117-008 | e2e-ui | `shell_cards_activation.spec.ts` | Tap "Record activation", approve in host UI, state `activation_recorded` with proposal, decision and receipt ids, receipt shown; an egress-recording test proxy sees no request to any issuer host; first-party control variant runs before the release |
+| SCN-117-017 | e2e-ui | `shell_cards_activation.spec.ts` | Confirmation shows the exact statement; the issuer link appears only for an offer whose `activation_url` passes D-117-11; an off-domain link is not shown |
+| SCN-117-018 | integration | `tests/integration/cards_migration_test.go` | The four mapping rows of D-117-10; no `activation_confirmed`; the warning row counted |
+| SCN-117-019 | integration | `cards_deletion_guard_test.go` | With acceptance recorded and one old source not replaced in the 118 ledger, the connector and its wiring remain and the report names spec 118 |
+| Activation refusals | unit (app test) | `apps/card-rewards/tests` | Stale version, already recorded and not-required return no writes and the named code |
 | SCN-117-009 | e2e-api | `tests/e2e/cards_activation_test.go` | Deny leaves the offer unchanged |
 | SCN-117-010 | e2e-api | same | Gateway stopped: view and approve both work |
 | SCN-117-011 | integration | `cards_extractor_test.go` | Schema failure writes no offer; ledger holds the failure |
@@ -275,6 +397,8 @@ Evidence rule (R-117-15): parity claims in `report.md` cite executed output with
 | Goldens from the old code kept as app tests | Compare live old vs new at acceptance | Old code disappears at deletion; goldens keep the parity check reproducible afterward. |
 | Migration as writer class `migration` | Treat as `person` | Provenance must say where the values came from (P-PROVENANCE). |
 | Re-home invite admin before deletion | Delete with the card handler | Would remove the way to issue registration invites. |
+| One `activation` object with provenance and ids | Keep the `activated` boolean | A boolean cannot say who recorded what, when, under which proposal, or tell an attestation from issuer evidence. |
+| Separate gate for the connector deletion | Delete it with the rest | The new app would lose its page input until spec 118 ships (R-117-12). |
 
 ## Alternatives Considered
 
@@ -283,7 +407,11 @@ Evidence rule (R-117-15): parity claims in `report.md` cite executed output with
 | Keep card-rewards tables and add a thin app over them | Defeats the store; the app would own bespoke tables. |
 | Migrate edit history by reconstructing from `updated_at` | The source holds no history; reconstruction would invent it. |
 | Delete as soon as the data migrates | Violates P-ACCEPT and P-DELETE-LAST. |
-| Gmail-promo extractor now | A new capability; this packet adds none. See OD-117-5. |
+| Gmail-promo extractor now | A new capability; this packet adds none. Superseded 2026-12-16: mail comes through spec 118 `mail` sources and the spec 115 ladder. |
+| Approving an activation activates at the issuer | Owner standing rules forbid signing in; v1 records an attestation only (owner decision 3). |
+| Show any link found in an email | Tracking and look-alike domains; D-117-11 shows only links on the issuer's declared domains. |
+| Infer `activation_deadline` for migrated rows from `ends_on` | Invents data; a deadline is not an end date. |
+| Feed the old connector into the observed store until spec 118 | Throwaway duplicate of 118's normalize and digest steps (D-117-14). |
 
 ## Open Decisions
 
@@ -293,12 +421,15 @@ Evidence rule (R-117-15): parity claims in `report.md` cite executed output with
 | OD-117-2 | Which card actions auto-approve by owner policy (everything except activation) or all queue | Activation queued; other `self` edits by policy | Owner |
 | OD-117-3 | Freeze old writes at acceptance | Yes, recorded in the acceptance record | Owner |
 | OD-117-4 | Can surfaces collect text input; if not, first-party forms for data entry | First-party forms if the release has no input operation | Owner after reading the release inventory |
-| OD-117-5 | "Gmail-promo" wording against scraping extraction | Port scraping only for v1 | `bubbles.analyst` |
+| OD-117-5 | "Gmail-promo" wording against scraping extraction | **Resolved 2026-12-16 (owner decision 2):** email promos come through spec 118 `mail` sources; extraction uses the spec 115 ladder; R-117-10 rewritten by the analyst; D-117-13 here | closed |
 | OD-117-6 | Spec 114 design: exactness keyword for ratios and last-writer field protection | Raise against 114 | `bubbles.design` (114) |
 | OD-117-7 | Keep the Python extraction endpoint after cutover | Decide at delivery from the extractor wiring | `bubbles.plan` |
-| F-117-EXTRACT-01 | Model extractor under "no agent" | Allowed in extractors only | Owner |
+| OD-117-8 | Track the owner's quarterly rotating activation per wallet card as an `offers` row so `offer.record_activation` covers it | PROPOSED after parity (D-117-12) | Owner |
+| F-117-EXTRACT-01 | Model extractor under "no agent" | **Resolved 2026-12-16 (owner decision 2):** last rung of the spec 115 ladder only (D-117-13) | closed |
 | F-117-CAL-01 | Calendar effect class | See OD-117-1 | Owner |
-| F-117-ACTIV-01 | Activation records state only | Yes | Owner |
+| F-117-ACTIV-01 | Activation records state only | **Resolved 2026-12-16 (owner decision 3):** `offer.record_activation` records an owner attestation (D-117-10) | closed |
+| F-117-ACTIV-LT-01 | Owner-held inputs for a later `issuer.activate` effect | Later spec; owner decision on a secret-class record | Owner (later spec) |
+| F-117-INVENTORY-01 | Reference search before deletion | **Remains open.** It runs immediately before the deletion step | `bubbles.design` at delivery, `bubbles.plan` |
 | F-117-SPEC097-01 | Spec 097 banner reads `in_progress`, state says `done` | Reconcile at archive | `bubbles.plan` |
 | F-117-FLAG-01 | Remove `card_rewards` flag | `bubbles.train` | `bubbles.train` |
 
@@ -306,11 +437,22 @@ Evidence rule (R-117-15): parity claims in `report.md` cite executed output with
 
 1. R-117-12's deletion list omits the Python sidecar files, the tests, the docs, and the invite admin that depends on the card web handler. Reported above.
 2. R-117-09 and Non-goal 1 say no new platform capability, yet the calendar effect needs an executor that no packet designs and the Google client sits in the package to be deleted.
-3. R-117-10 and the Direction say "Gmail-promo extraction"; the code scrapes issuer pages and has no mail extraction.
+3. R-117-10 and the Direction say "Gmail-promo extraction"; the code scrapes issuer pages and has no mail extraction. **Resolved 2026-12-16** by the analyst's R-117-10 rewrite (spec 118 `mail` sources).
 4. R-117-07 says the app provides screens for every journey; whether Ozhiva surfaces can collect text is unknown, so data-entry journeys may be first-party forms rather than surfaces.
 5. SCN-117-007 and the Success Signal need rendering, which is blocked on an Ozhiva release (X1, X2). The spec states this; the acceptance and deletion sequence therefore cannot complete before then.
 6. Section 3 says specs 083/092/097 "retire at parity", and `specs/_archive/README.md:11` says the same, but spec 097's banner contradicts its state (F-117-SPEC097-01).
 
+Added 2026-12-16 (routes to `bubbles.analyst`; spec.md is not edited here):
+
+7. **UX-117-R1 (agreed).** The Success Signal says "sees the offer marked activated with a receipt"; under §4.1 it should be "Activation recorded".
+8. **UX-117-R2 (agreed).** R-117-07 lists "offers (edit, activation toggle)"; the toggle is replaced by an `offer.record_activation` proposal, and a toggle would bypass the queue.
+9. **R-117-12 last sentence.** "Until then it stays as an L1 source feeding the observed store." The design keeps the old connector feeding only the old pipeline and does not feed the observed store from it (D-117-14). Suggested wording: "until then it stays and keeps feeding the old pipeline".
+10. **R-117-17** says the link is shown "when the offer's source carries one". D-117-11 adds the domain and provenance rule; the requirement should reference it.
+
+UX-117-R3 and UX-117-R4 are answered in D-117-11 and D-117-12.
+
 ## Scope Order (input to `bubbles.plan`)
 
 Unblocked by an Ozhiva release: (1) backup gate and migration with report; (2) golden capture from the old code; (3) app port of optimize, recommend, reconcile, calendar identity with parity runs; (4) re-home the invite admin; (5) activation as a queued action through a first-party control; (6) effect-layer decision and move of the calendar client; (7) parallel-running diff view. Blocked on a release: (8) rendered wallet in a browser from a second machine and the owner's acceptance; (9) acceptance record; (10) deletion. Scopes 1 to 7 need no Ozhiva release; they do need specs 114, 115 and the unblocked part of 116.
+
+Added 2026-12-16: scope (3) of the migration now writes the `activation` object, `activation_url` and `activation_deadline` (null) per D-117-10 to D-117-12, and scope (5) is `offer.record_activation` with the execution context from spec 116. Plan SCOPE-08 ("Port the extractor and the cron triggers") loses its `[OWNER:F-117-EXTRACT-01]` blocker and becomes "card-rewards sources and ladders over spec 118" with a dependency on spec 118's page, feed, mail and capture scopes and spec 115's ladder scopes; it is on the app-1 path, not the v1 demo path. The deletion scope (10) gains the D-117-14 connector gate and SCN-117-019.

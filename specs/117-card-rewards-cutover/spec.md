@@ -268,6 +268,176 @@ Then internal/connector/cardrewards is not deleted
 
 ---
 
+## UI Wireframes
+
+Added 2026-12-16 by `bubbles.ux` for owner decision 3 (activation meaning). Narrow pass: the wallet offer row and the `offer.record_activation` confirmation. Phone width (about 36 columns). Shared parts (`StatusLabel`, `ExternalLink`, `ReceiptPanel`) are defined in spec 116 "UI Primitives". Design language: none selected.
+
+### Activation state labels
+
+The words are the contract. The app's render function emits them (Ozhiva surface or Tier 1 record view); the shell confirmation uses the same words. Colour never carries the state alone.
+
+| State (§4.1) | Label | Glyph | Extra line |
+|---|---|---|---|
+| `not_required` | No activation needed | `∅` | none |
+| `required_not_activated` | Needs activation | `○` | "Activate by <date>" when the offer carries a deadline |
+| `required_not_activated` with a pending proposal | Needs activation · waiting for your decision | `○` | link "Open decision" to the existing proposal |
+| `activation_recorded` | Activation recorded | `◐` | "You recorded it on <date> · Receipt" |
+| `activation_recorded`, provenance `migrated` | Activation recorded | `◐` | "Carried over from your old records" (no receipt link) |
+| `activation_confirmed` (later, not v1) | Activation confirmed by <issuer> | `●` | Reserved. No v1 path shows it (R-117-16). |
+
+"Recorded" always means the owner's own statement. The words "activated" or "confirmed" are not used for `activation_recorded`.
+
+### Screen: Wallet offer row
+
+**Actor:** Owner | **Route:** `/shell/apps/card-rewards` (offers part) | **Status:** Modify (replaces the old `/cards/offers` toggle at `internal/web/cardrewards.go:486-494`)
+
+```text
+┌──────────────────────────────────┐
+│ Offers                           │
+├──────────────────────────────────┤
+│ <Issuer> · <offer title>         │
+│ <reward> · ends <date>           │
+│ ○ Needs activation               │
+│   Activate by <date>             │
+│ [Record activation]              │
+├──────────────────────────────────┤
+│ <Issuer> · <offer title>         │
+│ ○ Needs activation · waiting for │
+│   your decision                  │
+│ [Open decision]                  │
+├──────────────────────────────────┤
+│ <Issuer> · <offer title>         │
+│ ◐ Activation recorded            │
+│   You recorded it on <date>      │
+│   [Receipt]                      │
+├──────────────────────────────────┤
+│ <Issuer> · <offer title>         │
+│ ∅ No activation needed           │
+└──────────────────────────────────┘
+```
+
+**Interactions:**
+- `[Record activation]` prepares one `offer.record_activation` proposal and opens its confirmation page (`/shell/queue/{id}`). It records nothing by itself (spec 116 P-HOSTCONFIRM).
+- If a pending proposal already exists for the offer, the row shows `[Open decision]` instead, so a second tap never makes a duplicate.
+- `[Receipt]` opens the receipt of the proposal that recorded the state.
+- A recorded activation has no "undo" in v1 (§4.1 has no reverse transition).
+
+**States:** empty list "No offers yet"; loading shows the list frame with no row text; an error shows "Offers could not be loaded" and keeps the rest of the wallet.
+
+**Responsive:** rows stack at all widths; buttons are full width on phones, at least 44 by 44 CSS pixels.
+
+**Accessibility:** each row is a list item whose accessible name starts with issuer and offer title; the state label is text in the row; the button name includes the offer ("Record activation for <offer title>").
+
+### Screen: Confirmation for `offer.record_activation`
+
+**Actor:** Owner | **Route:** `/shell/queue/{id}` (spec 116 design) | **Status:** New
+
+```text
+┌──────────────────────────────────┐
+│ ‹ Queue            Confirmation  │
+├──────────────────────────────────┤
+│ Record an offer activation       │
+│ ○ Waiting for your decision      │
+│ Expires <date time>              │
+│                                  │
+│ This records that you activated  │
+│ the offer at <Issuer>. Smackerel │
+│ does not contact the issuer.     │
+│                                  │
+│ Offer    <offer title>           │
+│ Card     <card display name>     │
+│ Issuer   <Issuer>                │
+│ Change   Needs activation        │
+│          → Activation recorded   │
+│ Effect   self: changes only your │
+│          Smackerel records       │
+│ App      card-rewards <ver 12>   │
+│ Snapshot <snapshot id>           │
+│                                  │
+│ Not activated yet? Do it at the  │
+│ issuer first:                    │
+│ [Open <issuer domain> activation │
+│  page (opens in a new tab) ↗]    │
+│                                  │
+│ [ Approve: I activated it ]      │
+│ [ Deny ]                         │
+└──────────────────────────────────┘
+```
+
+Without an issuer link (the offer's source carries none):
+
+```text
+│ Not activated yet? Activate at   │
+│ <Issuer> on their site or app.   │
+│ Smackerel has no link for this   │
+│ offer.                           │
+```
+
+Receipt after approve (`ReceiptPanel`):
+
+```text
+┌──────────────────────────────────┐
+│ ◐ Approved: activation recorded  │
+│ Receipt <receipt id> · <time>    │
+│ <offer title> now shows          │
+│ "Activation recorded".           │
+│ Nothing was sent to <Issuer>.    │
+│ [Back to wallet]   [Queue]       │
+└──────────────────────────────────┘
+```
+
+**Interactions:**
+- The issuer link is an `ExternalLink`: the owner opens it himself in a new tab; the confirmation page stays open so he can come back and approve. Smackerel does not open, follow or submit it.
+- `Approve: I activated it` posts the decision (session plus mutation guard). The visible label states the attestation; the recorded decision is "approve".
+- `Deny` posts a deny decision. Result: "Denied. Nothing changed. <offer title> still shows Needs activation." (SCN-117-009).
+
+**States:**
+- Waiting: as drawn.
+- Expired: status "Expired"; Approve is not shown; text "Prepare it again from the wallet" (spec 116 SCN-116-005).
+- Already decided: the page shows the decision and its receipt; no buttons (spec 116 P-ONCE).
+- Refused at execution (digest mismatch): "✕ Refused: the request changed after it was prepared. Nothing ran. Nothing was sent to <Issuer>." (spec 116 SCN-116-003).
+- Card number, last digits and any issuer login data never appear on this page (Hard Constraints).
+
+**Responsive:** one column at all widths; the label and value pairs wrap under each other below 320 CSS pixels; no horizontal scroll.
+
+**Accessibility:**
+- On load, focus goes to the heading "Record an offer activation".
+- The statement paragraph is linked to the Approve button with `aria-describedby`, so a screen reader reads the statement with the button.
+- Tab order: back to queue, issuer link, Approve, Deny.
+- After a decision, focus moves to the receipt heading; the receipt is a `role="status"` region.
+- Status is text plus glyph; the glyph is hidden from screen readers; no colour-only state.
+- All values are escaped text (spec 116 TP-07-02).
+
+## User Flows
+
+### User Flow: Record an offer activation
+
+```mermaid
+stateDiagram-v2
+    [*] --> Wallet
+    Wallet --> Confirmation: Record activation (prepares proposal)
+    Wallet --> Confirmation: Open decision (proposal already pending)
+    Confirmation --> IssuerSite: owner opens issuer link in a new tab
+    IssuerSite --> Confirmation: owner returns to the open tab
+    Confirmation --> Receipt: Approve, I activated it
+    Confirmation --> Denied: Deny
+    Confirmation --> Expired: expiry passed
+    Receipt --> Wallet: row shows Activation recorded
+    Denied --> Wallet: row still shows Needs activation
+    Expired --> Wallet: prepare again
+```
+
+### Routed from UX (not changed here)
+
+| Item | Conflict | Route |
+|---|---|---|
+| UX-117-R1 | The Success Signal says the owner "sees the offer marked activated with a receipt". Under §4.1 the v1 state is "Activation recorded". | `bubbles.analyst` |
+| UX-117-R2 | R-117-07 lists "offers (edit, activation toggle)". In v1 the toggle is replaced by an `offer.record_activation` proposal; a toggle would bypass the queue. | `bubbles.analyst` |
+| UX-117-R3 | Whether the issuer activation link must match a domain declared for the offer's source before the shell shows it. | `bubbles.design` |
+| UX-117-R4 | The "Activate by <date>" line needs the offer's activation deadline as a field; the migration map (R-117-16) does not name it. | `bubbles.design` |
+
+---
+
 ## 8. Requirements
 
 - **R-117-01** A verified backup SHALL precede the first migration.

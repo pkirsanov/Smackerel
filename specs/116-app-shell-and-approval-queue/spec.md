@@ -414,8 +414,203 @@ Then it uses the release profile, trust policy and signer policy unchanged
 | Empty queue | Owner | Queue | Open | "Nothing waiting" | Queue |
 | Expired item | Owner | Queue | Open expired | Approve unavailable | Confirmation |
 | Phone width | Owner | Any | Open on narrow screen | No horizontal scroll; confirmation readable | All |
+| Rendering unavailable | Owner | App surface | Open an app while the renderer cannot run | Named notice; queue still works | App surface |
+| Start-up refusal | Operator | Core start-up | Start with an unmet precondition | Core exits; message names each unmet precondition and its SST key | None (log output) |
+| Record an activation | Owner | Queue or wallet | Open item, read statement, approve | Receipt; offer shows "Activation recorded" (spec 117) | Confirmation |
 
 UX direction is owned by `bubbles.ux`. The confirmation must show argument values in plain text, side-effect class and app version.
+
+---
+
+## UI Wireframes
+
+Added 2026-12-16 by `bubbles.ux` for the owner decisions of 2026-12-16. Narrow pass: only the notices and refusals those decisions introduce. Wireframes are drawn at phone width (about 36 columns). Terminology follows the Ozhiva-aligned naming in the orchestrator brief section G ("development candidate", `ozhiva.consumption_mode` with values `release` or `dev-candidate`). Where this differs from the requirement wording above, the requirement is not changed here; the conflict is listed under "Routed from UX" below.
+
+Design language: none selected. Local UI rules only.
+
+### UI Primitives
+
+These are shared by this spec, spec 117 (wallet row, confirmation) and spec 118 (captures due, sources view). They are first-party shell parts.
+
+| Primitive | What it is | Used by | Rules |
+|---|---|---|---|
+| `StatusLabel` | A state shown as a word plus a shape glyph | Queue list, confirmation status, 117 offer row, 118 captures due and sources view | The word carries the meaning. The glyph is `aria-hidden`. Colour may be added but never carries meaning alone. Glyph set: `○` not done, `◐` recorded by you, `●` confirmed, `∅` not needed, `=` unchanged, `▲` changed, `✕` failed or refused, `!` needs you. |
+| `ShellNotice` | A first-party bar at the top of the page, above the shell header | Development candidate notice, rendering unavailable notice | Rendered by the shell, never by a surface. Plain text. Has a heading so screen readers can jump to it. |
+| `ExternalLink` | A link to an outside site the owner opens himself | 117 issuer activation link, 118 "Open <issuer>" | Opens in a new tab (`target="_blank"`, `rel="noopener noreferrer"`). The visible label names the domain and says "opens in a new tab". https only. Smackerel adds nothing to the URL. |
+| `RefusalMessage` | Operator-facing start-up refusal text on standard error | Exposure-readiness gate, development candidate in production, missing consumption mode | Fixed shape (below). Lists every unmet precondition, not only the first. Names the SST key and allowed values. Never prints a secret value or a hostname. Non-zero exit. |
+| `ReceiptPanel` | The outcome of a decision | Confirmation page (116, 117) | States what changed and what did not. Receives focus after a decision. |
+
+### Screen: Development candidate notice (every shell page)
+
+**Actor:** Developer on a developer or disposable test host | **Route:** every `/shell` page, including sign-in and error pages | **Status:** New (replaces the earlier "Unreleased test build" banner wording; see routes)
+
+```text
+┌──────────────────────────────────┐
+│ DEVELOPMENT CANDIDATE,           │
+│ NOT A RELEASE                    │
+│ Candidate <root digest, 12 chars>│
+│ Nothing shown here counts as v1  │
+│ acceptance evidence.             │
+├──────────────────────────────────┤
+│ Smackerel     [Queue (2)] [Menu] │
+├──────────────────────────────────┤
+│                                  │
+│  <page content>                  │
+│                                  │
+├──────────────────────────────────┤
+│ Ozhiva: dev-candidate · <digest> │
+└──────────────────────────────────┘
+```
+
+**Interactions:**
+- No close, hide or snooze control. The notice cannot be dismissed (R-116-38).
+- The footer line shows the consumption mode and digest. Under `release` the footer shows `Ozhiva: <version> · pre-release · <digest>` (or `public`), and the notice above the header is absent (R-116-34: channel shown for display and audit only).
+
+**States:**
+- `dev-candidate`: notice on every page, on every load, before any other content.
+- `release`: no notice.
+
+**Responsive:** the notice wraps; it never truncates the words "not a release". On wide screens it is one line.
+
+**Accessibility:** rendered as `<aside aria-labelledby>` with a level-2 heading "Development candidate, not a release". It is not a live region, so it is not re-announced on every update. Contrast at least 4.5:1. Meaning is in the words, not a colour stripe.
+
+### Screen: Rendering unavailable notice
+
+**Actor:** Owner | **Route:** `/shell/apps/{app}` | **Status:** New (named in `design.md` D-116 host adapter failure handling and `scopes.md` SCOPE for the host adapter; no spec scenario yet, see routes)
+
+```text
+┌──────────────────────────────────┐
+│ Smackerel     [Queue (1)] [Menu] │
+├──────────────────────────────────┤
+│ ! RENDERING UNAVAILABLE          │
+│ App screens cannot be drawn      │
+│ right now.                       │
+│ Reason: release check failed     │
+│ Your queue and approvals still   │
+│ work.                            │
+│ [Open queue]                     │
+├──────────────────────────────────┤
+│ Card rewards: record view        │
+│ <first-party record view, if the │
+│  app has one (R-116-35)>         │
+└──────────────────────────────────┘
+```
+
+**Interactions:**
+- `[Open queue]` goes to `/shell/queue`. Nothing on this page retries rendering; reloading the page re-checks.
+
+**States (owner-facing reason, one line each):**
+- Pin or verification failed: "Reason: release check failed".
+- Engine could not start the renderer: "Reason: the renderer could not start".
+- Module rejected as unsafe or altered: "Reason: the renderer was rejected".
+- Operator detail (digests, error codes) goes to the log, not to this page.
+
+**Responsive:** same layout at all widths; the record view below follows its own layout.
+
+**Accessibility:** a `ShellNotice` with heading "Rendering unavailable", `role="status"`, placed before the record view in reading order. The `!` glyph is hidden from screen readers.
+
+### Screen: Start-up refusal messages (operator, no browser)
+
+**Actor:** Operator or deploy adapter | **Route:** none; core start-up, standard error | **Status:** New
+
+Fixed shape of every `RefusalMessage`:
+
+```text
+smackerel: start-up refused
+  reason: <one sentence>
+  <n>. <precondition in plain words>
+     SST key: <key>  (allowed: <values>)
+     now: <current non-secret value | not set>
+  fix: <one line; who sets it>
+```
+
+Exposure not declared (SCN-116-011, R-116-22):
+
+```text
+smackerel: start-up refused
+  reason: the network exposure is not declared.
+  1. network exposure is not set
+     SST key: network.exposure
+       (allowed: private_network | public)
+     now: not set
+  fix: the deploy adapter sets this value.
+       The core never guesses it from the
+       bind address.
+```
+
+Exposure `public` with unmet preconditions (SCN-116-011, R-116-31). Every unmet item is listed; met items are not.
+
+```text
+smackerel: start-up refused
+  reason: network.exposure is "public" and
+          3 preconditions are not met.
+  1. shared-token browser sign-in is on
+     SST key: <set in design, F-116-NET-01>
+     now: on
+  2. trusted proxies are empty; per-IP
+     limits would key on the proxy
+     SST key: runtime.trusted_proxies
+     now: not set
+  3. the share route accepts requests
+     without sign-in
+     SST key: <set in design, F-116-NET-01>
+     now: unauthenticated
+  fix: set these in the SST, or use
+       network.exposure: private_network.
+```
+
+The other preconditions of R-116-31 use the same shape: per-user authentication off, mutation trust guard not mounted (reported as "code: not a config value" when it has no key), session cookies not Secure.
+
+Development candidate in production (SCN-116-022, R-116-36):
+
+```text
+smackerel: start-up refused
+  reason: a development candidate is not a
+          release and never runs in
+          production.
+  1. consumption mode is dev-candidate
+     SST key: ozhiva.consumption_mode
+       (allowed: release | dev-candidate)
+     now: dev-candidate
+  2. environment is production
+     SST key: runtime.environment
+     now: production
+  fix: set ozhiva.consumption_mode: release
+       and pin a release (R-116-33 inputs).
+```
+
+Consumption mode not set: same shape, item "consumption mode is not set", `now: not set`, fix "set it explicitly; there is no default".
+
+**Rules:** one precondition per numbered item; key names and allowed values always shown; secret values, tokens and hostnames never printed; exit code non-zero; one bounded-label metric per refusal reason (R-116 Observability); the same text goes to the structured log.
+
+### Routed from UX (not changed here)
+
+| Item | Conflict | Route |
+|---|---|---|
+| UX-116-R1 | R-116-36, R-116-37, R-116-38, SCN-116-022, SCN-116-023, §3.1 Tier 2 row, P-TESTTIER, §9 "Test build notice" row and §11 Configuration use `ozhiva.consumption_profile` (`release` or `test`), "test profile" and the banner "Unreleased test build". Brief section G (Ozhiva-aligned) uses `ozhiva.consumption_mode` (`release` or `dev-candidate`), "development candidate" and the notice "development candidate, not a release", plus "nothing rendered under it is v1 acceptance evidence". The wireframes above use section G. | `bubbles.analyst` |
+| UX-116-R2 | SCN-116-001 names the example action "activate offer". Spec 117 names it `offer.record_activation` and says it does not act at the issuer. "Activate offer" suggests an issuer action. | `bubbles.analyst` |
+| UX-116-R3 | The Success Signal says the owner "sees the offer marked activated". Under spec 117 §4.1 the v1 state is "Activation recorded", not activated or confirmed. | `bubbles.analyst` |
+| UX-116-R4 | "Rendering unavailable" exists in `design.md` and `scopes.md` but has no business scenario or requirement in this spec. | `bubbles.analyst` |
+| UX-116-R5 | R-116-31 preconditions "per-user auth on", "shared-token browser path off", "cookies Secure" and "share route authenticated" have no SST key names yet, so a refusal cannot name its key. | `bubbles.design` (F-116-NET-01) |
+
+## User Flows
+
+### User Flow: Start-up gates
+
+```mermaid
+stateDiagram-v2
+    [*] --> ReadSST
+    ReadSST --> Refused: network.exposure not set
+    ReadSST --> ModeCheck: exposure set
+    ModeCheck --> Refused: consumption mode not set
+    ModeCheck --> Refused: dev-candidate and environment production
+    ModeCheck --> ExposureCheck: mode allowed
+    ExposureCheck --> Refused: public and a precondition unmet
+    ExposureCheck --> Serving: private_network, or public with all preconditions
+    Serving --> RenderingUnavailable: pin, engine or module fails
+    RenderingUnavailable --> Serving: restart with a good release
+    Refused --> [*]: exit non-zero, every unmet item listed
+```
 
 ---
 
