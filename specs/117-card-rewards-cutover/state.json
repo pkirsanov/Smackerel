@@ -10,13 +10,13 @@
   "flagsIntroduced": [],
   "flagsIntroducedNote": "EMPTY by design: a flag needs bundle entries owned by bubbles.train (routed as F-117-FLAG-01 in spec.md).",
   "createdAt": "2026-12-15T00:00:00Z",
-  "lastUpdatedAt": "2026-12-16T00:00:00Z",
+  "lastUpdatedAt": "2026-12-17T00:00:00Z",
   "planningOnly": true,
   "planningOnlyJustification": "Requirements authoring only (bubbles.analyst). No source file changed and no test run. design.md, scopes.md, report.md and uservalidation.md are not yet authored; design and plan agents follow. bubbles.plan (2026-12-15) then wrote scopes.md, scenario-manifest.json, report.md and uservalidation.md. Still no source file changed, no test run, nothing certified.",
   "linkedImplementationSpec": null,
   "plannedFixWorkflowMode": "full-delivery",
   "execution": {
-    "activeAgent": "bubbles.analyst",
+    "activeAgent": "bubbles.plan",
     "workflowMode": "product-to-planning",
     "statusCeiling": "specs_hardened",
     "currentPhase": "analyze",
@@ -166,11 +166,12 @@
       "status": "Not Started",
       "dependsOn": [],
       "foundation": false,
-      "testPlanRows": 4,
+      "testPlanRows": 5,
       "scenarios": [
         "SCN-117-001",
         "SCN-117-002",
-        "SCN-117-003"
+        "SCN-117-003",
+        "SCN-117-018"
       ],
       "blockedBy": [],
       "crossPacketDependsOn": "spec 114 SCOPE-01 to SCOPE-06 `[PLAT:114]`"
@@ -233,11 +234,12 @@
         "SCOPE-04"
       ],
       "foundation": false,
-      "testPlanRows": 3,
+      "testPlanRows": 5,
       "scenarios": [
         "SCN-117-008",
         "SCN-117-009",
-        "SCN-117-010"
+        "SCN-117-010",
+        "SCN-117-017"
       ],
       "blockedBy": [
         "AUTH"
@@ -246,21 +248,19 @@
     },
     {
       "id": "SCOPE-08",
-      "name": "Port the extractor and the cron triggers",
-      "status": "Blocked",
+      "name": "Card-rewards sources and ladders over spec 118",
+      "status": "Not Started",
       "dependsOn": [
         "SCOPE-03",
         "SCOPE-04"
       ],
       "foundation": false,
-      "testPlanRows": 1,
+      "testPlanRows": 2,
       "scenarios": [
         "SCN-117-011"
       ],
-      "blockedBy": [
-        "OWNER:F-117-EXTRACT-01"
-      ],
-      "crossPacketDependsOn": "SCOPE-04; spec 115 SCOPE-06, SCOPE-07 `[PLAT:115]`"
+      "blockedBy": [],
+      "crossPacketDependsOn": "spec 115 SCOPE-06, SCOPE-07, SCOPE-11 to SCOPE-15; spec 118 SCOPE-03 to SCOPE-08"
     },
     {
       "id": "SCOPE-09",
@@ -341,9 +341,10 @@
         "SCOPE-11"
       ],
       "foundation": false,
-      "testPlanRows": 2,
+      "testPlanRows": 3,
       "scenarios": [
-        "SCN-117-013"
+        "SCN-117-013",
+        "SCN-117-019"
       ],
       "blockedBy": [
         "OWNER",
@@ -351,7 +352,7 @@
         "OWNER:F-PLAN-117-02",
         "REL"
       ],
-      "crossPacketDependsOn": "SCOPE-01 to SCOPE-11 (every migrate scope; the contract step waits for all of them)"
+      "crossPacketDependsOn": "SCOPE-01 to SCOPE-11 (every migrate scope; the contract step waits for all of them); spec 118 SCOPE-11 (connector gate evidence)"
     }
   ],
   "scopesNote": "Planned by bubbles.plan; every scope is Not Started or Blocked and every DoD item is unchecked. Scope numbers are execution priority and gating is by dependsOn, so a Blocked scope does not hold up a later scope unless that scope lists it. blockedBy tokens: REL = needs a published Ozhiva release, AUTH = needs BUG-070-001 per-user auth and mutation guard, 111 = needs spec 111 delivery, OWNER:id = needs an owner decision. crossPacketDependsOn is prose; the edges to other packets are not machine-resolved because upstream packets are not_started (specDependsOn is deliberately not declared, see report.md).",
@@ -419,8 +420,8 @@
     },
     {
       "scope": "SCOPE-08",
-      "name": "Port the extractor and the cron triggers",
-      "status": "Blocked",
+      "name": "Card-rewards sources and ladders over spec 118",
+      "status": "Not Started",
       "dependsOn": [
         "SCOPE-03",
         "SCOPE-04"

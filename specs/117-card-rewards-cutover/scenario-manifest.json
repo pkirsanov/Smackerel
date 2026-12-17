@@ -5,13 +5,13 @@
   "feature": "117-card-rewards-cutover",
   "featureDir": "specs/117-card-rewards-cutover",
   "scenarioIdPattern": "SCN-117-[A-Z][0-9][0-9]",
-  "totalScenarios": 16,
+  "totalScenarios": 19,
   "generatedBy": "bubbles.plan",
   "generatedAt": "2026-12-15T22:16:00Z",
   "mode": "product-to-planning",
   "statusCeiling": "specs_hardened",
   "releaseTrain": "next",
-  "note": "Planning-only manifest written by bubbles.plan. Every scenario is planned; NONE has been executed. 14 scenarios originate in spec.md section 7; SCN-117-015 (invite admin re-home) and SCN-117-016 (calendar delivery as an effect) are PLANNING-ADDED and flagged `planningAdded: true` (F-PLAN-ADD-01). Scopes 07 to 12 are blocked (see `blockedBy` per entry). Test paths marked apps/card-rewards are in the app repository whose location is the SST value apps.repo_path (F-PLAN-117-01). linkedTests and evidenceRefs are empty because no test file exists. Scenario ids use the letter-grouped form of spec.md and so this manifest uses the schemaVersion 1 envelope (F-PLAN-TRACE-01 in report.md).",
+  "note": "Planning-only manifest written by bubbles.plan. Every scenario is planned; NONE has been executed. 14 scenarios originate in spec.md section 7; SCN-117-015 (invite admin re-home) and SCN-117-016 (calendar delivery as an effect) are PLANNING-ADDED and flagged `planningAdded: true` (F-PLAN-ADD-01). Scopes 07 to 12 are blocked (see `blockedBy` per entry). Test paths marked apps/card-rewards are in the app repository whose location is the SST value apps.repo_path (F-PLAN-117-01). linkedTests and evidenceRefs are empty because no test file exists. Scenario ids use the letter-grouped form of spec.md and so this manifest uses the schemaVersion 1 envelope (F-PLAN-TRACE-01 in report.md). Amended 2026-12-17 by bubbles.plan: SCN-117-017 (SCOPE-07), SCN-117-018 (SCOPE-03) and SCN-117-019 (SCOPE-12) added from spec.md (2026-12-16); SCN-117-008 and SCN-117-011 mirror the amended text; SCOPE-08 is renamed and no longer blocked (F-117-EXTRACT-01 resolved).",
   "scenarios": [
     {
       "scenarioId": "SCN-117-015",
@@ -429,15 +429,15 @@
       "scopeId": "SCOPE-07",
       "scopeName": "Activation as a queued action from a first-party control",
       "title": "Activation approval in the shell",
-      "origin": "spec.md section 7",
+      "origin": "spec.md section 7 (text amended in spec.md 2026-12-16; mirrored 2026-12-17)",
       "behaviorClass": "functional",
       "changeType": "add",
       "status": "planned",
       "requiredTestType": "e2e-ui",
       "regressionRequired": true,
       "given": "Given an offer that requires activation and is not activated",
-      "when": "When the owner taps activate and approves in the shell's confirmation",
-      "then": "Then the offer record is marked activated by an approved proposal And a receipt is shown And nothing is sent to any card issuer",
+      "when": "When the owner taps \"record activation\" and approves in the shell's confirmation",
+      "then": "Then the offer's activation state becomes activation_recorded by an approved offer.record_activation proposal And the state carries the proposal id, decision, receipt and time And a receipt is shown And nothing is sent to any card issuer",
       "behaviorTraits": [
         "user-visible-ui"
       ],
@@ -563,16 +563,16 @@
     {
       "scenarioId": "SCN-117-011",
       "scopeId": "SCOPE-08",
-      "scopeName": "Port the extractor and the cron triggers",
+      "scopeName": "Card-rewards sources and ladders over spec 118",
       "title": "Extraction is schema-bound",
-      "origin": "spec.md section 7",
+      "origin": "spec.md section 7 (text amended in spec.md 2026-12-16; mirrored 2026-12-17)",
       "behaviorClass": "functional",
       "changeType": "add",
       "status": "planned",
       "requiredTestType": "integration",
       "regressionRequired": true,
-      "given": "Given an offer email processed by the extractor",
-      "when": "When the model output fails the schema",
+      "given": "Given an observed artifact from a spec 118 source (a changed issuer page, or allowlisted promo mail) processed by spec 115's extraction ladder",
+      "when": "When the parser returns no_match and the model output fails the schema",
       "then": "Then no offer record is written and the run records the failure",
       "behaviorTraits": [
         "degraded-state"
@@ -599,11 +599,13 @@
       "linkedTests": [],
       "evidenceRefs": [],
       "tracesTo": [
+        "D-117-13",
+        "P-EXTRACT",
         "R-117-10",
-        "P-EXTRACT"
+        "R-117-18"
       ],
-      "scopeStatus": "Blocked",
-      "blockedBy": "`[OWNER:F-117-EXTRACT-01]` the owner has not confirmed that a model extractor is acceptable under \"no agent\"; spec 115 SCOPE-06 is `Blocked` on the same item."
+      "scopeStatus": "Not Started",
+      "blockedBy": null
     },
     {
       "scenarioId": "SCN-117-016",
@@ -656,14 +658,14 @@
       "scopeId": "SCOPE-10",
       "scopeName": "Rendered wallet from a second machine",
       "title": "The wallet is visible from another machine",
-      "origin": "spec.md section 7",
+      "origin": "spec.md section 7 (text amended in spec.md 2026-12-16; mirrored 2026-12-17)",
       "behaviorClass": "functional",
       "changeType": "add",
       "status": "planned",
       "requiredTestType": "e2e-ui",
       "regressionRequired": true,
       "given": "Given the shell with a pinned Ozhiva release",
-      "when": "When the owner opens it from a second machine on the tailnet",
+      "when": "When the owner opens it from a second machine over the first deployment's network (the tailnet on the owner's deploy host)",
       "then": "Then the card-rewards wallet is shown from migrated records",
       "behaviorTraits": [
         "user-visible-ui",
@@ -743,6 +745,147 @@
         "R-117-12",
         "R-117-13",
         "SCN-117-013"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "`[REL]` and `[OWNER]` through scope 11 (no acceptance record can exist before the rendered journey is accepted). `[OWNER:F-PLAN-117-02]` where the invite-admin link lives once `/cards/admin` is gone. Also `[OWNER:F-117-CAL-01]` through scope 09."
+    },
+    {
+      "scenarioId": "SCN-117-018",
+      "scopeId": "SCOPE-03",
+      "scopeName": "Backup gate and data migration with report",
+      "title": "Migrated activations are recorded, not confirmed",
+      "origin": "spec.md section 7 (added 2026-12-16)",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given an old offer row with ActivationRequired true and Activated true",
+      "when": "When the migration runs",
+      "then": "Then the offer's state is activation_recorded with provenance \"migrated\" And no offer is in state activation_confirmed",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/cards_migration_activation_test.go",
+          "title": "TestCardsMigration_ActivatedMapsToRecordedWithMigratedProvenance",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-117-16",
+        "D-117-10"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-117-017",
+      "scopeId": "SCOPE-07",
+      "scopeName": "Activation as a queued action from a first-party control",
+      "title": "The confirmation says what activation means",
+      "origin": "spec.md section 7 (added 2026-12-16)",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "e2e-ui",
+      "regressionRequired": true,
+      "given": "Given an offer in state required_not_activated",
+      "when": "When the owner opens the confirmation for offer.record_activation",
+      "then": "Then the page says \"This records that you activated the offer at <issuer>. Smackerel does not contact the issuer.\" And the issuer's activation link is shown when the offer's source carries one",
+      "behaviorTraits": [
+        "user-visible-ui"
+      ],
+      "obligations": [
+        {
+          "trait": "user-visible-ui",
+          "requiredProof": "Visible or accessibility-tree assertion on the current production route."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-route",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "visible-ui",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "web/pwa/tests/shell_cards_activation_confirm.spec.ts",
+          "title": "record activation confirmation states Smackerel does not contact the issuer",
+          "type": "e2e-ui"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-117-17",
+        "D-117-11"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "`[AUTH]` the decision route needs per-user session authentication and the mutation guard (spec 116 SCOPE-09, BUG-070-001 `blocked`). Interim use of the shared-token session is not approved and not planned."
+    },
+    {
+      "scenarioId": "SCN-117-019",
+      "scopeId": "SCOPE-12",
+      "scopeName": "Delete the bespoke implementation",
+      "title": "Deletion of the bespoke connector waits for spec 118",
+      "origin": "spec.md section 7 (added 2026-12-16)",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given parity is accepted And no spec 118 source has replaced the card-rewards connector",
+      "when": "When the deletion step runs",
+      "then": "Then internal/connector/cardrewards is not deleted And the deletion report names spec 118 as the blocker",
+      "behaviorTraits": [
+        "mutable-state",
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        },
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/cards_connector_gate_test.go",
+          "title": "TestCardsDeletion_ConnectorKeptUntilSpec118SourcesReplaceIt",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-117-12",
+        "R-117-18",
+        "D-117-14"
       ],
       "scopeStatus": "Blocked",
       "blockedBy": "`[REL]` and `[OWNER]` through scope 11 (no acceptance record can exist before the rendered journey is accepted). `[OWNER:F-PLAN-117-02]` where the invite-admin link lives once `/cards/admin` is gone. Also `[OWNER:F-117-CAL-01]` through scope 09."

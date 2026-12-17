@@ -9,6 +9,8 @@ Planning record only. Nothing here is execution evidence: no product code was wr
 - Planning run: 2026-12-15T22:16:39Z. An earlier planning attempt was cut off by a rate limit before writing anything.
 - Blocked scopes and what blocks them: SCOPE-06 ['OWNER:F-115-EXTRACT-01']; SCOPE-10 ['111', 'OWNER:F-115-EXTRACT-01'].
 
+- **Amended 2026-12-17** by `bubbles.plan` (planning only, status unchanged): scopes now 15 (1 Blocked, 14 Not Started); scenarios in the manifest now 20. Added: SCOPE-11 to SCOPE-15. See PR-16 and the 2026-12-17 guard rows below.
+
 ## Authorship
 
 | Artifact | Author | Note |
@@ -80,6 +82,10 @@ Packages with no HTTP surface get a `integration` row against the live test stac
 
 The framework baseline is checked items; these checklists are left UNCHECKED because nothing is built or accepted. Nothing was pre-checked.
 
+### PR-16 2026-12-16 additions (planned 2026-12-17)
+
+Spec and design were amended on 2026-12-16 (commit `5bfb457d`). Scopes 11 to 15 added for D-115-11 to D-115-15 (parser rung, model rung and cache, budgets and deferrals, `observed.changed` and `source.failing` dispatcher, bounded `agent.wake` ledger), placed after the proof and outside it. The `[OWNER:F-115-EXTRACT-01]` blocker is removed from SCOPE-06 and SCOPE-10 (owner decision 2). SCN-115-015 to SCN-115-020 mapped (SCOPE-11: 016; SCOPE-12: 015, 017; SCOPE-13: 019; SCOPE-15: 018, 020). OD-115-5 and F-PLAN-115-01 closed by SCOPE-14; OD-115-7 added. The runtime `remote` for `high` refusal moved from SCOPE-10 to SCOPE-12 (the tier no longer waits for spec 111).
+
 ## Planning Findings
 
 - **F-PLAN-TRACE-01**: Scenario ids use a letter group (SCN-114-001). `traceability-guard.sh` and `scenario-obligation-lint.sh` both reject them against `^SCN-[A-Z0-9]+(?:-[A-Z0-9]+)*-[0-9]+$` (id must end in digits). Ids are analyst-owned and are used by 109 to 112 style packets elsewhere, so they were kept. The manifest uses schemaVersion 1, which the guard parses (spec 111's schemaVersion 3 is not parsed). Needs an analyst or tooling decision.
@@ -113,6 +119,16 @@ Run from the repository root, one guard at a time, with bash 3.2 (the only bash 
 Repo-level guards, run once from the repository root (not per packet): `release-train-guard.sh` exit 1, ENVIRONMENT: `yq is required`. `planning-workflow-chain-guard.sh` exit 1, ENVIRONMENT: `line 184: ${value,,}: bad substitution` (needs bash 4; only bash 3.2 is installed), with G091 violations about the canonical chain text in the repo's own prompt files, unrelated to these packets.
 
 Real defects found and fixed during planning: missing `report.md`; scope heading shape; Test Plan header shape; expand dependency of SCOPE-08 and SCOPE-09 in 117. No real defect is left open in the artifacts. The open items are the expected planning-only failures above, the id-pattern finding, and the environment failures.
+### Guard Run Record, 2026-12-17 amendment
+
+Run from the repository root after this pass's edits. PyYAML is now available in this environment, so the earlier `PD12-AUTHORITY-UNAVAILABLE` environment failure no longer appears.
+
+| Guard | Exit | Reading |
+|---|---|---|
+| `artifact-lint.sh specs/115-app-runtime` | 0 | `Artifact lint PASSED.` |
+| `traceability-guard.sh specs/115-app-runtime` | 1 | RESULT: FAILED (23 failures, 0 warnings): 20 x `mapped row references no existing concrete test file` (EXPECTED planning-only), 1 x `evidenceRefs for only 0 of 20` (EXPECTED planning-only), 2 x `has no Gherkin scenarios to trace` (SCOPE-10 and SCOPE-14, requirement-traced by design of the plan). No other failure. |
+| `scenario-obligation-lint.sh specs/115-app-runtime` | 0 | `OK`: 20 scenarios with a coherent derived obligation matrix. The scenario ids now pass the id pattern, so F-PLAN-TRACE-01 no longer blocks this lint. |
+
 ## Completion Statement
 
 Planning artifacts are written. The packet is not implemented, not validated and not certified. Next owner: bubbles.workflow decides whether to run implementation for the scopes that need no external input (those marked Not Started) and routes the Blocked ones to their owners.

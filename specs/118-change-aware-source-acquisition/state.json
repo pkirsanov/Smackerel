@@ -1,0 +1,291 @@
+{
+  "version": 3,
+  "feature": "118-change-aware-source-acquisition",
+  "specDir": "specs/118-change-aware-source-acquisition",
+  "title": "Change-Aware Source Acquisition",
+  "status": "not_started",
+  "workflowMode": "product-to-planning",
+  "releaseTrain": "next",
+  "releaseTrainNote": "Proposed by bubbles.analyst following the 114-117 convention; assignment is owned by bubbles.train.",
+  "flagsIntroduced": [],
+  "flagsIntroducedNote": "EMPTY by design: a flag needs bundle entries owned by bubbles.train (routed as F-118-FLAG-01 in spec.md).",
+  "createdAt": "2026-12-16T00:00:00Z",
+  "lastUpdatedAt": "2026-12-17T00:00:00Z",
+  "planningOnly": true,
+  "planningOnlyJustification": "Requirements authoring only (bubbles.analyst, 2026-12-16, owner decision 2). No source file changed and no test run. design.md, scopes.md, report.md and uservalidation.md are not yet authored; design and plan agents follow. 2026-12-17: bubbles.plan wrote scopes.md, scenario-manifest.json, report.md and uservalidation.md; status unchanged.",
+  "linkedImplementationSpec": null,
+  "plannedFixWorkflowMode": "full-delivery",
+  "execution": {
+    "activeAgent": "bubbles.plan",
+    "workflowMode": "product-to-planning",
+    "statusCeiling": "specs_hardened",
+    "currentPhase": "plan",
+    "completedPhases": [],
+    "completedScopes": [],
+    "totalScopes": 11,
+    "runStartedAt": "2026-12-17T00:00:00Z",
+    "statusBefore": "not_started",
+    "statusAfter": "not_started",
+    "scopeLayout": "single-file"
+  },
+  "certification": {
+    "status": "not_started",
+    "certifiedBy": null,
+    "certifiedAt": null,
+    "ceilingReached": null,
+    "evidenceComplete": false,
+    "certifiedCompletedPhases": [],
+    "completedScopes": [],
+    "scopeProgress": [],
+    "lockdownState": {
+      "active": false,
+      "lockedScenarioIds": []
+    }
+  },
+  "transitionRequests": [],
+  "reworkQueue": [],
+  "executionHistory": [],
+  "executionHistoryNote": "Invoked by bubbles.workflow; the workflow agent records the executionHistory entry for this run.",
+  "policySnapshot": {
+    "source": ".specify/memory/bubbles.config.json",
+    "capturedAt": "2026-12-16T00:00:00Z",
+    "workflowMode": "product-to-planning",
+    "workflowModeSource": "operator-directive",
+    "statusCeiling": "specs_hardened",
+    "sourceEditsPermitted": false,
+    "sourceEditLockout": {
+      "mode": "on",
+      "gate": "G073",
+      "source": "workflow-mode-constraint"
+    },
+    "grill": {
+      "mode": "off",
+      "source": "repo-default"
+    },
+    "tdd": {
+      "mode": "scenario-first",
+      "source": "repo-default"
+    },
+    "autoCommit": {
+      "mode": "off",
+      "source": "repo-default"
+    },
+    "lockdown": {
+      "mode": "off",
+      "source": "repo-default"
+    },
+    "regression": {
+      "mode": "protected-scenarios",
+      "source": "repo-default"
+    },
+    "validation": {
+      "mode": "certification-required",
+      "source": "repo-default"
+    },
+    "evidenceRequired": false,
+    "testCategories": [
+      "unit",
+      "integration",
+      "e2e-api",
+      "stress"
+    ],
+    "canonicalCommands": {
+      "unit": "./smackerel.sh test unit",
+      "integration": "./smackerel.sh test integration",
+      "e2e-api": "./smackerel.sh test e2e",
+      "stress": "./smackerel.sh test stress",
+      "check": "./smackerel.sh check",
+      "lint": "./smackerel.sh lint",
+      "format": "./smackerel.sh format --check",
+      "configGenerate": "./smackerel.sh config generate"
+    },
+    "gates": [
+      "G025",
+      "G073",
+      "G110",
+      "G111",
+      "G115"
+    ]
+  },
+  "scopes": [
+    {
+      "id": "SCOPE-01",
+      "name": "Observed store, ledger and outbox",
+      "status": "Not Started",
+      "dependsOn": [],
+      "foundation": true,
+      "testPlanRows": 4,
+      "scenarios": [],
+      "blockedBy": [],
+      "crossPacketDependsOn": "none"
+    },
+    {
+      "id": "SCOPE-02",
+      "name": "Fetcher with dial-time guard, redirects and conditional GET",
+      "status": "Not Started",
+      "dependsOn": [
+        "SCOPE-01"
+      ],
+      "foundation": false,
+      "testPlanRows": 5,
+      "scenarios": [
+        "SCN-118-012",
+        "SCN-118-002",
+        "SCN-118-005"
+      ],
+      "blockedBy": [],
+      "crossPacketDependsOn": "none"
+    },
+    {
+      "id": "SCOPE-03",
+      "name": "norm/1, redaction and the page source end to end",
+      "status": "Not Started",
+      "dependsOn": [
+        "SCOPE-01",
+        "SCOPE-02"
+      ],
+      "foundation": false,
+      "testPlanRows": 4,
+      "scenarios": [
+        "SCN-118-001",
+        "SCN-118-003"
+      ],
+      "blockedBy": [],
+      "crossPacketDependsOn": "none"
+    },
+    {
+      "id": "SCOPE-04",
+      "name": "Scheduler, failure state and source.failing",
+      "status": "Not Started",
+      "dependsOn": [
+        "SCOPE-03"
+      ],
+      "foundation": false,
+      "testPlanRows": 3,
+      "scenarios": [
+        "SCN-118-004",
+        "SCN-118-016"
+      ],
+      "blockedBy": [],
+      "crossPacketDependsOn": "none"
+    },
+    {
+      "id": "SCOPE-05",
+      "name": "Feed source",
+      "status": "Not Started",
+      "dependsOn": [
+        "SCOPE-03"
+      ],
+      "foundation": false,
+      "testPlanRows": 2,
+      "scenarios": [
+        "SCN-118-006"
+      ],
+      "blockedBy": [],
+      "crossPacketDependsOn": "none"
+    },
+    {
+      "id": "SCOPE-06",
+      "name": "Mail sources over the corpus email connector (MailTap)",
+      "status": "Not Started",
+      "dependsOn": [
+        "SCOPE-03"
+      ],
+      "foundation": false,
+      "testPlanRows": 2,
+      "scenarios": [
+        "SCN-118-007"
+      ],
+      "blockedBy": [],
+      "crossPacketDependsOn": "none"
+    },
+    {
+      "id": "SCOPE-07",
+      "name": "Capture routes",
+      "status": "Not Started",
+      "dependsOn": [
+        "SCOPE-03"
+      ],
+      "foundation": false,
+      "testPlanRows": 4,
+      "scenarios": [
+        "SCN-118-008",
+        "SCN-118-009"
+      ],
+      "blockedBy": [],
+      "crossPacketDependsOn": "none"
+    },
+    {
+      "id": "SCOPE-08",
+      "name": "chrome-bridge capture popup and capture token",
+      "status": "Not Started",
+      "dependsOn": [
+        "SCOPE-07"
+      ],
+      "foundation": false,
+      "testPlanRows": 3,
+      "scenarios": [
+        "SCN-118-013"
+      ],
+      "blockedBy": [],
+      "crossPacketDependsOn": "none"
+    },
+    {
+      "id": "SCOPE-09",
+      "name": "Shell pages: captures due, Sources, skip",
+      "status": "Blocked",
+      "dependsOn": [
+        "SCOPE-04",
+        "SCOPE-07"
+      ],
+      "foundation": false,
+      "testPlanRows": 4,
+      "scenarios": [
+        "SCN-118-010",
+        "SCN-118-014",
+        "SCN-118-015"
+      ],
+      "blockedBy": [
+        "AUTH"
+      ],
+      "crossPacketDependsOn": "spec 116 SCOPE-07, SCOPE-09; spec 115 SCOPE-13, SCOPE-15"
+    },
+    {
+      "id": "SCOPE-10",
+      "name": "Acquisition CLI and the ledger read",
+      "status": "Not Started",
+      "dependsOn": [
+        "SCOPE-03"
+      ],
+      "foundation": false,
+      "testPlanRows": 2,
+      "scenarios": [
+        "SCN-118-011"
+      ],
+      "blockedBy": [],
+      "crossPacketDependsOn": "none"
+    },
+    {
+      "id": "SCOPE-11",
+      "name": "Card-rewards source declarations in parallel running",
+      "status": "Blocked",
+      "dependsOn": [
+        "SCOPE-03",
+        "SCOPE-04",
+        "SCOPE-05",
+        "SCOPE-06",
+        "SCOPE-07",
+        "SCOPE-08"
+      ],
+      "foundation": false,
+      "testPlanRows": 2,
+      "scenarios": [],
+      "blockedBy": [
+        "OWNER:OD-118-4",
+        "DEPLOY"
+      ],
+      "crossPacketDependsOn": "spec 115 SCOPE-02, SCOPE-05, SCOPE-11; spec 117 SCOPE-04"
+    }
+  ],
+  "scopesNote": "Planning fields written by bubbles.plan on 2026-12-17. Status values mirror scopes.md; no scope has started."
+}

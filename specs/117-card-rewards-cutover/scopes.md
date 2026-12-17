@@ -3,10 +3,13 @@
 > **Packet status:** `not_started` · **Workflow mode:** `product-to-planning` · **Release train:** `next` (proposed; owned by `bubbles.train`)
 > **Owner of this artifact:** `bubbles.plan` · **Authored:** 2026-12-15 (planning only; no source, test or config file was changed)
 > **Inputs read:** [spec.md](spec.md) (`bubbles.analyst`), [design.md](design.md) (`bubbles.design`, pass of 2026-12-15 at commit `d200fde5`), `state.json`.
+> **Amended:** 2026-12-17 by `bubbles.plan` for the 2026-12-16 spec and design additions (D-117-10 to D-117-14, SCN-117-017 to SCN-117-019; inputs at commit `5bfb457d`). SCOPE-03 writes the activation object, SCOPE-07 is `offer.record_activation`, SCOPE-08 becomes card-rewards sources and ladders over spec 118, SCOPE-12 gains the spec 118 connector gate.
 
 ## What This File Is, And Is Not
 
 This plan converts [spec.md](spec.md) and [design.md](design.md) into twelve scopes and is the platform cutover packet for card rewards (constitution amendment: apps carry no spec packets). It follows **expand, migrate, contract**: scopes 01 to 03 add the new form beside the old, scopes 04 to 11 move journeys and consumers onto it, scope 12 removes the old form last and depends on all of them. Scopes 01 to 06 need neither an owner decision nor an Ozhiva release nor browser authentication, though they need the unblocked parts of specs 114, 115 and 116. Scopes 07 to 12 are blocked as stated per scope. **Plainly: the v1 browser demo (the rendered wallet from a second machine, scope 10) and therefore acceptance and deletion cannot complete until an Ozhiva release exists.**
+
+**2026-12-17 amendment.** The owner resolved F-117-EXTRACT-01 (and with it OD-117-5) and F-117-ACTIV-01 on 2026-12-16 (owner decisions 2 and 3, design delegated; the verbatim answers are quoted once in `design.md`). Activation now means an owner attestation recorded through `offer.record_activation`, with migrated activations kept as `activation_recorded` and provenance `migrated` (D-117-10 to D-117-12). Extraction runs over spec 118 sources and spec 115's ladder (D-117-13), so SCOPE-08 is no longer owner-blocked; it is on the app-1 path, not the v1 demo path. Deleting the bespoke connector waits for spec 118 evidence (D-117-14, SCN-117-019).
 
 Every Definition-of-Done item below is **unchecked**. No scope has started. No evidence block exists because no scope has run. Every path in a Test Plan row is a **proposed** location taken from `design.md` or derived from repository conventions; **no listed test file exists yet**, and `scenario-manifest.json` therefore carries empty `linkedTests`. Status words follow the repository convention `Not Started` / `In Progress` / `Done` / `Blocked`. Only `Not Started` and `Blocked` appear here.
 
@@ -18,7 +21,7 @@ Every Definition-of-Done item below is **unchecked**. No scope has started. No e
 | `[AUTH]` | Needs per-user session authentication and the mutation trust guard mounted (BUG-070-001, status `blocked`). |
 | `[111]` | Needs delivery of spec 111 (corpus portability and sensitivity). |
 | `[OWNER:id]` | Needs a decision that only the owner can make. The id names the open item. |
-| `[PLAT:n]` | Needs a scope of another Smackerel platform packet (114 to 117) that is itself not yet done. Listed under `Depends On`, not treated as an external blocker. |
+| `[PLAT:n]` | Needs a scope of another Smackerel platform packet (114 to 118) that is itself not yet done. Listed under `Depends On`, not treated as an external blocker. |
 
 **Ordering rule used here.** Scope numbers are execution priority: work that needs neither owner input nor an Ozhiva release comes first. Gating is by the `Depends On` edges, not by number alone. A `Blocked` scope does not hold up a later scope unless that later scope lists it under `Depends On`. This relaxes the strictly linear 'N waits for N-1' rule on purpose, so unblocked work is not parked behind blocked work. Recorded in `report.md` (reconciliation PR-02).
 
@@ -28,12 +31,12 @@ Every Definition-of-Done item below is **unchecked**. No scope has started. No e
 
 1. **SCOPE-01 Re-home the registration-invite admin** (Not Started): move `/admin/invites` (spec 093) off the card-rewards web handler to a first-party handler, before anything is deleted.
 2. **SCOPE-02 Capture the ParitySet goldens from the old code** (Not Started): run the old code once on the recorded inputs and keep the outputs as app tests that survive deletion.
-3. **SCOPE-03 Backup gate and data migration with report** (Not Started): `./smackerel.sh cards migrate-to-records`: refuse without a fresh verified backup, map the ten tables to records, report per table, seal a snapshot.
+3. **SCOPE-03 Backup gate and data migration with report** (Not Started): `./smackerel.sh cards migrate-to-records`: refuse without a fresh verified backup, map the ten tables to records (offers carry the `activation` object, `activation_url` and a null `activation_deadline`), report per table, seal a snapshot.
 4. **SCOPE-04 Port the optimizer, recommender, reconciler and calendar identities** (Not Started): author the card-rewards app functions and run them on the sealed snapshot against the goldens.
 5. **SCOPE-05 Parallel running: differences view and rollback** (Not Started): read-only record-versus-table differences page in the shell; disabling the app returns to the old pages with no write to old tables.
 6. **SCOPE-06 Deletion refusal guard and acceptance-record plumbing** (Not Started): build the deletion command so it refuses without an acceptance record; no deletion happens in this scope.
-7. **SCOPE-07 Activation as a queued action from a first-party control** (Blocked): declared `activate-offer` action of class `self`; a first-party control prepares the proposal; approval sets `activated` by an approved proposal.
-8. **SCOPE-08 Port the extractor and the cron triggers** (Blocked): port rotating-category extraction as a schema-bound extractor with recorded input and output; cron triggers move into the manifest.
+7. **SCOPE-07 Activation as a queued action from a first-party control** (Blocked): declared `offer.record_activation` action of class `self`, never auto-approved; a first-party control prepares the proposal; approval records `activation_recorded` with the proposal, decision and receipt ids.
+8. **SCOPE-08 Card-rewards sources and ladders over spec 118** (Not Started; renamed 2026-12-17, was "Port the extractor and the cron triggers"): card-rewards inputs are spec 118 sources; extraction runs through spec 115's ladder; the monthly recommendation stays a cron trigger and the daily scrape becomes `observed.changed` triggers.
 9. **SCOPE-09 Calendar delivery as an app effect** (Blocked): request calendar events as effects and deliver them through the platform effect executor with the old stable identifiers.
 10. **SCOPE-10 Rendered wallet from a second machine** (Blocked): show the wallet rendered by the pinned Ozhiva release in a browser on another machine; rerun activation through a rendered control.
 11. **SCOPE-11 Owner acceptance record** (Blocked): the owner reviews the migration report and parity comparison and accepts or rejects in the shell.
@@ -44,8 +47,10 @@ Every Definition-of-Done item below is **unchecked**. No scope has started. No e
 ```text
 namespace: app.card-rewards ; collections: catalog, runs, wallet_cards, offers, selections, bonuses, rotation_observations, rotation_current, category_aliases, recommendations
 platform collections: platform.migrations/reports, platform.cutover/acceptance
-app functions: optimize, recommend, reconcile, calendar_events, render_wallet, apply_activate_offer
-action: activate-offer { offer_id: string, expected_version: int } class self
+app functions: optimize, recommend, reconcile, calendar_events, render_wallet, apply_record_activation
+action: offer.record_activation { offer_id: string, expected_version: int } class self (renamed 2026-12-17; was activate-offer); function apply_record_activation(args, snapshot, exec_context)
+offers record (2026-12-17): activation {state: not_required | required_not_activated | activation_recorded | activation_confirmed (reserved), provenance: migrated | approved_proposal | null, recorded_at, proposal_id, decision_id, receipt_id, evidence_ref (reserved)} | activation_url | activation_url_ref {source_id, artifact_digest} | activation_deadline | activation_opens_on
+manifest (2026-12-17): sources[] (spec 118), extraction_ladders[] and budgets (spec 115), issuers[].link_domains (D-117-11)
 CLI: ./smackerel.sh cards migrate-to-records | cards delete-legacy (names final at delivery)
 SST: cards_cutover.backup_max_age_s
 ```
@@ -65,16 +70,16 @@ SST: cards_cutover.backup_max_age_s
 |---|---|---|---|---|---|
 | SCOPE-01 | Re-home the registration-invite admin | Not Started | none (root scope; needs no other platform packet) | - | `SCN-117-015` |
 | SCOPE-02 | Capture the ParitySet goldens from the old code | Not Started | none (root scope; reads old code and `internal/cardrewards/testdata/ccmanager` only) | - | none (requirement-traced) |
-| SCOPE-03 | Backup gate and data migration with report | Not Started | spec 114 SCOPE-01 to SCOPE-06 `[PLAT:114]` | - | `SCN-117-001`, `SCN-117-002`, `SCN-117-003` |
+| SCOPE-03 | Backup gate and data migration with report | Not Started | spec 114 SCOPE-01 to SCOPE-06 `[PLAT:114]` | - | `SCN-117-001`, `SCN-117-002`, `SCN-117-003`, `SCN-117-018` |
 | SCOPE-04 | Port the optimizer, recommender, reconciler and calendar identities | Not Started | SCOPE-02, SCOPE-03; spec 115 SCOPE-01 (proof passed), SCOPE-02 to SCOPE-05, SCOPE-09 `[PLAT:115]` | - | `SCN-117-004`, `SCN-117-005`, `SCN-117-006` |
 | SCOPE-05 | Parallel running: differences view and rollback | Not Started | SCOPE-03, SCOPE-04; spec 116 SCOPE-07 `[PLAT:116]` | - | `SCN-117-014` |
 | SCOPE-06 | Deletion refusal guard and acceptance-record plumbing | Not Started | SCOPE-03; spec 114 SCOPE-03 `[PLAT:114]` | - | `SCN-117-012` |
-| SCOPE-07 | Activation as a queued action from a first-party control | Blocked | SCOPE-03, SCOPE-04; spec 116 SCOPE-03, SCOPE-09 `[PLAT:116]`; spec 115 SCOPE-09 | `[AUTH]` the decision route needs per-user session authentication and the mutation guard (spec 116 SCOPE-09, BUG-070-001 `blocked`). Interim use of the shared-token session is not approved and not planned. | `SCN-117-008`, `SCN-117-009`, `SCN-117-010` |
-| SCOPE-08 | Port the extractor and the cron triggers | Blocked | SCOPE-03, SCOPE-04; spec 115 SCOPE-06, SCOPE-07 `[PLAT:115]` | `[OWNER:F-117-EXTRACT-01]` the owner has not confirmed that a model extractor is acceptable under "no agent"; spec 115 SCOPE-06 is `Blocked` on the same item. | `SCN-117-011` |
+| SCOPE-07 | Activation as a queued action from a first-party control | Blocked | SCOPE-03, SCOPE-04; spec 116 SCOPE-03, SCOPE-09 `[PLAT:116]`; spec 115 SCOPE-09 | `[AUTH]` the decision route needs per-user session authentication and the mutation guard (spec 116 SCOPE-09, BUG-070-001 `blocked`). Interim use of the shared-token session is not approved and not planned. | `SCN-117-008`, `SCN-117-009`, `SCN-117-010`, `SCN-117-017` |
+| SCOPE-08 | Card-rewards sources and ladders over spec 118 | Not Started | SCOPE-03, SCOPE-04; spec 115 SCOPE-06, SCOPE-07, SCOPE-11 to SCOPE-15 `[PLAT:115]`; spec 118 SCOPE-03 to SCOPE-08 `[PLAT:118]` | - (the former `[OWNER:F-117-EXTRACT-01]` blocker is resolved: owner decision 2, 2026-12-16) | `SCN-117-011` |
 | SCOPE-09 | Calendar delivery as an app effect | Blocked | SCOPE-03, SCOPE-04; spec 116 SCOPE-04 (effect executor) `[PLAT:116]`; spec 115 SCOPE-03 | `[OWNER:F-117-CAL-01]` the effect class (`self` with an auto-approve policy, `self` queued every month, or `outbound`) is the owner's decision. It also decides the promotion path: spec 115 interim promotion allows only apps with no `outbound` action, so an `outbound` class defers promotion of the version carrying the effect to spec 116 SCOPE-10, or the effect ships disabled and the old code keeps calendar delivery (which keeps part of `internal/cardrewards` alive and blocks scope 12). Not decided here. | `SCN-117-016` |
 | SCOPE-10 | Rendered wallet from a second machine | Blocked | SCOPE-03, SCOPE-04, SCOPE-07; spec 116 SCOPE-13, SCOPE-14 `[PLAT:116]` | `[REL]` a published Ozhiva release (X1 host kit in a published release; X2 a published release, which needs Ozhiva 025 findings closed, 031, 027 and owner inputs HC-1 to HC-7 and HC-9). Also Ozhiva spec 028 Scopes 6 and 7 through FR-030-009 (spec 116 SCOPE-14). A test-key candidate is not a release. `[OWNER:OD-117-4]` after the release operation inventory is read: whether a surface can collect text; if not, data entry stays in first-party forms. | `SCN-117-007` |
 | SCOPE-11 | Owner acceptance record | Blocked | SCOPE-03, SCOPE-05, SCOPE-06, SCOPE-07, SCOPE-08, SCOPE-09, SCOPE-10 | `[REL]` the rendered journey is part of what the owner accepts and cannot be accepted before spec 116 rendering exists; `[OWNER:acceptance]` only the owner can accept parity; `[AUTH]` the acceptance is an approved queue action decided in the shell. | none (requirement-traced) |
-| SCOPE-12 | Delete the bespoke implementation | Blocked | SCOPE-01 to SCOPE-11 (every migrate scope; the contract step waits for all of them) | `[REL]` and `[OWNER]` through scope 11 (no acceptance record can exist before the rendered journey is accepted). `[OWNER:F-PLAN-117-02]` where the invite-admin link lives once `/cards/admin` is gone. Also `[OWNER:F-117-CAL-01]` through scope 09. | `SCN-117-013` |
+| SCOPE-12 | Delete the bespoke implementation | Blocked | SCOPE-01 to SCOPE-11 (every migrate scope; the contract step waits for all of them); spec 118 SCOPE-11 (connector gate evidence) `[PLAT:118]` | `[REL]` and `[OWNER]` through scope 11 (no acceptance record can exist before the rendered journey is accepted). `[OWNER:F-PLAN-117-02]` where the invite-admin link lives once `/cards/admin` is gone. Also `[OWNER:F-117-CAL-01]` through scope 09. The connector group alone also waits on spec 118 evidence (D-117-14). | `SCN-117-013`, `SCN-117-019` |
 
 ## Scope Dependency Graph
 
@@ -82,10 +87,10 @@ SST: cards_cutover.backup_max_age_s
 EXPAND   SCOPE-01 (invite re-home)   SCOPE-02 (goldens)   SCOPE-03 (backup gate, migration)
 MIGRATE  SCOPE-02,03 ─> SCOPE-04 (port, parity) ─> SCOPE-05 (parallel, rollback)
          SCOPE-03 ─> SCOPE-06 (deletion guard)
-         SCOPE-07 [Blocked: AUTH] activation     SCOPE-08 [Blocked: OWNER extractor]     SCOPE-09 [Blocked: OWNER calendar class]
+         SCOPE-07 [Blocked: AUTH] activation     SCOPE-08 (sources and ladders over 118 and 115)     SCOPE-09 [Blocked: OWNER calendar class]
          SCOPE-10 [Blocked: Ozhiva release] rendered wallet
          SCOPE-05..10 ─> SCOPE-11 [Blocked: release, owner, auth] acceptance record
-CONTRACT SCOPE-01..11 ─> SCOPE-12 [Blocked] deletion
+CONTRACT SCOPE-01..11 ─> SCOPE-12 [Blocked] deletion (connector group also needs spec 118 SCOPE-11 ledger evidence)
 ```
 
 ---
@@ -179,8 +184,8 @@ Scenario: SCN-117-015 — The invite admin survives removal of the card handler
 **Status:** Not Started
 **Depends On:** spec 114 SCOPE-01 to SCOPE-06 `[PLAT:114]`
 **Owner decisions pending (default used, not blocking a start):** OD-114-6 (exactness keyword for `rate` and `confidence`; last-writer protection for extracted-then-edited fields): if design rejects the default, this mapping is re-planned. OD-117-3 (freeze old writes at acceptance) is decided at acceptance, not here.
-**Requirements:** R-117-01, R-117-02, R-117-03, R-117-04, P-BACKUP, P-IDEMPOTENT
-**Scenarios:** SCN-117-001, SCN-117-002, SCN-117-003
+**Requirements:** R-117-01, R-117-02, R-117-03, R-117-04, R-117-16, P-BACKUP, P-IDEMPOTENT
+**Scenarios:** SCN-117-001, SCN-117-002, SCN-117-003, SCN-117-018
 **Surfaces:** `smackerel.sh` (`cards` passthrough, pattern at `smackerel.sh:858-873`), new migration job package, `config/smackerel.yaml` (`cards_cutover.backup_max_age_s`), spec 114 record store
 
 ### Use Cases (Gherkin)
@@ -210,6 +215,14 @@ Scenario: SCN-117-003 — Money stays exact
   Then every amount equals the source amount
 ```
 
+```gherkin
+Scenario: SCN-117-018 Migrated activations are recorded, not confirmed
+  Given an old offer row with ActivationRequired true and Activated true
+  When the migration runs
+  Then the offer's state is activation_recorded with provenance "migrated"
+    And no offer is in state activation_confirmed
+```
+
 ### Implementation Plan
 
 - Backup gate: refuse unless a backup younger than the SST threshold exists and `./smackerel.sh backup-restore-test` has passed for it (`smackerel.sh:877`, spec 048).
@@ -217,6 +230,7 @@ Scenario: SCN-117-003 — Money stays exact
 - References (`card_catalog_id`, `user_card_id`, `extraction_run_id`, `recommended_user_card_id`) are checked at migration; a dangling one is skipped and listed. The old `ON DELETE CASCADE` behaviour becomes app logic and is parity-tested.
 - Idempotence: compare the canonical digest of the new body with the latest `content_digest`; equal means no new version. Report per table (read, written, unchanged, skipped with reason), stored in `platform.migrations` `reports`; seal a snapshot and record its id; that snapshot is the input to every parity run.
 - No card number, credential or issuer login is stored; the migration copies only the mapped columns.
+- **Activation mapping (added 2026-12-17, D-117-10, R-117-16).** Each offer record carries the `activation` object: `activation_required = false` maps to `not_required` (a row that is also `activated = true` migrates with the report warning "activated flag on an offer that needs no activation; ignored"); `true, false` maps to `required_not_activated`; `true, true` maps to `activation_recorded` with provenance `migrated`, null `proposal_id`, `decision_id` and `receipt_id`, and `recorded_at` equal to the source row's `updated_at`. No migrated row is `activation_confirmed`. `activation_url` is null unless a later source supplies it; `activation_deadline` and `activation_opens_on` are null (the source table has no such column, `057_card_rewards.sql:73-91`).
 
 **Adversarial cases required**
 
@@ -231,12 +245,14 @@ Scenario: SCN-117-003 — Money stays exact
 | TP-03-02 | integration | `tests/integration/cards_migration_test.go` | **Regression:** SCN-117-002 — a second run on the same source adds no new version and leaves identical content digests; a migrated record altered by hand then re-migrated keeps its person-authored field. | `./smackerel.sh test integration` |
 | TP-03-03 | integration | `tests/integration/cards_migration_test.go` | **Regression:** SCN-117-003 — every `*_cents` value equals its source, including one at the integer boundary, and no stored body contains a float; `rate` and `confidence` are exact decimal strings. | `./smackerel.sh test integration` |
 | TP-03-04 | integration | `tests/integration/cards_migration_refusal_test.go` | The command refuses with no backup, a stale backup, or a backup that has not passed the restore test. | `./smackerel.sh test integration` |
+| TP-03-05 | integration | `tests/integration/cards_migration_activation_test.go` | **Regression:** SCN-117-018: each of the four `activation_required` and `activated` combinations maps as in design D-117-10; a `true, true` row becomes `activation_recorded` with provenance `migrated`, null proposal, decision and receipt ids and `recorded_at` equal to the source `updated_at`; no migrated offer is `activation_confirmed`; `activation_deadline` is null. | `./smackerel.sh test integration` |
 
 ### Definition of Done
 
 - [ ] SCN-117-001 — Every row is migrated or reported: every source row becomes a record or is reported with a reason and per-table counts reconcile. Its persistent regression test (`tests/integration/cards_migration_test.go`) fails before the change and passes after it, both runs recorded in `report.md`.
 - [ ] SCN-117-002 — Migration is repeatable: re-running the migration yields identical records and no duplicates. Its persistent regression test (`tests/integration/cards_migration_test.go`) fails before the change and passes after it, both runs recorded in `report.md`.
 - [ ] SCN-117-003 — Money stays exact: every amount equals its source amount and no float is stored. Its persistent regression test (`tests/integration/cards_migration_test.go`) fails before the change and passes after it, both runs recorded in `report.md`.
+- [ ] SCN-117-018 Migrated activations are recorded, not confirmed: migrated activations become `activation_recorded` with provenance `migrated` and none is `activation_confirmed`. Its persistent regression test (`tests/integration/cards_migration_activation_test.go`) fails before the change and passes after it, both runs recorded in `report.md`.
 - [ ] The command refuses with no backup, a stale backup, or an unverified backup, and the threshold comes from SST with no code default.
 - [ ] The adversarial cases listed above each have a passing test.
 - [ ] Broader regression suite passes with no previously green test broken: `./smackerel.sh test unit` and `./smackerel.sh test integration`.
@@ -390,10 +406,10 @@ Scenario: SCN-117-012 — Deletion waits for acceptance
 **Status:** Blocked
 **Depends On:** SCOPE-03, SCOPE-04; spec 116 SCOPE-03, SCOPE-09 `[PLAT:116]`; spec 115 SCOPE-09
 **Blocked by:** `[AUTH]` the decision route needs per-user session authentication and the mutation guard (spec 116 SCOPE-09, BUG-070-001 `blocked`). Interim use of the shared-token session is not approved and not planned.
-**Owner decisions pending (default used, not blocking a start):** OD-117-2 (which card actions auto-approve by owner policy; activation is queued), F-117-ACTIV-01 (v1 activation records Smackerel state only and does not act at the issuer; the owner still activates at the issuer), OD-117-4 (can a surface collect text; if not, data-entry journeys are first-party forms).
-**Requirements:** R-117-07, R-117-08
-**Scenarios:** SCN-117-008, SCN-117-009, SCN-117-010
-**Surfaces:** app action `activate-offer` and function `apply_activate_offer`, shell first-party control and queue (spec 116)
+**Owner decisions pending (default used, not blocking a start):** OD-117-2 (which card actions auto-approve by owner policy; `offer.record_activation` is never auto-approved), OD-117-4 (can a surface collect text; if not, data-entry journeys are first-party forms), OD-117-8 (PROPOSED: per wallet card and quarter offers for rotating-category activation after parity; not part of this scope). F-117-ACTIV-01 is **resolved** (owner decision 3, 2026-12-16): v1 approval records an owner attestation (`activation_recorded`) and does not act at the issuer.
+**Requirements:** R-117-07, R-117-08, R-117-16, R-117-17
+**Scenarios:** SCN-117-008, SCN-117-009, SCN-117-010, SCN-117-017
+**Surfaces:** app action `offer.record_activation` and function `apply_record_activation` (renamed 2026-12-17 from `activate-offer` and `apply_activate_offer`), shell first-party control, confirmation page and queue (spec 116), wallet row labels from spec.md "UI Wireframes"
 
 ### Use Cases (Gherkin)
 
@@ -402,8 +418,9 @@ Mirrored from [`spec.md`](spec.md) section 7, Given/When/Then unchanged, with th
 ```gherkin
 Scenario: SCN-117-008 — Activation approval in the shell
   Given an offer that requires activation and is not activated
-  When the owner taps activate and approves in the shell's confirmation
-  Then the offer record is marked activated by an approved proposal
+  When the owner taps "record activation" and approves in the shell's confirmation
+  Then the offer's activation state becomes activation_recorded by an approved offer.record_activation proposal
+    And the state carries the proposal id, decision, receipt and time
     And a receipt is shown
     And nothing is sent to any card issuer
 ```
@@ -422,9 +439,22 @@ Scenario: SCN-117-010 — No model needed for screens and approvals
   Then both work
 ```
 
+```gherkin
+Scenario: SCN-117-017 The confirmation says what activation means
+  Given an offer in state required_not_activated
+  When the owner opens the confirmation for offer.record_activation
+  Then the page says "This records that you activated the offer at <issuer>. Smackerel does not contact the issuer."
+    And the issuer's activation link is shown when the offer's source carries one
+```
+
+> 2026-12-17: SCN-117-008 mirrors the amended spec.md text (activation state `activation_recorded`, `offer.record_activation`). SCN-117-017 is new in spec.md.
+
 ### Implementation Plan
 
-- Action arguments `{offer_id, expected_version}` (strings and an integer only, so the canonical digest has no float formatting). Class `self`. The Function returns one write: `offers/<id>.activated = true` as a person-authored field via the `approved_proposal` writer. It sends nothing to an issuer.
+- Action arguments `{offer_id, expected_version}` (strings and an integer only, so the canonical digest has no float formatting). Class `self`, never auto-approved (no `approval_policies` row: the approval is the owner's attestation).
+- **Superseded 2026-12-17 (was: the Function writes `offers/<id>.activated = true`).** `apply_record_activation(args, snapshot, exec_context)` checks the offer exists at `expected_version` and is `required_not_activated`; otherwise it returns no write and a refusal code (`stale_version`, `not_required`, `already_recorded`), which the spec 116 receipt records as `outcome = failed` with `detail_code`. On success it returns one write with writer class `approved_proposal`: `activation = {state: activation_recorded, provenance: approved_proposal, recorded_at: exec_context.decided_at, proposal_id, decision_id, receipt_id}`; the ids come from the spec 116 execution context. It sends nothing to an issuer; the receipt page says "Nothing was sent to <issuer>" in every outcome.
+- Confirmation page shows the R-117-17 statement verbatim and the Approve label "Approve: I activated it". `activation_url` is shown as an external link only when it passes the D-117-11 rule (`https`, no user-info, registrable domain in the manifest's `issuers[].link_domains`, from a declared spec 118 source with `activation_url_ref` or typed by a person, shown exactly as stored); otherwise "Smackerel has no link for this offer". A hidden link is counted in `cards_activation_link_hidden_total{reason}`.
+- The wallet row shows "Open decision" instead of the control when a `prepared` proposal for the same offer exists; "Activate by <date>" only when `activation_deadline` is non-null (D-117-12). No reverse transition in v1: a mistaken attestation is corrected by a person-authored edit in a first-party form.
 - Every mutating old journey (wallet add, add custom, edit, toggle, delete; offers CRUD; selections CRUD; bonuses create and progress; category upsert; recommendations list, upsert, star, regenerate; rotating verify; report; dashboard; admin scrape-now and sync-calendar-now) becomes a declared action or a documented first-party form, or is listed with an owner decision (R-117-07).
 - Rendered-surface variant of SCN-117-008 is exercised in scope 10.
 
@@ -432,30 +462,35 @@ Scenario: SCN-117-010 — No model needed for screens and approvals
 
 | ID | Type | File/Location | What it proves | Command |
 |---|---|---|---|---|
-| TP-07-01 | e2e-ui | `web/pwa/tests/shell_cards_activation.spec.ts` | **Regression:** SCN-117-008 — first-party control variant: a not-activated offer that requires activation is activated through a prepared proposal, the owner confirms in the host confirmation, `activated` is set by an `approved_proposal` write, a receipt is shown and no outbound request is made. The rendered-surface variant is added in scope 10 as a second run of the same test. | `./smackerel.sh test e2e-ui` |
+| TP-07-01 | e2e-ui | `web/pwa/tests/shell_cards_activation.spec.ts` | **Regression:** SCN-117-008: first-party control variant: a not-activated offer that requires activation is activated through a prepared proposal, the owner confirms in the host confirmation, the `activation` object becomes `activation_recorded` with provenance `approved_proposal` and the proposal, decision and receipt ids and time (amended 2026-12-17), a receipt is shown and no outbound request is made. The rendered-surface variant is added in scope 10 as a second run of the same test. | `./smackerel.sh test e2e-ui` |
 | TP-07-02 | e2e-api | `tests/e2e/cards_activation_test.go` | **Regression:** SCN-117-009 — denying a pending activation proposal leaves the offer not activated and records a denied Decision with no write. | `./smackerel.sh test e2e` |
 | TP-07-03 | e2e-api | `tests/e2e/cards_activation_test.go` | **Regression:** SCN-117-010 — with the model gateway stopped the wallet view loads from records and an activation approval executes. | `./smackerel.sh test e2e` |
+| TP-07-04 | e2e-ui | `web/pwa/tests/shell_cards_activation_confirm.spec.ts` | **Regression:** SCN-117-017: for a `required_not_activated` offer the confirmation page shows the R-117-17 statement verbatim and the "Approve: I activated it" label; an issuer link passing the D-117-11 rule is shown as stored, and a link on an undeclared domain is replaced by "Smackerel has no link for this offer". | `./smackerel.sh test e2e-ui` |
+| TP-07-05 | unit | `apps/card-rewards/tests/record_activation.test.ts` | `apply_record_activation` returns the `stale_version`, `not_required` and `already_recorded` refusals with no write, and on success one write carrying the execution-context ids. Path is in the app repository (SST `apps.repo_path`, F-PLAN-117-01). | `./smackerel.sh test unit` |
 
 ### Definition of Done
 
-- [ ] SCN-117-008 — Activation approval in the shell: activation is approved in the shell, the offer record is marked activated by an approved proposal, a receipt is shown and nothing is sent to any card issuer (first-party control variant). Its persistent regression test (`web/pwa/tests/shell_cards_activation.spec.ts`) fails before the change and passes after it, both runs recorded in `report.md`.
+- [ ] SCN-117-008 Activation approval in the shell: activation is approved in the shell, the offer's activation state becomes `activation_recorded` by an approved `offer.record_activation` proposal carrying its ids and time, a receipt is shown and nothing is sent to any card issuer (first-party control variant). Its persistent regression test (`web/pwa/tests/shell_cards_activation.spec.ts`) fails before the change and passes after it, both runs recorded in `report.md`.
 - [ ] SCN-117-009 — Denial changes nothing: a denied activation proposal leaves the offer not activated. Its persistent regression test (`tests/e2e/cards_activation_test.go`) fails before the change and passes after it, both runs recorded in `report.md`.
 - [ ] SCN-117-010 — No model needed for screens and approvals: viewing the wallet and approving an activation both work with the model gateway stopped. Its persistent regression test (`tests/e2e/cards_activation_test.go`) fails before the change and passes after it, both runs recorded in `report.md`.
+- [ ] SCN-117-017 The confirmation says what activation means: the confirmation states that Smackerel records the owner's activation and does not contact the issuer, and shows the issuer link only under the D-117-11 rule. Its persistent regression test (`web/pwa/tests/shell_cards_activation_confirm.spec.ts`) fails before the change and passes after it, both runs recorded in `report.md`.
+- [ ] `offer.record_activation` is never auto-approved and its refusal codes reach the receipt as `outcome = failed` with no write.
 - [ ] Every journey of the old card web UI has a declared action, a first-party form, or a listed owner decision (R-117-07).
 - [ ] Broader regression suite passes with no previously green test broken: `./smackerel.sh test unit` and `./smackerel.sh test integration`, and `./smackerel.sh test e2e`.
 - [ ] Build Quality Gate: `./smackerel.sh check`, `./smackerel.sh lint` and `./smackerel.sh format --check` report zero warnings, no skipped or ignored tests, artifact lint clean, and documentation for the touched surface updated (`docs/Development.md` and the managed docs named in the Implementation Plan).
 
 ---
 
-## Scope 8: Port the extractor and the cron triggers (SCOPE-08)
+## Scope 8: Card-rewards sources and ladders over spec 118 (SCOPE-08)
 
-**Status:** Blocked
-**Depends On:** SCOPE-03, SCOPE-04; spec 115 SCOPE-06, SCOPE-07 `[PLAT:115]`
-**Blocked by:** `[OWNER:F-117-EXTRACT-01]` the owner has not confirmed that a model extractor is acceptable under "no agent"; spec 115 SCOPE-06 is `Blocked` on the same item.
-**Owner decisions pending (default used, not blocking a start):** OD-117-5 resolved in plan to scraping only (see reconciliation PR-04); OD-117-7 (keep or delete `ml/app/card_categories.py`: decided at delivery from the extractor wiring).
-**Requirements:** R-117-10
+**Renamed 2026-12-17.** Was "Port the extractor and the cron triggers". Design "Scope Order" (2026-12-16 addition) replaces it with card-rewards sources and ladders over spec 118. On the app-1 path, not the v1 demo path.
+**Status:** Not Started
+**Depends On:** SCOPE-03, SCOPE-04; spec 115 SCOPE-06, SCOPE-07, SCOPE-11 to SCOPE-15 (ladder, cache, budgets, dispatcher, wake) `[PLAT:115]`; spec 118 SCOPE-03 to SCOPE-08 (page, scheduler, feed, mail and capture) `[PLAT:118]`
+**Resolved blocker (2026-12-16):** `[OWNER:F-117-EXTRACT-01]` is lifted (owner decision 2, design delegated): a schema-bound model extractor is acceptable as the last rung of spec 115's ladder only. This also resolves OD-117-5: email promos come through spec 118 `mail` sources.
+**Owner decisions pending (default used, not blocking a start):** OD-117-7 (keep or delete `ml/app/card_categories.py`: decided at delivery from the model-rung wiring). Budget values are set at promotion from measured parallel-running counts.
+**Requirements:** R-117-10, R-117-18, spec 115 R-115-21 to R-115-27
 **Scenarios:** SCN-117-011
-**Surfaces:** app extractor `rotating-categories` using the existing JSON Schema (`compiledExtractionSchema`, `internal/cardrewards/extract.go:76-78`), manifest cron triggers from `card_rewards.scrape_cron` and `monthly_recommend_cron` (`config/smackerel.yaml:955-956`)
+**Surfaces:** card-rewards app manifest (`sources[]`, `extraction_ladders[]`, `budgets`, triggers), app parser Functions per source, the ported `rotating-categories` model extractor using the existing JSON Schema and echo check (`internal/cardrewards/extract.go:54-74,190-197`), manifest cron trigger from `monthly_recommend_cron` (`config/smackerel.yaml:955-956`); the daily `scrape_cron` is replaced by `observed.changed` triggers
 
 ### Use Cases (Gherkin)
 
@@ -463,27 +498,35 @@ Mirrored from [`spec.md`](spec.md) section 7, Given/When/Then unchanged, with th
 
 ```gherkin
 Scenario: SCN-117-011 — Extraction is schema-bound
-  Given an offer email processed by the extractor
-  When the model output fails the schema
+  Given an observed artifact from a spec 118 source (a changed issuer page, or allowlisted promo mail) processed by spec 115's extraction ladder
+  When the parser returns no_match and the model output fails the schema
   Then no offer record is written and the run records the failure
 ```
 
+> 2026-12-17: mirrors the amended spec.md text.
+
 ### Implementation Plan
 
-- **Wording correction (PR-04).** `spec.md` R-117-10 and Direction section 4 say "Gmail-promo" extraction. The code scrapes issuer pages through a sidecar endpoint (`extract.go:402,435`, `ml/app/card_categories.py`); no Gmail code exists in the package (`grep -il gmail internal/cardrewards/*.go` returns no file). A Gmail-promo extractor would be a new capability (a connector reading mail into extractor input), which Non-goal 1 forbids. This scope ports **issuer-page scraping only**. A Gmail-promo extractor needs its own spec if the owner wants it.
-- Local inference is the default. Observed text reaches code only through the schema. Cron expressions are manifest data approved at promotion, not SST keys.
-- The Python endpoint stays during parallel running; whether it is removed with the old code depends on whether the runtime extractor reuses it (OD-117-7).
+- **Superseded 2026-12-17 (was the PR-04 wording correction: "issuer-page scraping only; a Gmail-promo extractor needs its own spec").** Owner decision 2 resolved it: email promos come through spec 118 `mail` sources (a deterministic selector over mail the corpus connector already ingests). No card-rewards code opens its own Gmail client or fetch path (R-117-18).
+- Declare the sources of design D-117-13 as spec 118 manifest entries (pages, the Doctor of Credit feed, issuer promo and reminder mail, owner captures for Discover and the offer pages), with the tiers listed there. The production declarations go live in spec 118 SCOPE-11.
+- One ladder per source kind: a parser rung for every source; a model rung only where a parser may meet unfamiliar text (the Chase Freedom Flex page with the ported `rotating-categories` extractor, unclassified allowlisted mail, owner captures). Both rungs failing on mail gives the `classification` wake reason; on a page, `extractor_repair`.
+- Triggers: the monthly recommendation stays a cron trigger; the daily scrape becomes `observed.changed` triggers; a `source.failing` trigger may request a `source_repair` wake. Cron expressions and cadences are manifest data approved at promotion.
+- Outputs: `rotation_observations`, `activation_opens_on`, `activation_deadline` and `activation_url` (with `activation_url_ref`, subject to D-117-11), and `promo_leads` (a lead never becomes an offer without a person).
+- Parity for extraction uses recorded parser and model outputs; parser goldens come from observed artifacts stored during parallel running, not from the old code. Local inference is required for `high` sources (spec 115 SCOPE-12 refuses `remote`).
+- The Python endpoint stays while the model rung calls it (OD-117-7).
 
 ### Test Plan
 
 | ID | Type | File/Location | What it proves | Command |
 |---|---|---|---|---|
-| TP-08-01 | integration | `tests/integration/cards_extractor_test.go` | **Regression:** SCN-117-011 — a model output that fails the rotating-categories schema writes no offer or category record and the Run ledger holds the failure; parity uses recorded model outputs only. | `./smackerel.sh test integration` |
+| TP-08-01 | integration | `tests/integration/cards_extractor_test.go` | **Regression:** SCN-117-011: an observed artifact from a spec 118 page or mail source runs the ladder; the parser returns `no_match`, the model output fails the rotating-categories schema, no offer or category record is written and the Run ledger holds the failure; parity uses recorded outputs only. | `./smackerel.sh test integration` |
+| TP-08-02 | integration | `tests/integration/cards_sources_ladder_test.go` | A recorded unchanged issuer page produces no Run and no model call; a changed page whose parser succeeds writes `rotation_observations` with no model call; a mail lead never becomes an offer without a person. | `./smackerel.sh test integration` |
 
 ### Definition of Done
 
 - [ ] SCN-117-011 — Extraction is schema-bound: a schema failure writes no offer record and the run records the failure. Its persistent regression test (`tests/integration/cards_extractor_test.go`) fails before the change and passes after it, both runs recorded in `report.md`.
-- [ ] The extractor and triggers are declared in the manifest and the old `card_rewards` cron keys are not read by the app.
+- [ ] Sources, ladders, budgets and triggers are declared in the manifest; the old `card_rewards` cron keys are not read by the app; no card-rewards code opens a Gmail client or its own fetch path.
+- [ ] On a day with no `observed.changed` event the app makes zero model calls (compared from `acquisition_events_emitted_total` and `apps_model_calls_total`, recorded in `report.md`).
 - [ ] Broader regression suite passes with no previously green test broken: `./smackerel.sh test unit` and `./smackerel.sh test integration`.
 - [ ] Build Quality Gate: `./smackerel.sh check`, `./smackerel.sh lint` and `./smackerel.sh format --check` report zero warnings, no skipped or ignored tests, artifact lint clean, and documentation for the touched surface updated (`docs/Development.md` and the managed docs named in the Implementation Plan).
 
@@ -550,9 +593,11 @@ Mirrored from [`spec.md`](spec.md) section 7, Given/When/Then unchanged, with th
 ```gherkin
 Scenario: SCN-117-007 — The wallet is visible from another machine
   Given the shell with a pinned Ozhiva release
-  When the owner opens it from a second machine on the tailnet
+  When the owner opens it from a second machine over the first deployment's network (the tailnet on the owner's deploy host)
   Then the card-rewards wallet is shown from migrated records
 ```
+
+> 2026-12-17: SCN-117-007 mirrors the text amended in spec.md on 2026-12-16.
 
 ### Implementation Plan
 
@@ -604,11 +649,11 @@ Scenario: SCN-117-007 — The wallet is visible from another machine
 ## Scope 12: Delete the bespoke implementation (SCOPE-12)
 
 **Status:** Blocked
-**Depends On:** SCOPE-01 to SCOPE-11 (every migrate scope; the contract step waits for all of them)
-**Blocked by:** `[REL]` and `[OWNER]` through scope 11 (no acceptance record can exist before the rendered journey is accepted). `[OWNER:F-PLAN-117-02]` where the invite-admin link lives once `/cards/admin` is gone. Also `[OWNER:F-117-CAL-01]` through scope 09.
+**Depends On:** SCOPE-01 to SCOPE-11 (every migrate scope; the contract step waits for all of them); spec 118 SCOPE-11 (the ledger evidence for the connector gate) `[PLAT:118]`
+**Blocked by:** `[REL]` and `[OWNER]` through scope 11 (no acceptance record can exist before the rendered journey is accepted). `[OWNER:F-PLAN-117-02]` where the invite-admin link lives once `/cards/admin` is gone. Also `[OWNER:F-117-CAL-01]` through scope 09. The connector group alone also waits on spec 118 evidence (D-117-14).
 **Owner decisions pending (default used, not blocking a start):** F-117-FLAG-01 (removal of the `card_rewards` flag in both bundles belongs to `bubbles.train`), F-117-SPEC097-01 (spec 097 banner reads `in_progress` while its state says `done`; reconcile at archive).
-**Requirements:** R-117-12, R-117-13, R-117-14
-**Scenarios:** SCN-117-013
+**Requirements:** R-117-12, R-117-13, R-117-14, R-117-18
+**Scenarios:** SCN-117-013, SCN-117-019
 **Surfaces:** see the reconciled deletion list below
 
 ### Use Cases (Gherkin)
@@ -623,6 +668,15 @@ Scenario: SCN-117-013 — Deletion is complete and nothing dangles
     And a build, a unit run and a route inventory show no reference to the removed code
 ```
 
+```gherkin
+Scenario: SCN-117-019 Deletion of the bespoke connector waits for spec 118
+  Given parity is accepted
+    And no spec 118 source has replaced the card-rewards connector
+  When the deletion step runs
+  Then internal/connector/cardrewards is not deleted
+    And the deletion report names spec 118 as the blocker
+```
+
 ### Implementation Plan
 
 - **Wide-refactor contract step.** Staged expand (scopes 01 to 03) then migrate (scopes 04 to 11) then contract (this scope). This scope depends on every migrate scope and on a consumer-trace proof of zero remaining callers (Gate G043). No integration-branch exception is used.
@@ -634,7 +688,7 @@ Scenario: SCN-117-013 — Deletion is complete and nothing dangles
 - API: `internal/api/cardrewards.go`; `CardRewardsHandler` and `CardRewardsWebHandler` fields in `internal/api/health.go:205-210,288-297`; mounts in `internal/api/router.go` (`:357-360`, `:568-579`).
 - Web: `internal/web/cardrewards.go`, `cardrewards_templates.go`, `cardrewards_dashboard_templates.go`, `cardrewards_render_test.go`; the "Cards" link in `internal/web/appshell.go:31` and its test. The invite admin (`invites.go`, `invites_templates.go`) is NOT deleted: scope 01 moved it.
 - Scheduler and wiring: `internal/scheduler/cardrewards.go` and test, references in `internal/scheduler/scheduler.go`, `cmd/core/wiring_cardrewards_scheduler.go`, card references in `cmd/core/{connectors,services,wiring,main}.go`.
-- Connector and import tool: `internal/connector/cardrewards/`, `cmd/cardrewards-import/`, `internal/cardrewards/import.go`.
+- Connector and import tool: `internal/connector/cardrewards/`, `cmd/cardrewards-import/`, `internal/cardrewards/import.go`. **Connector gate (added 2026-12-17, D-117-14):** the deletion command runs the replacement test first: for every entry of the deployment's `card_rewards.sources`, either a live spec 118 `page` source in the card-rewards manifest targets the same URL or its declared successor and its acquisition ledger shows a completed attempt (`not_modified`, `unchanged` or `changed`) within its cadence window, or the entry is retired with a recorded reason (Discover moves to `owner_capture`). It reads the spec 118 ledger, not code. If any entry fails, the command deletes everything else in group order, leaves `internal/connector/cardrewards` and its `cmd/core/connectors.go` wiring, and the deletion report names spec 118 and each unreplaced source.
 - Config: `internal/config/cardrewards.go` and test; card references in `internal/config/config.go`, `internal/config/secret_keys.go:42-43`; the `card_rewards:` block `config/smackerel.yaml:953-970` and comment lines; flag `card_rewards` in `config/feature-flags.mvp.yaml` and `config/feature-flags.next.yaml` (flag edits are `bubbles.train`).
 - Experience inventory: `internal/experience/consumer_inventory.go:173`.
 - Tables: one forward migration dropping the ten tables in dependency order (`card_recommendations`, `signup_bonuses`, `card_selections`, `card_offers`, `rotating_category_observations`, `rotating_categories`, `category_aliases`, `user_cards`, `card_runs`, `card_catalog`); `057_card_rewards.sql` stays in the tree; the spec 111 manifest classification of the ten tables is removed in the same change.
@@ -650,10 +704,12 @@ Scenario: SCN-117-013 — Deletion is complete and nothing dangles
 |---|---|---|---|---|
 | TP-12-01 | integration | `tests/integration/cards_deletion_complete_test.go` | **Regression:** SCN-117-013 — after deletion a second reference search, `./smackerel.sh check`, the unit run and the route inventory show no reference to the removed code, the ten tables are dropped by a forward migration, and the deletion list items are gone. | `./smackerel.sh test integration` |
 | TP-12-02 | integration | `tests/integration/cards_consumer_trace_test.go` | Consumer trace (Gate G043): a repository-wide reference scan after each deletion group finds zero remaining callers of the removed form. | `./smackerel.sh test integration` |
+| TP-12-03 | integration | `tests/integration/cards_connector_gate_test.go` | **Regression:** SCN-117-019: with an acceptance record and one old source entry with no completed spec 118 attempt in its window, the deletion step keeps `internal/connector/cardrewards` and its wiring, deletes the other groups, and the report names spec 118 and the unreplaced source; with every entry replaced or retired, the connector group is deleted. | `./smackerel.sh test integration` |
 
 ### Definition of Done
 
 - [ ] SCN-117-013 — Deletion is complete and nothing dangles: after acceptance the deletion list is complete and nothing dangles. Its persistent regression test (`tests/integration/cards_deletion_complete_test.go`) fails before the change and passes after it, both runs recorded in `report.md`.
+- [ ] SCN-117-019 Deletion of the bespoke connector waits for spec 118: the connector is kept and spec 118 is named while any old source is unreplaced. Its persistent regression test (`tests/integration/cards_connector_gate_test.go`) fails before the change and passes after it, both runs recorded in `report.md`.
 - [ ] Consumer-trace proof shows zero remaining callers of the old form before the contract step starts and after each group.
 - [ ] The reconciled deletion list was re-confirmed by a second reference search immediately before deletion and every addition above was either deleted or recorded as kept with a reason.
 - [ ] Specs 083, 092 and 097 are archived and `specs/_archive/README.md` is updated; spec 097 banner and state agree.
@@ -667,16 +723,18 @@ Scenario: SCN-117-013 — Deletion is complete and nothing dangles
 
 | Id | Item | Plan default | Route |
 |---|---|---|---|
-| F-117-EXTRACT-01 | Model extractor under "no agent" | Allowed in extractors only; scope 08 `Blocked` until confirmed | Owner |
+| F-117-EXTRACT-01 | Model extractor under "no agent" | **Resolved 2026-12-16 (owner decision 2, design delegated):** last ladder rung only; scope 08 unblocked and re-planned over spec 118 | closed |
 | F-117-CAL-01 | Calendar effect class and promotion path | Not decided; executor is class-agnostic (spec 116 scope 04) | Owner, `bubbles.design` |
-| F-117-ACTIV-01 | Activation records Smackerel state only, not the issuer | Yes | Owner |
+| F-117-ACTIV-01 | Activation records Smackerel state only, not the issuer | **Resolved 2026-12-16 (owner decision 3, design delegated):** owner attestation `activation_recorded`; planned in scopes 03 and 07 | closed |
 | F-117-SPEC097-01 | Spec 097 banner `in_progress` versus state `done` | Reconcile at archive | `bubbles.plan` (scope 12) |
 | F-117-FLAG-01 | Remove `card_rewards` flag | Route to `bubbles.train` after deletion | `bubbles.train` |
 | OD-117-1 | Who builds `calendar.write` execution | Spec 116 scope 04 (neutral package plus executor), decided in plan | Owner confirms class |
 | OD-117-2 | Which card actions auto-approve by policy | Activation queued; other `self` edits by policy | Owner |
 | OD-117-3 | Freeze old writes at acceptance | Yes, recorded in the acceptance record | Owner |
 | OD-117-4 | Can a surface collect free text | First-party forms if the release has no input operation | Owner after reading the release inventory |
-| OD-117-5 | "Gmail-promo" wording | Scraping only for v1 (plan decision, PR-04); Gmail extraction would need its own spec | `bubbles.analyst` |
+| OD-117-5 | "Gmail-promo" wording | **Resolved 2026-12-16 (owner decision 2):** email promos come through spec 118 `mail` sources; PR-04's "scraping only" default is superseded (scope 08) | closed |
+| OD-117-8 | Per wallet card and quarter activation offers for rotating categories | PROPOSED after parity; not in any scope yet | Owner |
+| F-117-ACTIV-LT-01 | Long-term issuer-side activation needs owner-held inputs | Not v1; recorded in design D-117-10 | Owner, later spec |
 | OD-117-6 | Exactness keyword for ratios and last-writer protection | Raised against spec 114 (OD-114-6) | `bubbles.design` |
 | OD-117-7 | Keep `ml/app/card_categories.py` | Decide at delivery | `bubbles.plan` |
 | F-PLAN-117-01 | Location of the card-rewards app repository (SST `apps.repo_path`) versus goldens that must survive deletion | Assume a separate app repository; owner to confirm | Owner |
@@ -693,5 +751,6 @@ Logged in full in [report.md](report.md). `spec.md` was **not** edited (it is ow
 - **PR-04 ("Gmail-promo").** The code scrapes issuer pages; scope 08 ports scraping only.
 - **PR-08 (interim promotion and calendar class).** Scope 09 states both consequences of an `outbound` classification; the owner decides.
 - **PR-09 (expand, migrate, contract).** Declared in `state.json` and run through `expand-migrate-contract-guard.sh` (result in `report.md`).
+- **PR-16 (2026-12-16 additions, planned 2026-12-17).** SCOPE-03 gains SCN-117-018 and the activation mapping; SCOPE-07 becomes `offer.record_activation` and gains SCN-117-017; SCOPE-08 is renamed and re-planned over spec 118 and the spec 115 ladder with its owner blocker removed (PR-04 superseded); SCOPE-12 gains the D-117-14 connector gate and SCN-117-019. SCN-117-008 and SCN-117-011 mirror the amended spec text.
 
-<!-- plan counts: test-plan rows 22, DoD items 58 -->
+<!-- plan counts: test-plan rows 27, DoD items 63 (recounted 2026-12-17) -->

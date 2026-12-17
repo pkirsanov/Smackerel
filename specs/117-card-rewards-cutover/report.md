@@ -9,6 +9,8 @@ Planning record only. Nothing here is execution evidence: no product code was wr
 - Planning run: 2026-12-15T22:16:39Z. An earlier planning attempt was cut off by a rate limit before writing anything.
 - Blocked scopes and what blocks them: SCOPE-07 ['AUTH']; SCOPE-08 ['OWNER:F-117-EXTRACT-01']; SCOPE-09 ['OWNER:F-117-CAL-01']; SCOPE-10 ['OWNER:OD-117-4', 'REL']; SCOPE-11 ['AUTH', 'OWNER:acceptance', 'REL']; SCOPE-12 ['OWNER', 'OWNER:F-117-CAL-01', 'OWNER:F-PLAN-117-02', 'REL'].
 
+- **Amended 2026-12-17** by `bubbles.plan` (planning only, status unchanged): scopes now 12 (5 Blocked, 7 Not Started); scenarios in the manifest now 19. Added: none new; SCOPE-03, SCOPE-07, SCOPE-08 and SCOPE-12 amended. See PR-16 and the 2026-12-17 guard rows below.
+
 ## Authorship
 
 | Artifact | Author | Note |
@@ -80,6 +82,10 @@ Packages with no HTTP surface get a `integration` row against the live test stac
 
 The framework baseline is checked items; these checklists are left UNCHECKED because nothing is built or accepted. Nothing was pre-checked.
 
+### PR-16 2026-12-16 additions (planned 2026-12-17)
+
+Spec and design were amended on 2026-12-16 (commit `5bfb457d`). SCOPE-03 writes the activation object with migrated provenance (SCN-117-018); SCOPE-07 is `offer.record_activation` with the D-117-10 state machine and the D-117-11 link rule (SCN-117-017); SCOPE-08 renamed to "Card-rewards sources and ladders over spec 118", its `[OWNER:F-117-EXTRACT-01]` blocker removed and OD-117-5 resolved (PR-04 superseded); SCOPE-12 gains the D-117-14 connector gate (SCN-117-019) and a dependency on spec 118 SCOPE-11. SCN-117-007, SCN-117-008 and SCN-117-011 mirror amended text. `expand-migrate-contract-guard.sh` re-run: OK.
+
 ## Planning Findings
 
 - **F-PLAN-TRACE-01**: Scenario ids use a letter group (SCN-114-001). `traceability-guard.sh` and `scenario-obligation-lint.sh` both reject them against `^SCN-[A-Z0-9]+(?:-[A-Z0-9]+)*-[0-9]+$` (id must end in digits). Ids are analyst-owned and are used by 109 to 112 style packets elsewhere, so they were kept. The manifest uses schemaVersion 1, which the guard parses (spec 111's schemaVersion 3 is not parsed). Needs an analyst or tooling decision.
@@ -114,6 +120,16 @@ Run from the repository root, one guard at a time, with bash 3.2 (the only bash 
 Repo-level guards, run once from the repository root (not per packet): `release-train-guard.sh` exit 1, ENVIRONMENT: `yq is required`. `planning-workflow-chain-guard.sh` exit 1, ENVIRONMENT: `line 184: ${value,,}: bad substitution` (needs bash 4; only bash 3.2 is installed), with G091 violations about the canonical chain text in the repo's own prompt files, unrelated to these packets.
 
 Real defects found and fixed during planning: missing `report.md`; scope heading shape; Test Plan header shape; expand dependency of SCOPE-08 and SCOPE-09 in 117. No real defect is left open in the artifacts. The open items are the expected planning-only failures above, the id-pattern finding, and the environment failures.
+### Guard Run Record, 2026-12-17 amendment
+
+Run from the repository root after this pass's edits. PyYAML is now available in this environment, so the earlier `PD12-AUTHORITY-UNAVAILABLE` environment failure no longer appears.
+
+| Guard | Exit | Reading |
+|---|---|---|
+| `artifact-lint.sh specs/117-card-rewards-cutover` | 0 | `Artifact lint PASSED.` |
+| `traceability-guard.sh specs/117-card-rewards-cutover` | 1 | RESULT: FAILED (22 failures, 0 warnings): 19 x `mapped row references no existing concrete test file` (EXPECTED planning-only), 1 x `evidenceRefs for only 0 of 19` (EXPECTED planning-only), 2 x `has no Gherkin scenarios to trace` (SCOPE-02 and SCOPE-11, requirement-traced). No other failure. |
+| `scenario-obligation-lint.sh specs/117-card-rewards-cutover` | 0 | `OK`: 19 scenarios with a coherent derived obligation matrix. The scenario ids now pass the id pattern, so F-PLAN-TRACE-01 no longer blocks this lint. |
+
 ## Completion Statement
 
 Planning artifacts are written. The packet is not implemented, not validated and not certified. Next owner: bubbles.workflow decides whether to run implementation for the scopes that need no external input (those marked Not Started) and routes the Blocked ones to their owners.

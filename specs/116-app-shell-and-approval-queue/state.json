@@ -10,19 +10,19 @@
   "flagsIntroduced": [],
   "flagsIntroducedNote": "EMPTY by design: a flag needs bundle entries owned by bubbles.train (routed as F-116-FLAG-01 in spec.md).",
   "createdAt": "2026-12-15T00:00:00Z",
-  "lastUpdatedAt": "2026-12-16T00:00:00Z",
+  "lastUpdatedAt": "2026-12-17T00:00:00Z",
   "planningOnly": true,
   "planningOnlyJustification": "Requirements authoring only (bubbles.analyst). No source file changed and no test run. design.md, scopes.md, report.md and uservalidation.md are not yet authored; design and plan agents follow. bubbles.plan (2026-12-15) then wrote scopes.md, scenario-manifest.json, report.md and uservalidation.md. Still no source file changed, no test run, nothing certified.",
   "linkedImplementationSpec": null,
   "plannedFixWorkflowMode": "full-delivery",
   "execution": {
-    "activeAgent": "bubbles.analyst",
+    "activeAgent": "bubbles.plan",
     "workflowMode": "product-to-planning",
     "statusCeiling": "specs_hardened",
     "currentPhase": "analyze",
     "completedPhases": [],
     "completedScopes": [],
-    "totalScopes": 15,
+    "totalScopes": 21,
     "runStartedAt": "2026-12-16T00:00:00Z",
     "statusBefore": "not_started",
     "statusAfter": "not_started",
@@ -213,11 +213,11 @@
     },
     {
       "id": "SCOPE-06",
-      "name": "Exposure defaults: tailnet bind, content security policy, share-to-capture guard",
+      "name": "Exposure-readiness gate, route inventory, content security policy and share-to-capture guard",
       "status": "Not Started",
       "dependsOn": [],
       "foundation": false,
-      "testPlanRows": 3,
+      "testPlanRows": 4,
       "scenarios": [
         "SCN-116-011",
         "SCN-116-012"
@@ -301,22 +301,24 @@
         "SCN-116-017"
       ],
       "blockedBy": [
+        "DEVKIT",
         "REL"
       ],
       "crossPacketDependsOn": "none inside Smackerel; Ozhiva spec 030 vectors and a core artifact"
     },
     {
       "id": "SCOPE-12",
-      "name": "Release pin and verification at start-up",
+      "name": "Release pin, pre-release channel and verification at start-up",
       "status": "Blocked",
       "dependsOn": [
         "SCOPE-11"
       ],
       "foundation": false,
-      "testPlanRows": 2,
+      "testPlanRows": 3,
       "scenarios": [
         "SCN-116-013",
-        "SCN-116-014"
+        "SCN-116-014",
+        "SCN-116-027"
       ],
       "blockedBy": [
         "REL"
@@ -377,6 +379,105 @@
         "REL"
       ],
       "crossPacketDependsOn": "SCOPE-08, SCOPE-14"
+    },
+    {
+      "id": "SCOPE-16",
+      "name": "Secure requests, edge peers and cookies",
+      "status": "Not Started",
+      "dependsOn": [
+        "SCOPE-06"
+      ],
+      "foundation": false,
+      "testPlanRows": 3,
+      "scenarios": [
+        "SCN-116-025"
+      ],
+      "blockedBy": [],
+      "crossPacketDependsOn": "none"
+    },
+    {
+      "id": "SCOPE-17",
+      "name": "Rate limits, client IP and auth audit",
+      "status": "Not Started",
+      "dependsOn": [
+        "SCOPE-16"
+      ],
+      "foundation": false,
+      "testPlanRows": 3,
+      "scenarios": [
+        "SCN-116-026"
+      ],
+      "blockedBy": [],
+      "crossPacketDependsOn": "none"
+    },
+    {
+      "id": "SCOPE-18",
+      "name": "Unauthenticated surface decisions per exposure",
+      "status": "Not Started",
+      "dependsOn": [
+        "SCOPE-06",
+        "SCOPE-17"
+      ],
+      "foundation": false,
+      "testPlanRows": 2,
+      "scenarios": [],
+      "blockedBy": [],
+      "crossPacketDependsOn": "none"
+    },
+    {
+      "id": "SCOPE-19",
+      "name": "Consumption modes and the development candidate (Tier 2)",
+      "status": "Blocked",
+      "dependsOn": [
+        "SCOPE-06",
+        "SCOPE-07"
+      ],
+      "foundation": false,
+      "testPlanRows": 3,
+      "scenarios": [
+        "SCN-116-022",
+        "SCN-116-023",
+        "SCN-116-024"
+      ],
+      "blockedBy": [
+        "DEVKIT",
+        "OWNER:OD-116-7"
+      ],
+      "crossPacketDependsOn": "none"
+    },
+    {
+      "id": "SCOPE-20",
+      "name": "Rendering unavailable keeps the queue working",
+      "status": "Blocked",
+      "dependsOn": [
+        "SCOPE-09",
+        "SCOPE-12"
+      ],
+      "foundation": false,
+      "testPlanRows": 1,
+      "scenarios": [
+        "SCN-116-028"
+      ],
+      "blockedBy": [
+        "AUTH"
+      ],
+      "crossPacketDependsOn": "none"
+    },
+    {
+      "id": "SCOPE-21",
+      "name": "Remove the development-candidate mode after the first pre-release",
+      "status": "Blocked",
+      "dependsOn": [
+        "SCOPE-12",
+        "SCOPE-19"
+      ],
+      "foundation": false,
+      "testPlanRows": 1,
+      "scenarios": [],
+      "blockedBy": [
+        "REL"
+      ],
+      "crossPacketDependsOn": "none"
     }
   ],
   "scopesNote": "Planned by bubbles.plan; every scope is Not Started or Blocked and every DoD item is unchecked. Scope numbers are execution priority and gating is by dependsOn, so a Blocked scope does not hold up a later scope unless that scope lists it. blockedBy tokens: REL = needs a published Ozhiva release, AUTH = needs BUG-070-001 per-user auth and mutation guard, 111 = needs spec 111 delivery, OWNER:id = needs an owner decision. crossPacketDependsOn is prose; the edges to other packets are not machine-resolved because upstream packets are not_started (specDependsOn is deliberately not declared, see report.md)."

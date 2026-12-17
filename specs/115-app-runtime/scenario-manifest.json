@@ -5,13 +5,13 @@
   "feature": "115-app-runtime",
   "featureDir": "specs/115-app-runtime",
   "scenarioIdPattern": "SCN-115-[A-Z][0-9][0-9]",
-  "totalScenarios": 14,
+  "totalScenarios": 20,
   "generatedBy": "bubbles.plan",
   "generatedAt": "2026-12-15T22:16:00Z",
   "mode": "product-to-planning",
   "statusCeiling": "specs_hardened",
   "releaseTrain": "next",
-  "note": "Planning-only manifest written by bubbles.plan. Every scenario is planned; NONE has been executed. All 14 scenarios originate in spec.md section 7; SCN-115-011 carries the design.md wording (reconciliation PR-05) and says so in its `origin`. SCN-115-010 is verified in two halves: the render and action half here, the approval-executes half by SCN-116-007. linkedTests and evidenceRefs are empty because no test file exists. Scenario ids use the letter-grouped form of spec.md and so this manifest uses the schemaVersion 1 envelope (F-PLAN-TRACE-01 in report.md).",
+  "note": "Planning-only manifest written by bubbles.plan. Every scenario is planned; NONE has been executed. All 14 scenarios originate in spec.md section 7; SCN-115-011 carries the design.md wording (reconciliation PR-05) and says so in its `origin`. SCN-115-010 is verified in two halves: the render and action half here, the approval-executes half by SCN-116-007. linkedTests and evidenceRefs are empty because no test file exists. Scenario ids use the letter-grouped form of spec.md and so this manifest uses the schemaVersion 1 envelope (F-PLAN-TRACE-01 in report.md). Amended 2026-12-17 by bubbles.plan: SCN-115-015 to SCN-115-020 (spec.md, added 2026-12-16) mapped to SCOPE-11 to SCOPE-15; SCOPE-06 entries are no longer blocked (F-115-EXTRACT-01 resolved).",
   "scenarios": [
     {
       "scenarioId": "SCN-115-014",
@@ -424,8 +424,8 @@
         "R-115-11",
         "P-EXTRACT"
       ],
-      "scopeStatus": "Blocked",
-      "blockedBy": "`[OWNER:F-115-EXTRACT-01]` the owner has not confirmed that a schema-bound model call in an extractor is acceptable under \"no agent\". Screens and approvals do not need this scope."
+      "scopeStatus": "Not Started",
+      "blockedBy": null
     },
     {
       "scenarioId": "SCN-115-009",
@@ -469,8 +469,8 @@
         "R-115-10",
         "P-EXTRACT"
       ],
-      "scopeStatus": "Blocked",
-      "blockedBy": "`[OWNER:F-115-EXTRACT-01]` the owner has not confirmed that a schema-bound model call in an extractor is acceptable under \"no agent\". Screens and approvals do not need this scope."
+      "scopeStatus": "Not Started",
+      "blockedBy": null
     },
     {
       "scenarioId": "SCN-115-012",
@@ -650,6 +650,285 @@
         "R-115-16",
         "P-DATA",
         "OD-115-4"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-115-016",
+      "scopeId": "SCOPE-11",
+      "scopeName": "Extraction ladder declaration and the parser rung",
+      "title": "Parser success never calls the model",
+      "origin": "spec.md section 7 (added 2026-12-16)",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given an app with a parser extractor and a model extractor for the same input kind",
+      "when": "When the parser returns a value that passes the output schema",
+      "then": "Then the value is passed on And the model extractor is not called",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/appruntime_ladder_test.go",
+          "title": "TestLadder_ParserValuePassesSchemaModelNotCalled",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-115-21",
+        "R-115-22",
+        "P-LADDER"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-115-015",
+      "scopeId": "SCOPE-12",
+      "scopeName": "Model rung, extraction cache and locality refusal at promotion",
+      "title": "Unchanged input costs no model call",
+      "origin": "spec.md section 7 (added 2026-12-16)",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given an extractor that already produced a recorded output for input digest I",
+      "when": "When an input with the same digest I reaches the same extractor version",
+      "then": "Then the recorded output is returned from the cache And no model is called And the Run ledger records a cache hit",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/appruntime_extraction_cache_test.go",
+          "title": "TestExtractionCache_SameInputDigestNoModelCallCacheHitLedgered",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-115-23",
+        "P-CACHE"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-115-017",
+      "scopeId": "SCOPE-12",
+      "scopeName": "Model rung, extraction cache and locality refusal at promotion",
+      "title": "Parser no_match falls through to the model",
+      "origin": "spec.md section 7 (added 2026-12-16)",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given an app with a parser extractor and a model extractor for the same input kind",
+      "when": "When the parser returns no_match for a changed input",
+      "then": "Then the model extractor runs once on that input And its output is validated against the same schema And the output is cached by extractor id, version digest and input digest",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/appruntime_model_rung_test.go",
+          "title": "TestModelRung_ParserNoMatchRunsModelOnceValidatesAndCaches",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-115-22",
+        "R-115-23",
+        "P-LADDER"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-115-019",
+      "scopeId": "SCOPE-13",
+      "scopeName": "Budgets, deferrals, deferred_retry and attention rows",
+      "title": "Budget exhausted defers and records",
+      "origin": "spec.md section 7 (added 2026-12-16)",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given an app whose daily model-call budget is spent",
+      "when": "When another input reaches the model rung",
+      "then": "Then no model is called And the item is recorded as deferred with the reason \"budget_exhausted\" And it is retried after the budget resets",
+      "behaviorTraits": [
+        "mutable-state",
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        },
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/appruntime_budget_test.go",
+          "title": "TestBudget_SpentBudgetDefersRecordsAndRetriesAfterReset",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-115-24",
+        "P-BUDGET",
+        "OD-115-7"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-115-018",
+      "scopeId": "SCOPE-15",
+      "scopeName": "agent.wake reasons, dedupe, budget and the wake ledger",
+      "title": "Repeated failure wakes an agent once",
+      "origin": "spec.md section 7 (added 2026-12-16)",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a source whose changed input fails both the parser and the model And the manifest allows agent.wake for reason \"extractor_repair\" And the daily wake budget has room",
+      "when": "When the same failure recurs on the same input digest",
+      "then": "Then exactly one agent.wake is recorded for that dedupe key And the wake task carries references to observed artifacts, not raw text And no agent loop runs inside the Run",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/appruntime_wake_ledger_test.go",
+          "title": "TestWake_RepeatedFailureOneWakePerDedupeKeyReferencesOnly",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-115-27",
+        "P-WAKE"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-115-020",
+      "scopeId": "SCOPE-15",
+      "scopeName": "agent.wake reasons, dedupe, budget and the wake ledger",
+      "title": "A failing source wakes a repair task once",
+      "origin": "spec.md section 7 (added 2026-12-16)",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given an app whose promoted manifest declares a source.failing trigger for its source And the manifest allows agent.wake for reason \"source_repair\" And the daily wake budget has room",
+      "when": "When spec 118 records a source.failing event for that source",
+      "then": "Then exactly one Run starts for that event And at most one agent.wake with reason \"source_repair\" is recorded for that failure signature And a second source.failing event with the same failure signature does not wake again",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/appruntime_source_failing_test.go",
+          "title": "TestSourceFailing_OneRunPerEventAtMostOneSourceRepairWake",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-115-26",
+        "R-115-27",
+        "P-WAKE"
       ],
       "scopeStatus": "Not Started",
       "blockedBy": null

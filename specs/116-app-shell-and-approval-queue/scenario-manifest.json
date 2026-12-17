@@ -5,26 +5,26 @@
   "feature": "116-app-shell-and-approval-queue",
   "featureDir": "specs/116-app-shell-and-approval-queue",
   "scenarioIdPattern": "SCN-116-[A-Z][0-9][0-9]",
-  "totalScenarios": 21,
+  "totalScenarios": 28,
   "generatedBy": "bubbles.plan",
   "generatedAt": "2026-12-15T22:16:00Z",
   "mode": "product-to-planning",
   "statusCeiling": "specs_hardened",
   "releaseTrain": "next",
-  "note": "Planning-only manifest written by bubbles.plan. Every scenario is planned; NONE has been executed. 18 scenarios originate in spec.md section 7; 3 more (SCN-116-019, G02, G03) are PLANNING-ADDED by bubbles.plan for the effect executor and queued promotion gaps and are flagged `planningAdded: true` (F-PLAN-ADD-01). Scenarios in scopes 09 to 15 are blocked: scopes 09 and 10 on BUG-070-001, scopes 11 to 15 on a published Ozhiva release. SCN-116-017 cannot be completed while the host wire conformance vectors do not exist. linkedTests and evidenceRefs are empty because no test file exists. Scenario ids use the letter-grouped form of spec.md and so this manifest uses the schemaVersion 1 envelope (F-PLAN-TRACE-01 in report.md).",
+  "note": "Planning-only manifest written by bubbles.plan. Every scenario is planned; NONE has been executed. 18 scenarios originate in spec.md section 7; 3 more (SCN-116-019, G02, G03) are PLANNING-ADDED by bubbles.plan for the effect executor and queued promotion gaps and are flagged `planningAdded: true` (F-PLAN-ADD-01). Scenarios in scopes 09 to 15 are blocked: scopes 09 and 10 on BUG-070-001, scopes 11 to 15 on a published Ozhiva release. SCN-116-017 cannot be completed while the host wire conformance vectors do not exist. linkedTests and evidenceRefs are empty because no test file exists. Scenario ids use the letter-grouped form of spec.md and so this manifest uses the schemaVersion 1 envelope (F-PLAN-TRACE-01 in report.md). Amended 2026-12-17 by bubbles.plan: SCN-116-011 mirrors the reworded spec text (exposure-readiness gate, SCOPE-06 rewritten); SCN-116-022 to SCN-116-028 (spec.md, added 2026-12-16) mapped to SCOPE-12, SCOPE-16, SCOPE-17, SCOPE-19 and SCOPE-20. SCN-116-017 conformance vectors do not exist yet.",
   "scenarios": [
     {
       "scenarioId": "SCN-116-001",
       "scopeId": "SCOPE-02",
       "scopeName": "Approval queue: action registry, prepare and policy",
       "title": "A proposal persists arguments and a digest",
-      "origin": "spec.md section 7",
+      "origin": "spec.md section 7 (text amended in spec.md 2026-12-16; mirrored 2026-12-17)",
       "behaviorClass": "functional",
       "changeType": "add",
       "status": "planned",
       "requiredTestType": "integration",
       "regressionRequired": true,
-      "given": "Given an app action \"activate offer\" with an argument schema",
+      "given": "Given an app action \"offer.record_activation\" with an argument schema",
       "when": "When a proposal is prepared with offer id O",
       "then": "Then the host stores the argument values and their digest And the proposal is \"prepared\" with an expiry",
       "behaviorTraits": [
@@ -382,24 +382,29 @@
     {
       "scenarioId": "SCN-116-011",
       "scopeId": "SCOPE-06",
-      "scopeName": "Exposure defaults: tailnet bind, content security policy, share-to-capture guard",
-      "title": "Default exposure is tailnet-only",
-      "origin": "spec.md section 7",
+      "scopeName": "Exposure-readiness gate, route inventory, content security policy and share-to-capture guard",
+      "title": "Exposure preconditions are enforced",
+      "origin": "spec.md section 7 (reworded 2026-12-16 by owner decision 6; was \"Default exposure is tailnet-only\")",
       "behaviorClass": "functional",
       "changeType": "add",
       "status": "planned",
       "requiredTestType": "integration",
       "regressionRequired": true,
-      "given": "Given a default configuration",
-      "when": "When the bind address is resolved",
-      "then": "Then it is not a public interface And a change to a public bind requires an explicit owner setting",
+      "given": "Given network.exposure is not set Given network.exposure is \"private_network\" and per-user auth is on Given network.exposure is \"public\" And the shared-token browser path is on, or the share route is unauthenticated, or trusted proxies are empty, or an allowed shell origin is not https://",
+      "when": "When the core starts When the core starts When the core starts",
+      "then": "Then it refuses to start and names the missing key Then it starts Then it refuses to start and names each unmet precondition And an origin that is not https:// is reported under shell.allowed_origins, the key that makes cookies Secure",
       "behaviorTraits": [
-        "runtime-config"
+        "runtime-config",
+        "degraded-state"
       ],
       "obligations": [
         {
           "trait": "runtime-config",
           "requiredProof": "Startup or runtime behavior executes the configured value."
+        },
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
         }
       ],
       "testMechanism": {
@@ -410,16 +415,18 @@
       },
       "plannedTests": [
         {
-          "path": "tests/integration/shell_bind_test.go",
-          "title": "TestStartup_WildcardBindRefusedUnlessExplicitlyAllowed",
+          "path": "tests/integration/shell_exposure_gate_test.go",
+          "title": "TestExposureGate_RefusesUndeclaredAndNamesEveryUnmetPublicPrecondition",
           "type": "integration"
         }
       ],
       "linkedTests": [],
       "evidenceRefs": [],
       "tracesTo": [
-        "R-116-10",
-        "P-DEFAULTPRIVATE"
+        "R-116-22",
+        "R-116-31",
+        "P-EXPOSURE-READY",
+        "OD-116-2"
       ],
       "scopeStatus": "Not Started",
       "blockedBy": null
@@ -427,7 +434,7 @@
     {
       "scenarioId": "SCN-116-012",
       "scopeId": "SCOPE-06",
-      "scopeName": "Exposure defaults: tailnet bind, content security policy, share-to-capture guard",
+      "scopeName": "Exposure-readiness gate, route inventory, content security policy and share-to-capture guard",
       "title": "Share-to-capture still works",
       "origin": "spec.md section 7",
       "behaviorClass": "functional",
@@ -474,13 +481,13 @@
       "scopeId": "SCOPE-07",
       "scopeName": "Shell chrome: app list, queue and confirmation pages (read side), SSE",
       "title": "Unauthenticated access is refused",
-      "origin": "spec.md section 7",
+      "origin": "spec.md section 7 (text amended in spec.md 2026-12-16; mirrored 2026-12-17)",
       "behaviorClass": "functional",
       "changeType": "add",
       "status": "planned",
       "requiredTestType": "e2e-api",
       "regressionRequired": true,
-      "given": "Given no session",
+      "given": "Given no per-user session (a shared-token session counts as none on shell routes, R-116-09)",
       "when": "When any shell route or queue API is requested",
       "then": "Then a browser navigation is redirected to sign-in And an API call gets 401",
       "behaviorTraits": [
@@ -744,12 +751,13 @@
         "F-116-WAZERO-01"
       ],
       "scopeStatus": "Blocked",
-      "blockedBy": "`[REL]` Needs a published Ozhiva release: cross-repo X1 (Ozhiva spec 030 host kit in a published release) and X2 (a published release: Ozhiva 025 audit findings closed, 031, 027, owner inputs HC-1 to HC-7 and HC-9). A test-key candidate is not a release. **Host wire conformance vectors do not exist.** They are an Ozhiva spec 030 deliverable (FR-030-004, FR-030-005); the spec is proposed and no host-wire vectors were found in the Ozhiva working tree. A built `ozhiva_embedding_bridge.wasm` also does not exist there (`dist/` absent; built by `ozhiva.sh`). Consuming a developer build for the proof is the dev-only exception the owner has not approved."
+      "blockedBy": "[DEVKIT] to run the mechanism proof on a non-production host (D-116-15); [REL] to close the DoD (SCN-116-024). Host wire conformance vectors do not exist yet.",
+      "note": "The host wire conformance vectors named in this scenario do not exist yet (Ozhiva spec 030 deliverable; design conflict 5). Until they do, the proof compares with Node-loader output only."
     },
     {
       "scenarioId": "SCN-116-013",
       "scopeId": "SCOPE-12",
-      "scopeName": "Release pin and verification at start-up",
+      "scopeName": "Release pin, pre-release channel and verification at start-up",
       "title": "The release pin is verified before rendering (blocked on release)",
       "origin": "spec.md section 7",
       "behaviorClass": "functional",
@@ -789,12 +797,12 @@
         "P-PIN"
       ],
       "scopeStatus": "Blocked",
-      "blockedBy": "`[REL]` Needs a published Ozhiva release: cross-repo X1 (Ozhiva spec 030 host kit in a published release) and X2 (a published release: Ozhiva 025 audit findings closed, 031, 027, owner inputs HC-1 to HC-7 and HC-9). A test-key candidate is not a release. Also OD-116-3 (how Smackerel obtains `release consume` without Ozhiva source; Ozhiva DG-030-004) and X6 (private registry on the owner's host, knb). The README says \"public\" release while the direction says private registry (F-116-RELEASE-01, owner)."
+      "blockedBy": "[REL] a published Ozhiva release; a pre-release on the owner's private registry channel counts (owner decision 5). Also OD-116-3 and X6."
     },
     {
       "scenarioId": "SCN-116-014",
       "scopeId": "SCOPE-12",
-      "scopeName": "Release pin and verification at start-up",
+      "scopeName": "Release pin, pre-release channel and verification at start-up",
       "title": "A test-key candidate is refused as a release (blocked on release)",
       "origin": "spec.md section 7",
       "behaviorClass": "functional",
@@ -834,7 +842,7 @@
         "P-PIN"
       ],
       "scopeStatus": "Blocked",
-      "blockedBy": "`[REL]` Needs a published Ozhiva release: cross-repo X1 (Ozhiva spec 030 host kit in a published release) and X2 (a published release: Ozhiva 025 audit findings closed, 031, 027, owner inputs HC-1 to HC-7 and HC-9). A test-key candidate is not a release. Also OD-116-3 (how Smackerel obtains `release consume` without Ozhiva source; Ozhiva DG-030-004) and X6 (private registry on the owner's host, knb). The README says \"public\" release while the direction says private registry (F-116-RELEASE-01, owner)."
+      "blockedBy": "[REL] a published Ozhiva release; a pre-release on the owner's private registry channel counts (owner decision 5). Also OD-116-3 and X6."
     },
     {
       "scenarioId": "SCN-116-015",
@@ -970,6 +978,342 @@
       ],
       "scopeStatus": "Blocked",
       "blockedBy": "`[REL]` for pages whose parity depends on rendered app screens (the card wallet); `[OWNER:F-116-RETIRE-01]` per page. The removal rule and guard are unblocked in principle, but the scenario needs a real replacement page and the only planned replacement is rendered."
+    },
+    {
+      "scenarioId": "SCN-116-025",
+      "scopeId": "SCOPE-16",
+      "scopeName": "Secure requests, edge peers and cookies",
+      "title": "Cookies are Secure over HTTPS in any environment",
+      "origin": "spec.md section 7 (added 2026-12-16)",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "e2e-api",
+      "regressionRequired": true,
+      "given": "Given the shell is served over HTTPS And runtime.environment is not \"production\"",
+      "when": "When the owner signs in",
+      "then": "Then the session cookie is Secure, HttpOnly, SameSite and uses the __Host- prefix",
+      "behaviorTraits": [
+        "api-contract"
+      ],
+      "obligations": [
+        {
+          "trait": "api-contract",
+          "requiredProof": "Real request and externally observable response."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-api",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "http-response",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/e2e/shell_cookie_secure_test.go",
+          "title": "TestShellCookie_SecureHostPrefixOverHTTPSInAnyEnvironment",
+          "type": "e2e-api"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-116-26",
+        "D-116-7d",
+        "OD-116-6"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-116-026",
+      "scopeId": "SCOPE-17",
+      "scopeName": "Rate limits, client IP and auth audit",
+      "title": "Per-IP limits key on the client, not the proxy",
+      "origin": "spec.md section 7 (added 2026-12-16)",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "e2e-api",
+      "regressionRequired": true,
+      "given": "Given the core sits behind an edge proxy named in runtime.trusted_proxies",
+      "when": "When one client exceeds the per-IP limit on sign-in",
+      "then": "Then that client is refused And another client behind the same proxy is not refused",
+      "behaviorTraits": [
+        "api-contract",
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "api-contract",
+          "requiredProof": "Real request and externally observable response."
+        },
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-api",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "http-response",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/e2e/rate_limit_client_ip_test.go",
+          "title": "TestRateLimit_PerIPKeysOnClientBehindTrustedProxy",
+          "type": "e2e-api"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-116-27",
+        "R-116-28",
+        "D-116-7e"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-116-027",
+      "scopeId": "SCOPE-12",
+      "scopeName": "Release pin, pre-release channel and verification at start-up",
+      "title": "A pre-release is verified like a release",
+      "origin": "spec.md section 7 (added 2026-12-16)",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a pinned pre-release root digest with channel \"pre-release\"",
+      "when": "When the host verifies it",
+      "then": "Then it uses the release profile, trust policy and signer policy unchanged And the channel is shown and audited but does not change the verdict",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "synthetic-fixture",
+        "assertionSurface": "returned-value",
+        "dependencyPath": "not-applicable"
+      },
+      "plannedTests": [
+        {
+          "path": "internal/ozhivahost/release_channel_test.go",
+          "title": "TestReleaseChannel_PreReleaseVerifiedWithReleaseProfileChannelDoesNotChangeVerdict",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-116-33",
+        "R-116-34",
+        "F-116-RELEASE-01"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "[REL] a published Ozhiva release; a pre-release on the owner's private registry channel counts (owner decision 5). Also OD-116-3 and X6."
+    },
+    {
+      "scenarioId": "SCN-116-022",
+      "scopeId": "SCOPE-19",
+      "scopeName": "Consumption modes and the development candidate (Tier 2)",
+      "title": "The development candidate is refused in production",
+      "origin": "spec.md section 7 (added 2026-12-16)",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given runtime.environment is \"production\" And ozhiva.consumption_mode is \"dev-candidate\"",
+      "when": "When the core starts",
+      "then": "Then it refuses to start And the refusal names the dev-candidate mode and the production environment",
+      "behaviorTraits": [
+        "runtime-config",
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "runtime-config",
+          "requiredProof": "Startup or runtime behavior executes the configured value."
+        },
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-cli",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "returned-value",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/consumption_mode_gate_test.go",
+          "title": "TestConsumptionMode_DevCandidateRefusedInProduction",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-116-36",
+        "P-TESTTIER",
+        "D-116-15"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "[DEVKIT] Ozhiva development candidate kit (proposed X7) does not exist; [OWNER:OD-116-7] sunset date."
+    },
+    {
+      "scenarioId": "SCN-116-023",
+      "scopeId": "SCOPE-19",
+      "scopeName": "Consumption modes and the development candidate (Tier 2)",
+      "title": "A development candidate is always marked",
+      "origin": "spec.md section 7 (added 2026-12-16)",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "e2e-ui",
+      "regressionRequired": true,
+      "given": "Given a developer host with ozhiva.consumption_mode \"dev-candidate\", a pinned candidate root digest and a pinned dev tool digest",
+      "when": "When any shell page is shown, including sign-in and error pages",
+      "then": "Then a first-party \"Development candidate, not a release\" notice is visible and cannot be dismissed And the notice says nothing shown counts as v1 acceptance evidence And every rendered revision records the consumption mode and the candidate root digest",
+      "behaviorTraits": [
+        "user-visible-ui"
+      ],
+      "obligations": [
+        {
+          "trait": "user-visible-ui",
+          "requiredProof": "Visible or accessibility-tree assertion on the current production route."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-route",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "visible-ui",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "web/pwa/tests/shell_dev_candidate_notice.spec.ts",
+          "title": "development candidate notice on every shell page and not dismissable",
+          "type": "e2e-ui"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-116-37",
+        "R-116-38",
+        "P-TESTTIER"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "[DEVKIT] Ozhiva development candidate kit (proposed X7) does not exist; [OWNER:OD-116-7] sunset date."
+    },
+    {
+      "scenarioId": "SCN-116-024",
+      "scopeId": "SCOPE-19",
+      "scopeName": "Consumption modes and the development candidate (Tier 2)",
+      "title": "Test-tier evidence cannot close a release DoD item",
+      "origin": "spec.md section 7 (added 2026-12-16)",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a rendering scope whose DoD needs a verified release And evidence recorded under the dev-candidate mode",
+      "when": "When completion of that scope is evaluated",
+      "then": "Then the evidence is not accepted for that item And the scope stays incomplete until release-profile evidence exists",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "synthetic-fixture",
+        "assertionSurface": "returned-value",
+        "dependencyPath": "not-applicable"
+      },
+      "plannedTests": [
+        {
+          "path": "internal/ozhivahost/release_evidence_guard_test.go",
+          "title": "TestReleaseEvidence_DevCandidateEvidenceRejectedForReleaseItems",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-116-39",
+        "P-TESTTIER"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "[DEVKIT] Ozhiva development candidate kit (proposed X7) does not exist; [OWNER:OD-116-7] sunset date."
+    },
+    {
+      "scenarioId": "SCN-116-028",
+      "scopeId": "SCOPE-20",
+      "scopeName": "Rendering unavailable keeps the queue working",
+      "title": "Rendering unavailable keeps the queue working",
+      "origin": "spec.md section 7 (added 2026-12-16)",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "e2e-ui",
+      "regressionRequired": true,
+      "given": "Given the pinned release fails verification at start-up",
+      "when": "When the owner opens an app in the shell",
+      "then": "Then a first-party \"Rendering unavailable\" notice shows one reason line And no digest or error code is shown on the page And the owner can still open the queue, approve a pending proposal and see its receipt",
+      "behaviorTraits": [
+        "user-visible-ui",
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "user-visible-ui",
+          "requiredProof": "Visible or accessibility-tree assertion on the current production route."
+        },
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-route",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "visible-ui",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "web/pwa/tests/shell_rendering_unavailable.spec.ts",
+          "title": "rendering unavailable notice keeps queue approvals and receipts working",
+          "type": "e2e-ui"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-116-14",
+        "P-OPTIONAL",
+        "UX-116-R4"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": "[AUTH] approving needs SCOPE-09 (BUG-070-001)."
     }
   ]
 }

@@ -1,0 +1,770 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "specId": "118-change-aware-source-acquisition",
+  "feature": "118-change-aware-source-acquisition",
+  "featureDir": "specs/118-change-aware-source-acquisition",
+  "scenarioIdPattern": "SCN-118-[0-9][0-9][0-9]",
+  "totalScenarios": 16,
+  "generatedBy": "bubbles.plan",
+  "generatedAt": "2026-12-17T00:00:00Z",
+  "mode": "product-to-planning",
+  "statusCeiling": "specs_hardened",
+  "releaseTrain": "next",
+  "note": "Planning-only manifest written by bubbles.plan. Every scenario is planned; NONE has been executed. All 16 scenarios originate in spec.md section 7; none is planning-added. SCOPE-01 and SCOPE-11 are requirement-traced and carry no scenario. linkedTests and evidenceRefs are empty because no test file exists. Envelope follows specs/117 (schemaVersion 1).",
+  "scenarios": [
+    {
+      "scenarioId": "SCN-118-012",
+      "scopeId": "SCOPE-02",
+      "scopeName": "Fetcher with dial-time guard, redirects and conditional GET",
+      "title": "A private address target is refused",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a source whose target resolves to a loopback or private address",
+      "when": "When it is fetched",
+      "then": "Then the SSRF guard refuses it And the ledger records the refusal",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "internal/acquisition/fetch/dialguard_test.go",
+          "title": "TestDialGuard_RefusesSpecialPurposeRangesAtDial",
+          "type": "unit"
+        },
+        {
+          "path": "tests/integration/acquisition_redirect_test.go",
+          "title": "TestAcquisition_PrivateAddressTargetRefusedAndLedgered",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-118-06",
+        "P-EGRESS-DECLARED"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-118-002",
+      "scopeId": "SCOPE-02",
+      "scopeName": "Fetcher with dial-time guard, redirects and conditional GET",
+      "title": "A 304 emits nothing",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a page source with a stored ETag",
+      "when": "When the fetch sends If-None-Match and the server answers 304",
+      "then": "Then the ledger records \"not_modified\" And no observed.changed event is emitted",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/acquisition_page_test.go",
+          "title": "TestAcquisitionPage_304IsNotModifiedAndEmitsNothing",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-118-05",
+        "P-UNCHANGED-IS-FREE"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-118-005",
+      "scopeId": "SCOPE-02",
+      "scopeName": "Fetcher with dial-time guard, redirects and conditional GET",
+      "title": "A same-domain redirect is followed",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a page source configured with an old URL on the issuer's domain",
+      "when": "When the server answers 301 to another host on the same registrable domain",
+      "then": "Then the redirect is followed And the ledger records the redirect chain",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/acquisition_redirect_test.go",
+          "title": "TestAcquisition_SameRegistrableDomainRedirectFollowedAndChainLedgered",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-118-07"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-118-001",
+      "scopeId": "SCOPE-03",
+      "scopeName": "norm/1, redaction and the page source end to end",
+      "title": "An unchanged page emits nothing",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a page source whose last stored digest is D",
+      "when": "When the page is fetched and its normalized content digest is D",
+      "then": "Then the ledger records \"unchanged\" And no observed artifact is stored And no observed.changed event is emitted And no extractor or model runs",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/acquisition_page_test.go",
+          "title": "TestAcquisitionPage_UnchangedDigestWritesNoArtifactNoEventNoModelCall",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-118-10",
+        "P-UNCHANGED-IS-FREE",
+        "P-NOMODEL-IN-ACQUISITION"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-118-003",
+      "scopeId": "SCOPE-03",
+      "scopeName": "norm/1, redaction and the page source end to end",
+      "title": "A changed page yields one artifact and one event",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a page source whose last stored digest is D1",
+      "when": "When the page is fetched and its normalized content digest is D2",
+      "then": "Then exactly one observed artifact addressed by D2 is stored And exactly one observed.changed event names the source, D2 and D1",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/acquisition_page_test.go",
+          "title": "TestAcquisitionPage_ChangedDigestStoresOneArtifactAndOneEvent",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-118-13",
+        "R-118-14"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-118-004",
+      "scopeId": "SCOPE-04",
+      "scopeName": "Scheduler, failure state and source.failing",
+      "title": "A cross-host redirect is refused and reported",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a page source with no declared redirect host",
+      "when": "When the server redirects to a host on a different registrable domain",
+      "then": "Then the redirect is not followed And the ledger records \"refused\" with the redirect target host And the source is reported as failing after the declared number of tries",
+      "behaviorTraits": [
+        "degraded-state",
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        },
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/acquisition_redirect_test.go",
+          "title": "TestAcquisition_CrossDomainRedirectRefusedAndSourceFailsAtThreshold",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-118-07",
+        "R-118-20"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-118-016",
+      "scopeId": "SCOPE-04",
+      "scopeName": "Scheduler, failure state and source.failing",
+      "title": "A failing source emits one source.failing event",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a page source with a failure threshold of 3",
+      "when": "When its third attempt in a row is refused or fails",
+      "then": "Then the source moves to failing And exactly one source.failing event is written with a failure signature and no content And a fourth failing attempt writes no second event And the next completed attempt returns the source to active",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/acquisition_failing_test.go",
+          "title": "TestAcquisition_OneSourceFailingEventPerMoveToFailing",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-118-20",
+        "spec 115 R-115-26"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-118-006",
+      "scopeId": "SCOPE-05",
+      "scopeName": "Feed source",
+      "title": "A feed item with a new guid becomes one event",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a feed source whose seen guids are G1 and G2",
+      "when": "When the feed now lists G1, G2 and G3",
+      "then": "Then exactly one observed artifact for G3 is stored And exactly one observed.changed event is emitted",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/acquisition_feed_test.go",
+          "title": "TestAcquisitionFeed_OnlyUnseenGuidBecomesOneEvent",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-118-11"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-118-007",
+      "scopeId": "SCOPE-06",
+      "scopeName": "Mail sources over the corpus email connector (MailTap)",
+      "title": "A mail selector match becomes one event",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "integration",
+      "regressionRequired": true,
+      "given": "Given a mail source that selects messages from an allowlisted issuer sender domain",
+      "when": "When the corpus email connector ingests a message from that domain",
+      "then": "Then one observed artifact referencing the ingested message is stored And one observed.changed event is emitted And no second mail client is opened",
+      "behaviorTraits": [
+        "mutable-state"
+      ],
+      "obligations": [
+        {
+          "trait": "mutable-state",
+          "requiredProof": "Write, read, and persistence round trip."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "persisted-state",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/acquisition_mailtap_test.go",
+          "title": "TestMailTap_SelectedMessageBecomesOneEventWithNoMailClient",
+          "type": "integration"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-118-12"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-118-008",
+      "scopeId": "SCOPE-07",
+      "scopeName": "Capture routes",
+      "title": "Owner capture of a signed-in page stores no credential",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "e2e-api",
+      "regressionRequired": true,
+      "given": "Given the owner is signed in to an issuer site in his own browser And the issuer's domain is on the capture allowlist",
+      "when": "When the owner presses Capture in the Smackerel extension",
+      "then": "Then only the rendered page text, URL and time reach Smackerel And no cookie, token or session value is sent or stored And the text enters normalization and digest like any other source",
+      "behaviorTraits": [
+        "api-contract"
+      ],
+      "obligations": [
+        {
+          "trait": "api-contract",
+          "requiredProof": "Real request and externally observable response."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-api",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "http-response",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/e2e/acquisition_capture_test.go",
+          "title": "TestCapture_StoresRedactedTextAndNoCredential",
+          "type": "e2e-api"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-118-17",
+        "R-118-18",
+        "P-NO-CREDENTIALS"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-118-009",
+      "scopeId": "SCOPE-07",
+      "scopeName": "Capture routes",
+      "title": "Capture from a non-allowlisted domain is refused",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "e2e-api",
+      "regressionRequired": true,
+      "given": "Given a page whose domain is not on the capture allowlist",
+      "when": "When the owner presses Capture",
+      "then": "Then the capture is refused And the ledger records the refusal with the domain",
+      "behaviorTraits": [
+        "api-contract",
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "api-contract",
+          "requiredProof": "Real request and externally observable response."
+        },
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-api",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "http-response",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/e2e/acquisition_capture_test.go",
+          "title": "TestCapture_OffListDomainRefusedDomainOnlyLedger",
+          "type": "e2e-api"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-118-17",
+        "R-118-19"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-118-013",
+      "scopeId": "SCOPE-08",
+      "scopeName": "chrome-bridge capture popup and capture token",
+      "title": "A capture with no Smackerel credential is refused",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "unit",
+      "regressionRequired": true,
+      "given": "Given the Smackerel extension holds no valid capture token And the owner is on an allowlisted issuer page",
+      "when": "When the owner presses Capture",
+      "then": "Then Smackerel refuses the capture And no page text is stored And the popup says \"Not captured: sign in to Smackerel first.\" and that nothing was stored And the message never asks the owner to sign in at the issuer",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "public-function",
+        "inputOrigin": "synthetic-fixture",
+        "assertionSurface": "returned-value",
+        "dependencyPath": "not-applicable"
+      },
+      "plannedTests": [
+        {
+          "path": "extensions/chrome-bridge/test/capture_popup.test.ts",
+          "title": "capture with no Smackerel credential shows sign in to Smackerel first",
+          "type": "unit"
+        },
+        {
+          "path": "tests/e2e/acquisition_capture_auth_test.go",
+          "title": "TestCapture_NoValidCredentialRefusedNothingStored",
+          "type": "e2e-api"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-118-23",
+        "R-118-18"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    },
+    {
+      "scenarioId": "SCN-118-010",
+      "scopeId": "SCOPE-09",
+      "scopeName": "Shell pages: captures due, Sources, skip",
+      "title": "A due capture task is shown",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "e2e-ui",
+      "regressionRequired": true,
+      "given": "Given an owner_capture source with a 30-day cadence last captured 31 days ago",
+      "when": "When the owner opens the shell",
+      "then": "Then a due capture task names the source and links to the issuer page",
+      "behaviorTraits": [
+        "user-visible-ui",
+        "responsive-accessible"
+      ],
+      "obligations": [
+        {
+          "trait": "user-visible-ui",
+          "requiredProof": "Visible or accessibility-tree assertion on the current production route."
+        },
+        {
+          "trait": "responsive-accessible",
+          "requiredProof": "Required viewport and accessibility behavior on the production route."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-route",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "visible-ui",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "web/pwa/tests/shell_captures_due.spec.ts",
+          "title": "due capture task names the source and links to the issuer page",
+          "type": "e2e-ui"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-118-16"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": [
+        "AUTH"
+      ]
+    },
+    {
+      "scenarioId": "SCN-118-014",
+      "scopeId": "SCOPE-09",
+      "scopeName": "Shell pages: captures due, Sources, skip",
+      "title": "\"Skip this time\" hides a due capture until the next window",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "e2e-ui",
+      "regressionRequired": true,
+      "given": "Given an owner_capture source whose capture task is due",
+      "when": "When the owner chooses \"Skip this time\" in the shell",
+      "then": "Then the task leaves the due list as skipped And the ledger records the skip And the task is due again when the next cadence window starts",
+      "behaviorTraits": [
+        "user-visible-ui"
+      ],
+      "obligations": [
+        {
+          "trait": "user-visible-ui",
+          "requiredProof": "Visible or accessibility-tree assertion on the current production route."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-route",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "visible-ui",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "web/pwa/tests/shell_captures_due.spec.ts",
+          "title": "skip this time hides the task until the next window",
+          "type": "e2e-ui"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-118-22"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": [
+        "AUTH"
+      ]
+    },
+    {
+      "scenarioId": "SCN-118-015",
+      "scopeId": "SCOPE-09",
+      "scopeName": "Shell pages: captures due, Sources, skip",
+      "title": "The Sources page shows a failing source and agent wakes",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "e2e-ui",
+      "regressionRequired": true,
+      "given": "Given a page source that has failed the declared number of times in a row And spec 115 recorded a source_repair wake for it",
+      "when": "When the owner opens /shell/sources",
+      "then": "Then the source is listed under \"Needs attention\" with its reason code And the \"Agent woken\" list shows the wake with its reason and whether it was deduplicated And no observed text is shown on the page",
+      "behaviorTraits": [
+        "user-visible-ui"
+      ],
+      "obligations": [
+        {
+          "trait": "user-visible-ui",
+          "requiredProof": "Visible or accessibility-tree assertion on the current production route."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-route",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "visible-ui",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "web/pwa/tests/shell_sources.spec.ts",
+          "title": "sources page lists failing source and agent wakes with no observed text",
+          "type": "e2e-ui"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-118-20",
+        "R-118-21"
+      ],
+      "scopeStatus": "Blocked",
+      "blockedBy": [
+        "AUTH"
+      ]
+    },
+    {
+      "scenarioId": "SCN-118-011",
+      "scopeId": "SCOPE-10",
+      "scopeName": "Acquisition CLI and the ledger read",
+      "title": "The ledger records every step",
+      "origin": "spec.md section 7",
+      "behaviorClass": "functional",
+      "changeType": "add",
+      "status": "planned",
+      "requiredTestType": "e2e-api",
+      "regressionRequired": true,
+      "given": "Given a page source fetched once with a changed digest",
+      "when": "When the owner reads the ledger for that source",
+      "then": "Then it shows the attempt, validators sent, status, redirect chain, digest comparison, stored artifact and emitted event",
+      "behaviorTraits": [
+        "degraded-state"
+      ],
+      "obligations": [
+        {
+          "trait": "degraded-state",
+          "requiredProof": "Named negative-path assertion with no plausible default."
+        }
+      ],
+      "testMechanism": {
+        "entrypoint": "production-cli",
+        "inputOrigin": "ephemeral-real",
+        "assertionSurface": "returned-value",
+        "dependencyPath": "ephemeral-real"
+      },
+      "plannedTests": [
+        {
+          "path": "tests/integration/acquisition_page_test.go",
+          "title": "TestAcquisitionPage_LedgerRecordsEveryStep",
+          "type": "integration"
+        },
+        {
+          "path": "tests/e2e/acquisition_cli_test.go",
+          "title": "TestAcquisitionCLI_LedgerPrintsEveryStepNoContent",
+          "type": "e2e-api"
+        }
+      ],
+      "linkedTests": [],
+      "evidenceRefs": [],
+      "tracesTo": [
+        "R-118-19",
+        "UC-118-007"
+      ],
+      "scopeStatus": "Not Started",
+      "blockedBy": null
+    }
+  ]
+}

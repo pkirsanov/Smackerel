@@ -9,6 +9,8 @@ Planning record only. Nothing here is execution evidence: no product code was wr
 - Planning run: 2026-12-15T22:16:39Z. An earlier planning attempt was cut off by a rate limit before writing anything.
 - Blocked scopes and what blocks them: SCOPE-09 ['AUTH']; SCOPE-10 ['AUTH']; SCOPE-11 ['REL']; SCOPE-12 ['REL']; SCOPE-13 ['REL']; SCOPE-14 ['REL']; SCOPE-15 ['OWNER:F-116-RETIRE-01', 'REL'].
 
+- **Amended 2026-12-17** by `bubbles.plan` (planning only, status unchanged): scopes now 21 (10 Blocked, 11 Not Started); scenarios in the manifest now 28. Added: SCOPE-16 to SCOPE-21; SCOPE-06 rewritten. See PR-16 and the 2026-12-17 guard rows below.
+
 ## Authorship
 
 | Artifact | Author | Note |
@@ -80,6 +82,10 @@ Packages with no HTTP surface get a `integration` row against the live test stac
 
 The framework baseline is checked items; these checklists are left UNCHECKED because nothing is built or accepted. Nothing was pre-checked.
 
+### PR-16 2026-12-16 additions (planned 2026-12-17)
+
+Spec and design were amended on 2026-12-16 (commit `5bfb457d`). SCOPE-06 rewritten from the tailnet bind to the exposure-readiness gate and route inventory (D-116-7, OD-116-2 resolved; SCN-116-011 mirrors the reworded scenario). Added SCOPE-16 (secure requests and cookies, SCN-116-025, OD-116-6 closed), SCOPE-17 (rate limits and client IP, SCN-116-026), SCOPE-18 (unauthenticated surface decisions), SCOPE-19 (development-candidate mode, SCN-116-022 to SCN-116-024), SCOPE-20 (rendering unavailable, SCN-116-028), SCOPE-21 (remove the development-candidate mode after the first pre-release). SCOPE-12 now covers the pre-release channel and release inputs (SCN-116-027, F-116-RELEASE-01 closed). SCOPE-11's dev-only-exception blocker text is superseded by D-116-15 and kept for history. SCN-116-017's conformance vectors still do not exist. SCN-116-001 and SCN-116-009 mirror amended text; SCOPE-07's note on the shared-token session is superseded (a shared-token session counts as none on shell routes).
+
 ## Planning Findings
 
 - **F-PLAN-TRACE-01**: Scenario ids use a letter group (SCN-114-001). `traceability-guard.sh` and `scenario-obligation-lint.sh` both reject them against `^SCN-[A-Z0-9]+(?:-[A-Z0-9]+)*-[0-9]+$` (id must end in digits). Ids are analyst-owned and are used by 109 to 112 style packets elsewhere, so they were kept. The manifest uses schemaVersion 1, which the guard parses (spec 111's schemaVersion 3 is not parsed). Needs an analyst or tooling decision.
@@ -113,6 +119,16 @@ Run from the repository root, one guard at a time, with bash 3.2 (the only bash 
 Repo-level guards, run once from the repository root (not per packet): `release-train-guard.sh` exit 1, ENVIRONMENT: `yq is required`. `planning-workflow-chain-guard.sh` exit 1, ENVIRONMENT: `line 184: ${value,,}: bad substitution` (needs bash 4; only bash 3.2 is installed), with G091 violations about the canonical chain text in the repo's own prompt files, unrelated to these packets.
 
 Real defects found and fixed during planning: missing `report.md`; scope heading shape; Test Plan header shape; expand dependency of SCOPE-08 and SCOPE-09 in 117. No real defect is left open in the artifacts. The open items are the expected planning-only failures above, the id-pattern finding, and the environment failures.
+### Guard Run Record, 2026-12-17 amendment
+
+Run from the repository root after this pass's edits. PyYAML is now available in this environment, so the earlier `PD12-AUTHORITY-UNAVAILABLE` environment failure no longer appears.
+
+| Guard | Exit | Reading |
+|---|---|---|
+| `artifact-lint.sh specs/116-app-shell-and-approval-queue` | 0 | `Artifact lint PASSED.` |
+| `traceability-guard.sh specs/116-app-shell-and-approval-queue` | 1 | RESULT: FAILED (33 failures, 0 warnings): 28 x `mapped row references no existing concrete test file` (EXPECTED planning-only), 1 x `evidenceRefs for only 0 of 28` (EXPECTED planning-only), 4 x `has no Gherkin scenarios to trace` (SCOPE-01, SCOPE-08, SCOPE-18, SCOPE-21, requirement-traced). The first run of this pass also found 2 x `ambiguous explicit DoD bindings` (SCOPE-13, SCOPE-14) caused by this pass's new DoD wording; REAL defect, fixed, second run clean of it. |
+| `scenario-obligation-lint.sh specs/116-app-shell-and-approval-queue` | 0 | `OK`: 28 scenarios with a coherent derived obligation matrix. The scenario ids now pass the id pattern, so F-PLAN-TRACE-01 no longer blocks this lint. |
+
 ## Completion Statement
 
 Planning artifacts are written. The packet is not implemented, not validated and not certified. Next owner: bubbles.workflow decides whether to run implementation for the scopes that need no external input (those marked Not Started) and routes the Blocked ones to their owners.

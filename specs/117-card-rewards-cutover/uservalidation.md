@@ -20,12 +20,20 @@ Each item is a statement about the **plan**, not about a running system. Check a
 ### Decisions that are yours
 
 - [ ] The calendar effect class (F-117-CAL-01) and what that means for promotion.
-- [ ] Confirming a model extractor is acceptable (F-117-EXTRACT-01).
-- [ ] Porting issuer-page scraping only and not a Gmail extractor for v1 (reconciliation PR-04).
-- [ ] Activation records state inside Smackerel only and does not act at the issuer (F-117-ACTIV-01).
+- [ ] (Resolved by you 2026-12-16, kept for history.) Confirming a model extractor is acceptable (F-117-EXTRACT-01).
+- [ ] (Superseded 2026-12-17: promo mail now comes through spec 118 `mail` sources.) Porting issuer-page scraping only and not a Gmail extractor for v1 (reconciliation PR-04).
+- [ ] (Resolved by you 2026-12-16, kept for history.) Activation records state inside Smackerel only and does not act at the issuer (F-117-ACTIV-01).
 
 ### Honesty
 
 - [ ] The plan says the v1 browser demo, acceptance and deletion cannot complete until an Ozhiva release exists.
 - [ ] The reconciled deletion list, including items the spec and design missed, is complete enough to start from; the delivery-time reference search stays the authority.
 
+### Your 2026-12-16 decisions as reflected (added 2026-12-17)
+
+- [ ] Decision 3 ("design for best long term and what makes sense in v1"): approving `offer.record_activation` records that you activated the offer (`activation_recorded`) and sends nothing to the issuer; the confirmation says so in those words (scope 07, SCN-117-017).
+- [ ] Offers already marked activated in the old tables migrate as `activation_recorded` with provenance `migrated`, and none is shown as confirmed by the issuer (scope 03, SCN-117-018).
+- [ ] An issuer activation link is shown only when it is `https`, on a domain the app manifest declares for that issuer, and came from a declared source or from you (D-117-11).
+- [ ] Decision 2: card-rewards inputs are spec 118 sources (issuer pages, the Doctor of Credit feed, allowlisted promo mail, your captures), read by a parser first and a local model only as the last rung (scope 08).
+- [ ] The old card-rewards connector is deleted only after spec 118 sources have replaced every old source entry, or it stays and the deletion report names spec 118 (scope 12, SCN-117-019).
+- [ ] Per card and quarter activation offers for rotating categories (OD-117-8) stay a proposal for after parity.
