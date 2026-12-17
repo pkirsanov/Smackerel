@@ -45,7 +45,7 @@ Ozhiva facts this spec depends on, checked 2026-12-15 in the Ozhiva repository:
 
 **Intent:** The owner opens one generic Smackerel shell, from any browser that can reach the deployment (the first deployment is on the tailnet on the owner's deploy host), sees a frozen app's screens rendered by a pinned, released Ozhiva, acts on them, and approves or denies each resulting proposal in a confirmation the host owns, with no AI agent and no Telegram.
 
-**Success Signal:** From a second machine, the owner opens the shell, signs in with the existing web login, sees the card-rewards wallet screen, taps an offer activation, sees a pending proposal in the queue, approves it in the shell's own confirmation, and sees the offer marked activated with a receipt. Stopping every agent, the model gateway and the Telegram bot changes none of this.
+**Success Signal:** From a second machine, the owner opens the shell, signs in with the existing web login and holds a per-user session (R-116-09; the shared-token session is not accepted on shell routes), sees the card-rewards wallet screen, taps to record an offer's activation, sees a pending proposal in the queue, approves it in the shell's own confirmation, and sees the offer marked "Activation recorded" with a receipt. Stopping every agent, the model gateway and the Telegram bot changes none of this.
 
 **Hard Constraints:**
 - Fully self-contained: screens, interactions and approvals work in the shell. Telegram is optional alerts only, never required.
@@ -65,7 +65,7 @@ Ozhiva facts this spec depends on, checked 2026-12-15 in the Ozhiva repository:
 
 This is a hard dependency and is stated plainly.
 
-- **Rendering scopes CANNOT complete** without a published Ozhiva release that contains the host kit (Ozhiva spec 030, proposed) and without owner inputs HC-1 to HC-7 and HC-9 (Ozhiva `docs/Release_Consumption.md` "What Remains External"). A test-key candidate is not a release. Rendering can be exercised earlier on developer and test hosts through the dev-only test tier below, but test-tier evidence never completes a rendering scope.
+- **Rendering scopes CANNOT complete** without a published Ozhiva release that contains the host kit (Ozhiva spec 030, proposed) and without owner inputs HC-1 to HC-7 and HC-9 (Ozhiva `docs/Release_Consumption.md` "What Remains External"). A test-key candidate is not a release. Rendering can be exercised earlier on developer and test hosts through the dev-only development-candidate tier below, but evidence from that tier never completes a rendering scope.
 - **Everything else is NOT blocked** and goes first: the persisted approval queue, host-owned confirmation, the first-party shell chrome and queue page, auth wiring and CSRF, share-to-capture, the exposure-readiness gate, optional Telegram alert.
 
 | Part | Blocked on release? |
@@ -76,12 +76,12 @@ This is a hard dependency and is stated plainly.
 | Share-to-capture preserved | No |
 | Network exposure preconditions and start-up exposure-readiness gate, deploy adapter contract | No |
 | Tier 1 contract rendering (first-party record view, no Ozhiva) | No |
-| Tier 2 dev-only test profile (test-key candidate on developer and test hosts) | Needs an Ozhiva test-support tool build a consumer can obtain without source (proposed X7) |
+| Tier 2 dev-only development candidate (`dev-candidate` mode on developer and test hosts) | Needs an Ozhiva development candidate kit, including a development tool build, that a consumer can obtain without source (proposed X7) |
 | Optional Telegram alert | No |
 | Release consumption gate (`release consume` under trust and signer policy) | Needs a release to run against; design and the gate itself can be built with a local layout |
 | Go host adapter: running the Ozhiva core in Go (wazero) incl. proof step | Mechanism can be proven against test candidates; the shipped build needs the release |
 | Rendering app screens with the host kit module in the browser | **Yes** |
-| Interactions through Ozhiva `actions.prepare` | **Yes** (queue accepts proposals from first-party shell controls before that) |
+| Interactions through Ozhiva `actions.prepare` | **Yes** (queue accepts proposals from first-party shell controls before that). Also depends on Ozhiva spec 028 scopes 6 and 7 through Ozhiva spec 030 FR-030-009, as design.md states (not re-verified here). |
 | Old PWA page retirement at parity | **Partly**: pages whose parity depends on rendered app screens (card wallet) wait |
 
 ### 3.1 Three rendering tiers (owner decision 4, 2026-12-16, design delegated)
@@ -91,7 +91,7 @@ The owner delegated this: "design for best long term and what makes sense in v1"
 | Tier | What it is | Where it may run | What it can prove |
 |---|---|---|---|
 | **1 Contract** | Render functions emit operations validated against the local schema stub (spec 115). The shell shows a first-party record view at the shell app route. No Ozhiva code runs. | Anywhere | The render function, snapshot binding and queue work. Not rendering. |
-| **2 Dev-only test profile** | The host consumes a test-key candidate with `release consume --profile test:<label>`, using a release-tool build that has `release-test-support`. The layout is materialized into a content-addressed cache outside the repository, never vendored. | Developer and disposable test hosts only. Start-up refuses it when `runtime.environment` is `production`. | The Go host adapter and browser rendering mechanism work. Never release acceptance. |
+| **2 Development candidate** | Under `ozhiva.consumption_mode: dev-candidate` the host consumes an Ozhiva development candidate (a test-key candidate layout) with `release consume --profile test:<label>`, using a pinned development tool build that has `release-test-support`. The layout is materialized into a content-addressed cache outside the repository, never vendored. | Developer and disposable test hosts only. Start-up refuses it when `runtime.environment` is `production` or `network.exposure` is `public`. | The Go host adapter and browser rendering mechanism work. Never release acceptance. |
 | **3 Release** | The pinned pre-release (v1) or public release, verified with `release consume` under the release profile, trust policy and signer policy. | Any host, including the owner's production instance | Everything, including the v1 rendering DoD. |
 
 Long-term law is unchanged: the host verifies one pinned release under the release profile (R-116-14). A test-key candidate is never a release. Nothing is vendored or copied. Tier 2 integrity rests only on the pinned candidate root digest and tool digest: test keys derive from public labels, so their signatures prove nothing.
@@ -112,7 +112,7 @@ Long-term law is unchanged: the host verifies one pinned release under the relea
 | 109 MCP knowledge server (read-only, in delivery) | Agent reads | **Unchanged.** MCP Apps is secondary and after the first version; not in this spec. |
 | 114 typed record store, 115 app runtime | Data and declared actions | **Depends on both.** |
 | 117 card-rewards cutover | First app and parity | **Consumer.** |
-| 054/055 notification handler and ntfy adapter | Existing notification delivery | **Candidate for the optional alert** (design decides; F-116-ALERT-01). |
+| 054/055 notification handler and ntfy adapter | Inbound notification classifier and inbound ntfy source adapter, not an outbound delivery path | **Not used for the alert.** The optional alert uses Telegram's existing sender (F-116-ALERT-01, resolved in design.md). |
 | 043 ollama test infra, 099 preflight | Unrelated | None. |
 | Ozhiva specs 030 (host kit, proposed), 031 (release enablement, proposed), 025, 027 | Provide the release | **External dependency** (X1 to X3 in Direction.md). |
 
@@ -148,7 +148,7 @@ Long-term law is unchanged: the host verifies one pinned release under the relea
 8. **P-TRUST** Every state-changing request from a browser passes session authentication and the mutation trust guard.
 9. **P-OPTIONAL** Removing Telegram or alerts changes no capability.
 10. **P-EXPOSURE-READY** (replaces P-DEFAULTPRIVATE, owner decision 6). Network position is never trust. The exposure is an explicit SST value with no default. The core refuses to start when the preconditions for the declared exposure are not met.
-11. **P-TESTTIER** The dev-only test profile never runs in production, always shows its banner, records its profile on every revision, and never produces evidence that closes a release DoD item.
+11. **P-TESTTIER** The `dev-candidate` mode never runs in production or under `public` exposure, always shows its "Development candidate, not a release" notice, records its mode on every revision, and never produces evidence that closes a release DoD item.
 
 ### Single-Capability Justification
 
@@ -167,7 +167,7 @@ Not applicable. Triggers apply: a new capability (approval queue) and multiple l
 | Authoring or awakened agent | Not part of runtime | None in the shell | No access; MCP only |
 | Alert recipient | Telegram or ntfy, optional | Be told something waits | Receives no approval power |
 | Deploy adapter (knb) | Another repository | Choose the exposure; provide the bind, TLS edge, certificate, DNS name and trusted-proxy list | Sets `network.exposure`; out of scope here otherwise |
-| Developer or test host | A non-production instance | Exercise rendering before a release | May use the Tier 2 test profile; never production |
+| Developer or test host | A non-production instance | Exercise rendering before a release | May use the Tier 2 `dev-candidate` mode; never production |
 
 ---
 
@@ -203,7 +203,7 @@ When a shell screen reaches parity, the old PWA page is removed.
 
 #### SCN-116-001 A proposal persists arguments and a digest
 ```gherkin
-Given an app action "activate offer" with an argument schema
+Given an app action "offer.record_activation" with an argument schema
 When a proposal is prepared with offer id O
 Then the host stores the argument values and their digest
   And the proposal is "prepared" with an expiry
@@ -266,7 +266,7 @@ Then it appears in the queue
 
 #### SCN-116-009 Unauthenticated access is refused
 ```gherkin
-Given no session
+Given no per-user session (a shared-token session counts as none on shell routes, R-116-09)
 When any shell route or queue API is requested
 Then a browser navigation is redirected to sign-in
   And an API call gets 401
@@ -289,9 +289,10 @@ Given network.exposure is "private_network" and per-user auth is on
 When the core starts
 Then it starts
 Given network.exposure is "public"
-  And the shared-token browser path is on, or the share route is unauthenticated, or trusted proxies are empty
+  And the shared-token browser path is on, or the share route is unauthenticated, or trusted proxies are empty, or an allowed shell origin is not https://
 When the core starts
 Then it refuses to start and names each unmet precondition
+  And an origin that is not https:// is reported under shell.allowed_origins, the key that makes cookies Secure
 ```
 
 #### SCN-116-012 Share-to-capture still works
@@ -349,27 +350,28 @@ Then the old page and its route are removed
 
 SCN-116-019 to SCN-116-021 are defined by `bubbles.plan` in `scenario-manifest.json`. The scenarios below were added 2026-12-16.
 
-#### SCN-116-022 The test profile is refused in production
+#### SCN-116-022 The development candidate is refused in production
 ```gherkin
 Given runtime.environment is "production"
-  And ozhiva.consumption_profile is "test"
+  And ozhiva.consumption_mode is "dev-candidate"
 When the core starts
 Then it refuses to start
-  And the refusal names the test profile and the production environment
+  And the refusal names the dev-candidate mode and the production environment
 ```
 
-#### SCN-116-023 A test build is always marked
+#### SCN-116-023 A development candidate is always marked
 ```gherkin
-Given a developer host with ozhiva.consumption_profile "test" and a pinned candidate root digest
-When any shell page is shown
-Then a first-party "Unreleased test build" banner is visible and cannot be dismissed
-  And every rendered revision records the profile and the candidate root digest
+Given a developer host with ozhiva.consumption_mode "dev-candidate", a pinned candidate root digest and a pinned dev tool digest
+When any shell page is shown, including sign-in and error pages
+Then a first-party "Development candidate, not a release" notice is visible and cannot be dismissed
+  And the notice says nothing shown counts as v1 acceptance evidence
+  And every rendered revision records the consumption mode and the candidate root digest
 ```
 
 #### SCN-116-024 Test-tier evidence cannot close a release DoD item
 ```gherkin
 Given a rendering scope whose DoD needs a verified release
-  And evidence recorded under the test profile
+  And evidence recorded under the dev-candidate mode
 When completion of that scope is evaluated
 Then the evidence is not accepted for that item
   And the scope stays incomplete until release-profile evidence exists
@@ -399,6 +401,15 @@ Then it uses the release profile, trust policy and signer policy unchanged
   And the channel is shown and audited but does not change the verdict
 ```
 
+#### SCN-116-028 Rendering unavailable keeps the queue working
+```gherkin
+Given the pinned release fails verification at start-up
+When the owner opens an app in the shell
+Then a first-party "Rendering unavailable" notice shows one reason line
+  And no digest or error code is shown on the page
+  And the owner can still open the queue, approve a pending proposal and see its receipt
+```
+
 ---
 
 ## 9. UI Scenario Matrix
@@ -406,7 +417,7 @@ Then it uses the release profile, trust policy and signer policy unchanged
 | Scenario | Actor | Entry point | Steps | Expected outcome | Screen(s) |
 |---|---|---|---|---|---|
 | Sign in | Owner | Shell address (first deployment: on the tailnet) | Enter credentials | App list | Sign-in, App list |
-| Test build notice | Developer | Any page on a Tier 2 host | Open | Non-dismissable "Unreleased test build" banner | All |
+| Development candidate notice | Developer | Any page on a Tier 2 host | Open | Non-dismissable "Development candidate, not a release" notice | All |
 | Review a proposal | Owner | Queue | Open item, read arguments, approve | Receipt | Queue, Confirmation |
 | Deny | Owner | Queue | Open item, deny | Proposal denied | Queue, Confirmation |
 | View app screen | Owner | App list | Open app | Rendered surface (blocked on release) | App surface |
@@ -587,10 +598,10 @@ Consumption mode not set: same shape, item "consumption mode is not set", `now: 
 
 | Item | Conflict | Route |
 |---|---|---|
-| UX-116-R1 | R-116-36, R-116-37, R-116-38, SCN-116-022, SCN-116-023, §3.1 Tier 2 row, P-TESTTIER, §9 "Test build notice" row and §11 Configuration use `ozhiva.consumption_profile` (`release` or `test`), "test profile" and the banner "Unreleased test build". Brief section G (Ozhiva-aligned) uses `ozhiva.consumption_mode` (`release` or `dev-candidate`), "development candidate" and the notice "development candidate, not a release", plus "nothing rendered under it is v1 acceptance evidence". The wireframes above use section G. | `bubbles.analyst` |
-| UX-116-R2 | SCN-116-001 names the example action "activate offer". Spec 117 names it `offer.record_activation` and says it does not act at the issuer. "Activate offer" suggests an issuer action. | `bubbles.analyst` |
-| UX-116-R3 | The Success Signal says the owner "sees the offer marked activated". Under spec 117 §4.1 the v1 state is "Activation recorded", not activated or confirmed. | `bubbles.analyst` |
-| UX-116-R4 | "Rendering unavailable" exists in `design.md` and `scopes.md` but has no business scenario or requirement in this spec. | `bubbles.analyst` |
+| UX-116-R1 | R-116-36, R-116-37, R-116-38, SCN-116-022, SCN-116-023, §3.1 Tier 2 row, P-TESTTIER, §9 "Test build notice" row and §11 Configuration use `ozhiva.consumption_profile` (`release` or `test`), "test profile" and the banner "Unreleased test build". Brief section G (Ozhiva-aligned) uses `ozhiva.consumption_mode` (`release` or `dev-candidate`), "development candidate" and the notice "development candidate, not a release", plus "nothing rendered under it is v1 acceptance evidence". The wireframes above use section G. | `bubbles.analyst`; **resolved 2026-12-16**, see §14 |
+| UX-116-R2 | SCN-116-001 names the example action "activate offer". Spec 117 names it `offer.record_activation` and says it does not act at the issuer. "Activate offer" suggests an issuer action. | `bubbles.analyst`; **resolved 2026-12-16**, see §14 |
+| UX-116-R3 | The Success Signal says the owner "sees the offer marked activated". Under spec 117 §4.1 the v1 state is "Activation recorded", not activated or confirmed. | `bubbles.analyst`; **resolved 2026-12-16**, see §14 |
+| UX-116-R4 | "Rendering unavailable" exists in `design.md` and `scopes.md` but has no business scenario or requirement in this spec. | `bubbles.analyst`; **resolved 2026-12-16**, see §14 |
 | UX-116-R5 | R-116-31 preconditions "per-user auth on", "shared-token browser path off", "cookies Secure" and "share route authenticated" have no SST key names yet, so a refusal cannot name its key. | `bubbles.design` (F-116-NET-01) |
 
 ## User Flows
@@ -635,15 +646,15 @@ stateDiagram-v2
 
 **Network exposure (not blocked; owner decision 6, 2026-12-16)**
 - **R-116-22** The SST SHALL hold `network.exposure` with values `private_network` or `public` and no default. The deploy adapter sets it. Start-up SHALL fail loud when it is absent. The exact key name is set in design.
-- **R-116-23** Any non-loopback exposure SHALL have TLS at the edge with HSTS. The core SHALL NOT serve plain HTTP to non-loopback peers. `public` SHALL need a publicly trusted certificate and DNS name, both owned by the deploy adapter. Tailscale HTTPS publishes machine names in public Certificate Transparency logs (https://tailscale.com/kb/1153/enabling-https, checked 2026-12-16); the adapter owns that choice.
+- **R-116-23** Any non-loopback exposure SHALL have TLS at the edge with HSTS. The core SHALL NOT serve plain HTTP to peers other than loopback, the declared edge proxies (which forward `X-Forwarded-Proto: https`) and declared internal service networks. `public` SHALL need a publicly trusted certificate and DNS name, both owned by the deploy adapter. Tailscale HTTPS publishes machine names in public Certificate Transparency logs (https://tailscale.com/kb/1153/enabling-https, checked 2026-12-16); the adapter owns that choice.
 - **R-116-24** Every non-public route SHALL use per-user authentication (BUG-070-001 must close). The shared-token browser session SHALL be refused when exposure is `public`. Whether it is also refused for `private_network` in production is a design decision (F-116-NET-01).
 - **R-116-25** Every browser mutation SHALL pass the mutation trust guard (Origin and CSRF). Allowed origins SHALL come from the SST (`shell.allowed_origins` or the name design picks).
 - **R-116-26** Session cookies SHALL be `Secure` whenever served over HTTPS, regardless of `runtime.environment`, SHALL use the `__Host-` prefix, and SHALL be HttpOnly with SameSite set. (`__Host-` requires Secure, no Domain and Path=/: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie, checked 2026-12-16.) This closes OD-116-6.
 - **R-116-27** Rate limits SHALL be per-IP on every unauthenticated entry point (login, register and OAuth exist; add share and any exposed health detail) and per-principal on authenticated mutating APIs and the approval decision route. The global `Throttle(100)` concurrency cap is not enough on its own.
 - **R-116-28** `runtime.trusted_proxies` SHALL name the edge proxy whenever the core sits behind one. Otherwise per-IP limits would key on the proxy address.
-- **R-116-29** The product SHALL keep an inventory of every unauthenticated route with a decision per exposure: `/api/health` (minimal versus detail), `/readyz`, `/pwa/share` (authenticated under `public`), and the OAuth callback. A route not in the inventory SHALL be authenticated.
+- **R-116-29** The product SHALL keep an inventory of every unauthenticated route with a decision per exposure: `/ping`, `/metrics` (scoped bearer under `public`), `/readyz`, `/api/health` (minimal versus detail), the OAuth start and callback routes, the Drive connector OAuth callback, the web login, logout and register endpoints, the `/login`, `/register` and `/assistant` pages, the static file routes, and `/pwa/share` (authenticated under `public`). design.md D-116-7g holds the per-route table. A route not in the inventory SHALL be authenticated.
 - **R-116-30** The ML sidecar and infrastructure ports SHALL never be exposed beyond the private network. The product SHALL document this as a precondition for the deploy adapter.
-- **R-116-31** When `network.exposure` is `public`, the core SHALL refuse to start unless per-user auth is on, the shared-token browser path is off, the mutation guard is mounted, cookies are Secure, trusted proxies are set and the share route is authenticated. The refusal SHALL name each unmet precondition.
+- **R-116-31** When `network.exposure` is `public`, the core SHALL refuse to start unless per-user auth is on, the shared-token browser path is off, the mutation guard is mounted, every allowed shell origin is `https://` (so session cookies are Secure on every request, R-116-26), trusted proxies are set, the share route is authenticated and the Ozhiva consumption mode is `release`. The refusal SHALL name each unmet precondition.
 - **R-116-32** Authentication events and approval decisions SHALL be logged with actor and source address.
 
 **Rendering (blocked on a release)**
@@ -653,16 +664,18 @@ stateDiagram-v2
 - **R-116-17** The browser SHALL load only released Ozhiva browser code (the host kit module) and first-party shell code. The shell SHALL serve those from the release, not from a copy.
 - **R-116-18** The host SHALL read records at one snapshot, issue an immutable resource handle (digest, schema identity, snapshot identity, provenance, expiry) and record the app version and snapshot identity on every rendered revision (shared contract "Snapshot binding").
 - **R-116-19** The core runs in the host server, and the browser runs the DOM/SVG profile. This differs from the owner's 2026-12-15 wording "wasm core and profile in the browser" and follows the demo. The owner may override (Direction.md owner items).
-- **R-116-20** Interactions SHALL be prepared as `ActionProposal/v1` for host-registered actions through Ozhiva `actions.prepare`, and SHALL never confirm or execute.
+- **R-116-20** Interactions SHALL be prepared as `ActionProposal/v1` for host-registered actions through Ozhiva `actions.prepare`, and SHALL never confirm or execute. This depends on Ozhiva spec 028 scopes 6 and 7 (Ozhiva spec 030 FR-030-009), per design.md.
 - **R-116-33** Release inputs SHALL come from the SST with no defaults, failing loud: release root digest pin, trust policy ref, signer policy ref, channel, and registry coordinate. The registry coordinate SHALL be supplied by the deploy adapter, never a hostname in this repository. How the release tool is obtained without Ozhiva source stays open (OD-116-3, Ozhiva DG-030-004).
 - **R-116-34** (Owner decision 5, 2026-12-16.) In v1 the consumed release SHALL be a pre-release on the owner's private registry: a real release signed with the owner's key under the release profile. Smackerel SHALL pin and verify a pre-release exactly like a public release. The SST channel value (`pre-release` or `public`) SHALL be used for display and audit only and SHALL NOT change verification. A pre-release is not a test-key candidate.
 
 **Rendering tiers (owner decision 4, 2026-12-16, design delegated)**
 - **R-116-35** Tier 1 contract rendering SHALL show a first-party record view for an app at the shell app route, using render output validated against the local schema stub. It SHALL run no Ozhiva code.
-- **R-116-36** The SST SHALL hold `ozhiva.consumption_profile` with values `release` or `test` and no default. Start-up SHALL refuse `test` when `runtime.environment` is `production`, and SHALL name the reason.
-- **R-116-37** Under `test`, the host SHALL consume a test-key candidate with `release consume --profile test:<label>` using a release-tool build with `release-test-support`, pinned by candidate root digest and tool digest. The layout SHALL be materialized into a content-addressed cache outside the repository and SHALL NOT be vendored.
-- **R-116-38** Under `test`, every page SHALL show a first-party, non-dismissable "Unreleased test build" banner, and every rendered revision SHALL record the profile and the candidate root digest.
-- **R-116-39** Evidence produced under `test` SHALL NOT close any DoD item that needs a release (SCN-116-013, SCN-116-014, and completion of the rendering scopes).
+- **R-116-36** The SST SHALL hold `ozhiva.consumption_mode` with values `release` or `dev-candidate` and no default. Start-up SHALL refuse `dev-candidate` when `runtime.environment` is `production` or `network.exposure` is `public`, and SHALL name the reason.
+- **R-116-37** Under `dev-candidate`, the host SHALL consume an Ozhiva development candidate with `release consume --profile test:<label>` using a development tool build with `release-test-support`, pinned by candidate root digest and by the dev tool digest, which SHALL be checked before the tool runs. The mode SHALL end at its sunset: when the first pre-release is published or on the SST sunset date, whichever comes first; start-up SHALL refuse it after that date. The sunset date is the owner's (OD-116-7). The layout SHALL be materialized into a content-addressed cache outside the repository and SHALL NOT be vendored.
+- **R-116-38** Under `dev-candidate`, every shell page, including sign-in and error pages, SHALL show a first-party, non-dismissable "Development candidate, not a release" notice that says nothing shown counts as v1 acceptance evidence, and every rendered revision SHALL record the consumption mode and the candidate root digest.
+- **R-116-39** Evidence produced under `dev-candidate` SHALL NOT close any DoD item that needs a release (SCN-116-013, SCN-116-014, and completion of the rendering scopes).
+
+- **R-116-40** When rendering cannot run (the release check fails, the renderer cannot start, or the module is rejected), the shell app route SHALL show a first-party "Rendering unavailable" notice with one owner-facing reason line, SHALL still show the first-party record view when the app has one (R-116-35), and the queue, confirmation and execution SHALL keep working. Digests and error codes SHALL go to the log, never to the page.
 
 **Retirement**
 - **R-116-21** An old PWA page SHALL be retired only when a shell replacement passes an acceptance comparison. A page with no replacement SHALL stay. A parity inventory is required before any retirement scope (F-116-RETIRE-01).
@@ -676,7 +689,7 @@ stateDiagram-v2
 - **Mobile:** layouts work at phone width without horizontal scroll.
 - **Performance:** queue page and confirmation render time and surface refresh latency are measured in design; no number is claimed.
 - **Availability:** the queue works when the model gateway and Telegram are down.
-- **Configuration:** bind address, `network.exposure`, allowed origins, trusted proxies, rate limits, expiry durations, alert settings, `ozhiva.consumption_profile` and release inputs come from `config/smackerel.yaml` and bundles; fail loud on absence.
+- **Configuration:** bind address, `network.exposure`, allowed origins, trusted proxies, rate limits, expiry durations, alert settings, `ozhiva.consumption_mode` and release inputs come from `config/smackerel.yaml` and bundles; fail loud on absence.
 - **Observability:** proposals, decisions, refusals and executions emit bounded-label metrics. Rate-limit refusals and exposure-gate refusals are metrics with bounded labels.
 - **Audit:** authentication events and decisions are logged with actor and source address (R-116-32).
 
@@ -722,13 +735,27 @@ stateDiagram-v2
 | F-116-DIGEST-01 | Digest compatibility with Ozhiva `arguments_digest` can only be proven against a release or vectors. | `bubbles.design` |
 | F-116-WAZERO-01 | Running the Ozhiva core in Go is plausible but unproven; wazero is not yet in `go.mod`. | `bubbles.design` |
 | F-116-SHARE-01 | `/pwa/share` is served without authentication by design (spec 033). **Partly resolved 2026-12-16 (owner decision 6):** under `network.exposure: public` it must be authenticated (R-116-11, R-116-29, R-116-31). Under `private_network` whether it stays unauthenticated is still an owner item; it must not regress. | owner (`private_network` only) |
-| F-116-ALERT-01 | Reuse of spec 054/055 notification delivery vs a new alert path. | `bubbles.design` |
+| F-116-ALERT-01 | Reuse of spec 054/055 notification delivery vs a new alert path. **Resolved 2026-12-16 by design:** 054/055 are inbound only; the optional alert uses Telegram's existing sender (design.md "Optional Alert"). §4 row amended. | closed |
 | F-116-FLAG-01 | No flag declared; bundle edits belong to `bubbles.train`. | `bubbles.train` |
 | F-116-RELEASE-01 | **Resolved 2026-12-16 (owner decision 5).** The private-registry release Smackerel consumes is a pre-release channel; the public release stays Ozhiva's eventual public release. Specified in R-116-34. Ozhiva-side wording is Ozhiva's. | closed |
 | F-116-NET-01 | Exact SST key names (`network.exposure`, allowed origins), whether the shared-token browser path is also refused for `private_network` in production, and the health detail exposed per exposure. | `bubbles.design` |
 | F-116-EDGE-01 | The deploy adapter currently makes the ML sidecar reachable on the tailnet with basic auth. That stays inside the private network today. R-116-30 requires it to stay there if the shell is ever exposed publicly. This is deploy-adapter scope, not product code. | knb (deploy adapter owner) |
 | F-116-TIER-01 | Tier 2 needs an Ozhiva test-support tool build obtainable without source. Proposed X7 row; shared text is the coordinator's to reconcile with Ozhiva. | coordinator, Ozhiva |
 | F-116-DESIGN-NET-01 | design.md D-116-7 (tailnet-only default), OD-116-2, OD-116-6 and SCOPE-06 still carry the old tailnet-only framing and must be updated to R-116-22 to R-116-39. | `bubbles.design`, `bubbles.plan` |
+
+**Resolved routes 2026-12-16** (design.md "Conflicts Found In spec.md"; amended by `bubbles.analyst`):
+
+- Item 7 (UX-116-R1): resolved. `ozhiva.consumption_mode` (`release` or `dev-candidate`) and the notice "Development candidate, not a release" now appear in §3, §3.1, P-TESTTIER, §6, SCN-116-022 to SCN-116-024, §9, R-116-36 to R-116-39 and §11. R-116-37 names the pinned dev tool digest and the sunset (OD-116-7).
+- Item 8 (UX-116-R2): resolved. SCN-116-001 uses `offer.record_activation`.
+- Item 9 (UX-116-R3): resolved. The Success Signal says "Activation recorded".
+- Item 10 (UX-116-R4): resolved. New R-116-40 and SCN-116-028.
+- Item 11: resolved. R-116-23 uses the design's wording.
+- Item 12: resolved. R-116-29 lists every route in D-116-7g.
+- Item 13: resolved. R-116-31 and SCN-116-011 check `shell.allowed_origins` instead of "cookies Secure".
+- Item 1: resolved as a wording defect. The Success Signal and SCN-116-009 now require a per-user session.
+- Item 2: resolved. §4 row and F-116-ALERT-01 match the design.
+- Item 3: resolved. §3 row and R-116-20 name the Ozhiva spec 028 dependency, citing design.md.
+- Items 4, 5 and 6: not spec wording defects; left open. Item 4 waits on OD-116-4 (owner). Item 5 is a timing fact of SCN-116-017 that `bubbles.plan` must carry into its DoD. Item 6 belongs to the parity inventory (F-116-RETIRE-01) and spec 117.
 
 ---
 

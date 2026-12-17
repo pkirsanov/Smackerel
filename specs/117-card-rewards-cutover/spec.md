@@ -40,7 +40,7 @@ In v1, approving an activation is the declared action `offer.record_activation`,
 
 **Intent:** Card rewards is a frozen app on the platform. The owner sees the wallet in the shell from a browser, approves an offer activation in the shell, gets the same recommendations and calendar events as before, and the bespoke implementation is deleted.
 
-**Success Signal:** The v1 demo on the owner's instance: from a second machine the owner opens the shell, sees the card-rewards wallet from migrated records, approves an offer activation, and sees the offer marked activated with a receipt. Then an owner-accepted parity comparison shows the optimizer, recommendations and calendar output match the old implementation on recorded inputs, and `internal/cardrewards` and the old routes and tables are gone.
+**Success Signal:** The v1 demo on the owner's instance: from a second machine the owner opens the shell, sees the card-rewards wallet from migrated records, approves recording an offer's activation, and sees the offer marked "Activation recorded" with a receipt. Then an owner-accepted parity comparison shows the optimizer, recommendations and calendar output match the old implementation on recorded inputs, and `internal/cardrewards` and the old routes and tables are gone.
 
 **Hard Constraints:**
 - No deletion until the owner accepts parity. Until then the old implementation keeps serving.
@@ -431,8 +431,8 @@ stateDiagram-v2
 
 | Item | Conflict | Route |
 |---|---|---|
-| UX-117-R1 | The Success Signal says the owner "sees the offer marked activated with a receipt". Under §4.1 the v1 state is "Activation recorded". | `bubbles.analyst` |
-| UX-117-R2 | R-117-07 lists "offers (edit, activation toggle)". In v1 the toggle is replaced by an `offer.record_activation` proposal; a toggle would bypass the queue. | `bubbles.analyst` |
+| UX-117-R1 | The Success Signal says the owner "sees the offer marked activated with a receipt". Under §4.1 the v1 state is "Activation recorded". | `bubbles.analyst`; **resolved 2026-12-16**, see §12 |
+| UX-117-R2 | R-117-07 lists "offers (edit, activation toggle)". In v1 the toggle is replaced by an `offer.record_activation` proposal; a toggle would bypass the queue. | `bubbles.analyst`; **resolved 2026-12-16**, see §12 |
 | UX-117-R3 | Whether the issuer activation link must match a domain declared for the offer's source before the shell shows it. | `bubbles.design` |
 | UX-117-R4 | The "Activate by <date>" line needs the offer's activation deadline as a field; the migration map (R-117-16) does not name it. | `bubbles.design` |
 
@@ -446,17 +446,17 @@ stateDiagram-v2
 - **R-117-04** Integer-cent amounts SHALL migrate exactly.
 - **R-117-05** A ParitySet SHALL be assembled from recorded inputs and outputs of the old implementation, covering optimizer, recommendations, rotating categories, reconcile and calendar event identity.
 - **R-117-06** Parity SHALL be demonstrated by running both on the ParitySet and listing differences. Each difference SHALL be accepted or fixed by the owner.
-- **R-117-07** The app SHALL provide screens for every current journey: wallet (add, add custom, edit), offers (edit, activation toggle), selections, bonuses, categories, recommendations, optimization report, run history. A journey with no equivalent SHALL be listed with an owner decision.
+- **R-117-07** The app SHALL provide screens for every current journey: wallet (add, add custom, edit), offers (edit, and an `offer.record_activation` proposal that goes through the approval queue; no direct activation toggle), selections, bonuses, categories, recommendations, optimization report, run history. A journey with no equivalent SHALL be listed with an owner decision.
 - **R-117-08** (Rewritten 2026-12-16, owner decision 3.) Activation SHALL be the declared action `offer.record_activation`, class `self`. An approved proposal SHALL move the offer from `required_not_activated` to `activation_recorded` with proposal id, decision, receipt and time. It records that the owner activated the offer at the issuer. It SHALL NOT contact an issuer.
 - **R-117-09** The calendar delivery SHALL be an app effect of a class the owner approves at promotion. Whether auto-approved by policy or queued is an owner decision (F-117-CAL-01).
 - **R-117-10** (Rewritten 2026-12-16, owner decision 2.) Extraction SHALL use spec 115's ladder (parser first, schema-bound model only on `no_match` or validation failure, cached by input digest, recorded, local inference by default) over observed artifacts from spec 118 sources. Email promos SHALL be acquired through spec 118 `mail` sources (a deterministic selector over mail the corpus email connector already ingests). This packet does not claim that a "Gmail-promo extractor" exists; it does not (§1).
 - **R-117-11** The cutover SHALL run old and new in parallel until the owner accepts parity.
-- **R-117-12** After acceptance, the deletion list SHALL be removed: `internal/cardrewards`, `internal/api/cardrewards.go`, `internal/web/cardrewards*.go`, `internal/connector/cardrewards`, `internal/scheduler/cardrewards.go`, `cmd/core/wiring_cardrewards_scheduler.go`, `cmd/cardrewards-import`, `internal/config/cardrewards.go` and its config keys, the `card_rewards` flag in both bundles, the ten tables through a forward migration, and the card entries in `internal/experience/consumer_inventory.go` and `internal/web/appshell.go`. The design pass SHALL confirm the list with a reference search before deletion. `internal/connector/cardrewards` SHALL be deleted only after a spec 118 page source replaces it; until then it stays as an L1 source feeding the observed store.
+- **R-117-12** After acceptance, the deletion list SHALL be removed: `internal/cardrewards`, `internal/api/cardrewards.go`, `internal/web/cardrewards*.go`, `internal/connector/cardrewards`, `internal/scheduler/cardrewards.go`, `cmd/core/wiring_cardrewards_scheduler.go`, `cmd/cardrewards-import`, `internal/config/cardrewards.go` and its config keys, the `card_rewards` flag in both bundles, the ten tables through a forward migration, and the card entries in `internal/experience/consumer_inventory.go` and `internal/web/appshell.go`. The design pass SHALL confirm the list with a reference search before deletion. `internal/connector/cardrewards` SHALL be deleted only after a spec 118 page source replaces it; until then it stays and keeps feeding the old pipeline only; it does not feed the observed store (design.md D-117-14).
 - **R-117-13** Specs 083, 092 and 097 SHALL move to the archive after deletion, with `specs/_archive/README.md` updated.
 - **R-117-14** The packet SHALL NOT add a spec packet for the app.
 - **R-117-15** Every claim of parity SHALL cite executed output, not inspection.
 - **R-117-16** Each offer SHALL carry an activation state from §4.1. Migration SHALL map `ActivationRequired = false` to `not_required`, `ActivationRequired = true, Activated = false` to `required_not_activated`, and `ActivationRequired = true, Activated = true` to `activation_recorded` with provenance `migrated`. No v1 path SHALL set `activation_confirmed`.
-- **R-117-17** The confirmation page for `offer.record_activation` SHALL show the statement in §4.1 and, when the offer's source carries one, the issuer's activation link as a first-party link.
+- **R-117-17** The confirmation page for `offer.record_activation` SHALL show the statement in §4.1 and the issuer's activation link as a first-party link only when the link passes the source and domain rule of design.md D-117-11 (an `https://` link on a domain the app manifest declares for that issuer, from a declared spec 118 source or typed by a person); otherwise it SHALL say that Smackerel has no link for this offer.
 - **R-117-18** Card-rewards sources (issuer pages, feeds, allowlisted promo mail, owner captures) SHALL be declared in the app manifest as spec 118 sources. No card-rewards code SHALL open its own Gmail client or fetch path once 118 exists.
 
 ---
@@ -507,6 +507,14 @@ stateDiagram-v2
 | F-117-INVENTORY-01 | The full list of non-obvious references (`internal/web/invites.go`, `internal/api/health.go`, `internal/experience/consumer_inventory.go`) needs a reference search before deletion. | `bubbles.design` |
 | F-117-SPEC097-01 | Spec 097's banner reads `in_progress` while its state says done; archive step must reconcile. | `bubbles.plan` |
 | F-117-FLAG-01 | Flag `card_rewards` exists in both bundles; removal belongs to `bubbles.train`. | `bubbles.train` |
+
+**Resolved routes 2026-12-16** (design.md "Conflicts Found In spec.md"; amended by `bubbles.analyst`):
+
+- Item 7 (UX-117-R1): resolved. The Success Signal says "Activation recorded".
+- Item 8 (UX-117-R2): resolved. R-117-07 names the `offer.record_activation` proposal instead of a toggle.
+- Item 9: resolved. R-117-12's last sentence follows D-117-14: the old connector keeps feeding the old pipeline only.
+- Item 10: resolved. R-117-17 references D-117-11.
+- Items 1, 2, 4, 5 and 6 were not routed to the analyst in this pass and stay open in design.md. Item 3 was already resolved.
 
 ---
 

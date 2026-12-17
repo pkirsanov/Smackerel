@@ -83,7 +83,7 @@ Evidence:
 | `ExtractionLadder` | The ordered use of extractors for one input: parser first, model only when the parser returns `no_match` or fails validation, then `needs_attention`. |
 | `ExtractionCacheEntry` | A recorded extractor output keyed by (extractor id, extractor version digest, input digest). |
 | `ModelCallBudget` | A per-app, per-day limit on model extractor calls, from the SST or the manifest. |
-| `Trigger` | A cron or event rule that starts a Run. Event kinds include `observed.changed` (from spec 118). |
+| `Trigger` | A cron or event rule that starts a Run. Event kinds include `observed.changed` and `source.failing` (both from spec 118). |
 | `AgentWake` | A recorded effect that queues one bounded task for an external agent: reason, dedupe key, references to observed artifacts, budget accounting. It never runs an agent. |
 | `Run` | One execution of a PromotedVersion or Variant on a snapshot, with its inputs, recorded host-function calls, outputs and digest. |
 | `RunLedger` | Append-only record of Runs that joins app version, data snapshot and recorded model output. |
@@ -116,7 +116,7 @@ The owner asked for the best design that minimizes agent use (Direction.md "Owne
 
 1. **Parser rung.** A `parser` extractor runs. It returns a value that must pass the extractor's output schema, or `no_match`. Binding rule 3 still holds: observed text reaches code only through schema-validated extractor output.
 2. **Model rung.** Only on `no_match` or a parser validation failure, the `model` extractor runs (local inference by default, echo checks as today). Its output is cached by (extractor id, extractor version digest, input digest). Replay uses the recorded output (R-115-12).
-3. **Attention rung.** When both fail, or when confidence is below the declared threshold N times for the same source, the Run records `needs_attention`. If the manifest allows it and the wake budget has room, the Run emits one `agent.wake`.
+3. **Attention rung.** When both fail, or when the validated output's declared confidence field stays below the declared threshold for N consecutive inputs from the same source, the Run records `needs_attention`. If the manifest allows it and the wake budget has room, the Run emits one `agent.wake`.
 
 Expected steady state: zero model calls on days when no source changed. Today the card-rewards path makes model calls every day (`internal/cardrewards/pipeline.go:257-286`). Model use shrinks over time because an agent that is woken for a novel format authors a parser, and the owner promotes it.
 
@@ -328,6 +328,17 @@ Then no model is called
   And it is retried after the budget resets
 ```
 
+#### SCN-115-020 A failing source wakes a repair task once
+```gherkin
+Given an app whose promoted manifest declares a source.failing trigger for its source
+  And the manifest allows agent.wake for reason "source_repair"
+  And the daily wake budget has room
+When spec 118 records a source.failing event for that source
+Then exactly one Run starts for that event
+  And at most one agent.wake with reason "source_repair" is recorded for that failure signature
+  And a second source.failing event with the same failure signature does not wake again
+```
+
 ---
 
 ## 8. Requirements
@@ -353,13 +364,13 @@ Then no model is called
 - **R-115-22** A `model` extractor SHALL run only when the parser for the same input returns `no_match` or fails validation, or when no parser is declared. A model SHALL NOT be called from a render function or an action Function. (Resolves F-115-EXTRACT-01.)
 - **R-115-23** Extractor outputs SHALL be cached by (extractor id, extractor version digest, input digest). A cache hit SHALL return the recorded output with no model call.
 - **R-115-24** Each app SHALL have a per-day model-call budget from the SST or its manifest, with no code default. A call past the budget SHALL be deferred and recorded, never dropped silently.
-- **R-115-25** When the parser and the model both fail, or confidence stays below the declared threshold N times for one source, the Run SHALL record `needs_attention` for that source.
+- **R-115-25** When the parser and the model both fail, or the validated output's declared confidence field stays below the declared threshold for N consecutive inputs from one source, the Run SHALL record `needs_attention` for that source. Confidence is a field of the schema-validated output that the extractor declares; a parser that returns only a value or `no_match` has no confidence and is judged by failure alone.
 
 **Triggers and ledger**
 - **R-115-13** Triggers SHALL be cron or event rules declared in the manifest.
 - **R-115-14** The run ledger SHALL be append-only and SHALL join version digest, snapshot identity and recorded model output.
-- **R-115-26** The event trigger kinds SHALL include `observed.changed`, emitted by spec 118 when a declared source's normalized content digest changes. An app SHALL receive it only for sources its manifest declares.
-- **R-115-27** `agent.wake` SHALL be a recorded effect with: an allowed reason from a closed list (`extractor_repair` for a novel format both rungs fail on, `source_repair` for a source that keeps failing to fetch, `classification` for allowlisted mail that cannot be classified); a dedupe key (source id, input digest, reason); a per-app daily wake budget from the SST or manifest; references to observed artifacts, never raw observed text inline. A duplicate key SHALL NOT wake again. A woken task's output (a parser or a source declaration change) SHALL reach live only through promotion (R-115-03).
+- **R-115-26** The event trigger kinds SHALL include `observed.changed`, emitted by spec 118 when a declared source's normalized content digest changes, and `source.failing`, emitted by spec 118 once when a declared source reaches its failure threshold. An app SHALL receive either event only for sources its manifest declares and only for trigger kinds its promoted manifest declares.
+- **R-115-27** `agent.wake` SHALL be a recorded effect with: an allowed reason from a closed list (`extractor_repair` for a novel format both rungs fail on, `source_repair` for a source that keeps failing to fetch, `classification` for allowlisted mail that cannot be classified); a dedupe key (app id, source id, reason, input digest; for `source_repair`, where nothing was fetched, a failure signature takes the place of the input digest); a per-app daily wake budget from the SST or manifest; references to observed artifacts, never raw observed text inline. A duplicate key SHALL NOT wake again. A woken task's output (a parser or a source declaration change) SHALL reach live only through promotion (R-115-03).
 
 **Actions and surfaces**
 - **R-115-15** An action declaration SHALL name an argument schema, a side-effect class and its applying Function.
@@ -421,6 +432,13 @@ Then no model is called
 | F-115-SUPPLY-01 | New dependencies (wazero, a TypeScript toolchain) need source locking and image vulnerability review. | `bubbles.devops` |
 | F-115-FLAG-01 | No flag declared; bundle edits belong to `bubbles.train`. | `bubbles.train` |
 
+**Resolved routes 2026-12-16** (from design.md "Conflicts Found In spec.md"):
+
+- Item 5 (confidence threshold): resolved. The analyst meant the declared confidence field of the validated output, as the design reads it. Now stated in §4.4 step 3 and R-115-25.
+- Item 6 (dedupe key): resolved. R-115-27 now names app id, source id, reason and input digest, with a failure signature in place of the digest for `source_repair`.
+- Item 7 (`source.failing` trigger): resolved. Added to §4.1 `Trigger`, R-115-26, the Exposure Contract row and new SCN-115-020.
+- Items 1 to 4: not routed to the analyst in this pass; they stay open in design.md.
+
 ---
 
 ## Product Principle Alignment
@@ -446,7 +464,7 @@ Targets `next`. Assignment proposed; owned by `bubbles.train`. `flagsIntroduced:
 | Promote / list versions | cliCommand | `smackerel app ...` command family (name set in design) | planned | This spec |
 | Run ledger read | cliCommand | `smackerel app runs ...` (name set in design) | planned | This spec |
 | Render function invocation | internal | called by spec 116 host adapter | planned | Spec 116 |
-| `observed.changed` trigger consumption | internal | runtime trigger dispatcher, called by spec 118's event emitter | planned | This spec; event source is spec 118 |
+| `observed.changed` and `source.failing` trigger consumption | internal | runtime trigger dispatcher, called by spec 118's event emitter | planned | This spec; event source is spec 118 |
 | `agent.wake` effect | internal | runtime effect recorder; the queued task is read by external agents over MCP (read path set in design) | planned | This spec |
 
 No row is `delivered`. Nothing here has been built.
